@@ -1042,6 +1042,8 @@ function renderParam(){
     <div class="actions">
       <button class="btn" id="exp">Daten exportieren</button>
       <button class="btn ghost" id="imp">Daten importieren</button>
+      <button class="btn ghost" id="impf">Datei wählen</button>
+      <input type="file" id="impfile" accept=".json,application/json,text/plain" hidden>
       <button class="btn ghost" id="rst">Jahr leeren</button>
       ${(S.jahre && S.jahre[String(S.jahr)] && Object.keys(S.jahre[String(S.jahr)]).length)
         ? `<button class="btn ghost" id="pres">Parameter ${S.jahr} zurücksetzen</button>` : ''}
@@ -1074,6 +1076,20 @@ function renderParam(){
     io.style.display='block';
     io.value = JSON.stringify({S, E, A}, null, 1);
     io.select();
+  };
+  document.getElementById('impf').onclick = () => document.getElementById('impfile').click();
+  document.getElementById('impfile').onchange = ev => {
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      io.style.display = 'block';
+      io.value = String(rd.result || '');
+      setStatus('Datei geladen. Auf „Daten importieren“ tippen.');
+    };
+    rd.onerror = () => setStatus('Datei konnte nicht gelesen werden.');
+    rd.readAsText(f);
+    ev.target.value = '';
   };
   document.getElementById('imp').onclick = () => {
     if (io.style.display === 'none'){ io.style.display='block'; io.value=''; io.focus(); setStatus('JSON einfügen und erneut auf Importieren tippen.'); return; }
