@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Ihr Konto
+    function istSie() {
+      return request.auth != null
+        && request.auth.uid == '72KQZ70nUVc4OIDlKByyIB5J1yH2';
+    }
+
+    // Dein Konto
+    function istEr() {
+      return request.auth != null
+        && request.auth.uid == 'sYGnLj96o1b3HqzfQFaJOShetBv1';
+    }
+
+    // Beide dürfen lesen und schreiben, alle anderen nichts.
+    match /{document=**} {
+      allow read, write: if istSie() || istEr();
+    }
+  }
+}

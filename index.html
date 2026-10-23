@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="tc" content="#1f3a5f">
+<title>Payday</title>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <button class="iconbtn" id="themebtn" aria-label="Darstellung" title="Darstellung">
+      <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M12 3.9a8.1 8.1 0 0 1 0 16.2z" fill="currentColor"/></svg>
+    </button>
+    <h1>Payday</h1>
+    <div class="sub">Coop Genossenschaft · Monatslohn · Kanton Bern</div>
+    <div class="yearpick">
+      <button id="yprev" aria-label="Vorjahr">‹</button>
+      <div class="y" id="ylabel">2027</div>
+      <button id="ynext" aria-label="Folgejahr">›</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="monat" class="on">Monat</button>
+    <button data-tab="jahr">Jahr</button>
+    <button data-tab="ferien">Ferien</button>
+    <button data-tab="param">Parameter</button>
+  </nav>
+
+  <section id="tab-monat"></section>
+  <section id="tab-jahr" hidden></section>
+  <section id="tab-ferien" hidden></section>
+  <section id="tab-param" hidden></section>
+
+  <div class="status" id="status"></div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheetbox" role="dialog" aria-modal="true" aria-label="Darstellung">
+    <div class="sheethead"><b>Darstellung</b>
+      <button class="x" id="sheetx" aria-label="Schliessen">&times;</button></div>
+    <div class="sheetbody">
+      <p class="sub2">Modus</p>
+      <div class="seg" id="modus">
+        <button data-m="auto">System</button>
+        <button data-m="light">Hell</button>
+        <button data-m="dark">Dunkel</button>
+      </div>
+      <p class="sub2">Farbwelt</p>
+      <div class="themes" id="themes"></div>
+      <button class="btn ghost" id="themereset" style="width:100%">Auf Standard zurücksetzen</button>
+      <p class="sub2" style="margin-top:18px">Konto</p>
+      <div id="konto" class="muted" style="margin-bottom:8px"></div>
+      <button class="btn ghost" id="logout" style="width:100%">Abmelden</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="login" id="login" hidden>
+  <form class="loginbox" id="loginform" autocomplete="on">
+    <h2>Payday</h2>
+    <p class="sub2">Anmelden</p>
+    <label class="lf">E-Mail
+      <input name="email" type="email" autocomplete="username" inputmode="email" required>
+    </label>
+    <label class="lf">Passwort
+      <input name="pw" type="password" autocomplete="current-password" required>
+    </label>
+    <div class="loginfehler" id="loginfehler" role="alert"></div>
+    <button class="btn" type="submit">Anmelden</button>
+  </form>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
