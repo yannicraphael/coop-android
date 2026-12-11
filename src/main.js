@@ -204,6 +204,9 @@ const DEFAULTS = {
   qstBis: '2027-06',   // letzter Monat mit Quellensteuer
   ferienTage: 25,
   dreizehnterMonat: 11, // Coop zahlt den 13. Monatslohn mit der Novemberabrechnung aus
+  // Abs.Entsch. Ferien laut Abrechnung (Brutto je Monat). Die Berechnung von Coop ist nicht bekannt.
+  ferienEntsch: {'2026-10': 56.00},
+  zeitkontoAb: '2026-10', // Coop fuehrt das Zeitkonto ab Oktober 2026 (Abrechnung Oktober: 23.70-)
   // Abweichender Ferienanspruch einzelner Jahre (Eintrittsjahr, GAV Art. 41.3)
   ferienJahr: {'2026': 8.5},
   pause: 0.5,
@@ -347,6 +350,7 @@ function monatsDaten(jahr, mi){
   const n = new Date(jahr, mi+1, 0).getDate();
   const tage = [];
   let ist=0, abend=0, nacht=0, soFt=0, zuschlag=0, naechte=0, soFtTage=0;
+  let abendF=0, nachtF=0, soFtF=0;   // Stunden bis und mit dem 15. (Basis der Vorauszahlung)
   let ferienKT=0, krankKT=0, unbezahltKT=0, ferienFT=0;
 
   for (let i=1; i<=n; i++){
@@ -354,6 +358,7 @@ function monatsDaten(jahr, mi){
     const t = tagDaten(ds, ftMap);
     tage.push(Object.assign({ds}, t));
     ist += t.total; abend += t.abendStd; nacht += t.nachtStd; soFt += t.soFtStd;
+    if (i <= 15){ abendF += t.abendStd; nachtF += t.nachtStd; soFtF += t.soFtStd; }
     if (t.nachtStd > 0) naechte++;
     if (t.istSoFt && t.total > 0) soFtTage++;
     // Ein Feiertag von Mo-Sa zaehlt nicht als Ferientag (GAV Art. 41.2 lit. a)
@@ -399,13 +404,24 @@ function monatsDaten(jahr, mi){
   const dreizehn = ((mi + 1) === P.dreizehnterMonat) ? r5(dreizehnter(jahr)) : 0;
   const so = (S.sonder && S.sonder[`${jahr}-${pad(mi+1)}`]) || null;
   const sonderBetrag = so ? so.b : 0;
-  const brutto = r5(grundlohn + dreizehn + sonderBetrag + zuschlag);
+  const ferienEntsch = (S.ferienEntsch && S.ferienEntsch[`${jahr}-${pad(mi+1)}`]) || 0;
+  const brutto = r5(grundlohn + dreizehn + sonderBetrag + ferienEntsch + zuschlag);
   const pk = aktiv ? pkAbzug() : 0;
   const qst = qstPflichtig(jahr, mi);
-  const ss = qst ? steuersatz(brutto) : 0;
-  const soz = r5(brutto*P.ahv) + r5(brutto*P.alv) + r5(brutto*P.nbu) + r5(brutto*P.ktg);
-  const steuer = qst ? r5(brutto * ss) : 0;
-  const netto = brutto - soz - pk - steuer;
+  const abzuege = b => {
+    const ss = qst ? steuersatz(b) : 0;
+    const soz = r5(b*P.ahv) + r5(b*P.alv) + r5(b*P.nbu) + r5(b*P.ktg);
+    const steuer = qst ? r5(b * ss) : 0;
+    return {ss, soz, steuer, netto: b - soz - pk - steuer};
+  };
+  const {ss, soz, steuer, netto} = abzuege(brutto);
+  // Vorauszahlung (ca. 25.): wie die Abrechnung, aber ohne Zuschlaege der Schichten ab dem 16.
+  // und ohne Abs.Entsch. Ferien. Aus den Abrechnungen Oktober und November 2026 abgeleitet,
+  // beide stimmen auf den Rappen.
+  const zuschlagF = r5(r2(abendF) * satzAbend()) + r5(r2(nachtF) * satzNacht()) + r5(r2(soFtF) * satzSonntag());
+  const vorBrutto = r5(grundlohn + dreizehn + sonderBetrag + zuschlagF);
+  const vorNetto = aktiv ? abzuege(vorBrutto).netto : 0;
+  const restNetto = aktiv ? netto - vorNetto : 0;
 
   const leerMonat = {jahr, mi, tage, historisch:false, leer:true,
     ist:0, abend:0, nacht:0, soFt:0, soFtTage:0, naechte:0, zuschlag:0,
@@ -413,6 +429,7 @@ function monatsDaten(jahr, mi){
     ferienTage:0, krankTage:0, soll:0, absenzen:0, saldo:0, ftRed:0, sonderBetrag:0, zeitNacht:0,
     zAbendBetrag:0, zNachtBetrag:0, zSonntagBetrag:0,
     grundlohn:0, dreizehn:0, brutto:0, pk:0, soz:0, steuer:0, netto:0,
+    ferienEntsch:0, vorNetto:0, restNetto:0,
     steuersatz:0, qst:false, aktiv:false};
 
   const hist = S.historie && S.historie[`${jahr}-${pad(mi+1)}`];
@@ -425,6 +442,7 @@ function monatsDaten(jahr, mi){
             zAbendBetrag:0, zNachtBetrag:0, zSonntagBetrag:0,
             grundlohn:0, dreizehn:0, brutto:hist.b, pk:0,
             soz: Math.max(0, hist.b - hist.q - hist.n), steuer: hist.q, netto: hist.n,
+            ferienEntsch:0, vorNetto:0, restNetto:0,
             steuersatz: hist.b ? hist.q/hist.b : 0, qst:true, aktiv:false};
   }
   return {jahr, mi, tage, historisch: false, ist, abend, nacht, soFt, soFtTage, naechte, zuschlag,
@@ -432,7 +450,20 @@ function monatsDaten(jahr, mi){
           ferienKT, krankKT, unbezahltKT, ferienFT, ferienStd, krankStd,
           ferienTage, krankTage, soll, absenzen, saldo, ftRed,
           grundlohn, dreizehn, brutto, pk, soz, steuer, netto,
+          ferienEntsch, vorNetto, restNetto,
           steuersatz: ss, qst, aktiv};
+}
+
+// Zeitkonto wie auf der Coop-Abrechnung: Monatssalden ab S.zeitkontoAb, kumuliert bis und mit (jahr, mi)
+function zeitkonto(jahr, mi){
+  const ab = S.zeitkontoAb || '2026-10';
+  const ay = Number(ab.slice(0,4)), am = Number(ab.slice(5,7)) - 1;
+  let sum = 0;
+  for (let y = ay; y <= jahr; y++){
+    for (let m = (y === ay ? am : 0); m <= (y === jahr ? mi : 11); m++) sum += monatsDaten(y, m).saldo;
+  }
+  aktiviere(jahr);
+  return sum;
 }
 
 function istZukunft(jahr, mi){
@@ -530,6 +561,10 @@ function renderMonat(){
     </div>`;
   });
   h += `</div></div>
+  <div class="card"><h2>Posten aus der Abrechnung</h2><div class="body">
+    <label class="f"><span>Abs.Entsch. Ferien<small>Betrag brutto, wie auf der Abrechnung (leer = keiner)</small></span>
+      <span class="in"><input class="inp" type="number" step="0.05" id="fent" placeholder="0.00"><span class="u"></span></span></label>
+  </div></div>
   <div class="card"><h2>Lohnberechnung</h2><div class="body"><div class="rows" id="mcalc"></div>
     <div class="note" id="mtax"></div></div></div>
   <div class="card"><h2>Arbeitszeit</h2><div class="body"><div class="rows" id="mtime"></div>
@@ -541,7 +576,8 @@ function renderMonat(){
     im Monatslohn bereits enthalten und verändern nur den Zeitsaldo, nicht den Lohn.</div></div></div>`;
 
   const F = [['abend','Abendstunden'],['nacht','Nachtstunden'],
-             ['soft','Sonn-/Feiertagsstunden'],['brutto','Bruttolohn'],['netto','Nettolohn']];
+             ['soft','Sonn-/Feiertagsstunden'],['brutto','Bruttolohn'],['netto','Nettolohn'],
+             ['vor','Vorauszahlung'],['konto','Zeitsaldo laut Abrechnung (Std.)']];
   h += `<div class="card"><h2>Abgleich mit der Abrechnung</h2><div class="body"><div class="rows">`;
   F.forEach(([k,l]) => {
     h += `<div class="row"><div class="l">${l}<br><small class="muted">App: <span id="ac-${k}">–</span></small></div>
@@ -623,6 +659,19 @@ function renderMonat(){
     saveMonth(ymOf(ds));
     updateMonat();
   });
+
+  const fent = document.getElementById('fent');
+  if (fent){
+    const fk = `${S.jahr}-${pad(curMonth+1)}`;
+    fent.value = (S.ferienEntsch && S.ferienEntsch[fk] != null) ? S.ferienEntsch[fk] : '';
+    fent.addEventListener('change', ev => {
+      S.ferienEntsch = Object.assign({}, S.ferienEntsch);
+      const v = ev.target.value;
+      if (v === '' || Number(v) === 0) delete S.ferienEntsch[fk];
+      else S.ferienEntsch[fk] = Number(v);
+      saveSettings(); updateMonat();
+    });
+  }
 
   host.querySelectorAll('[data-abr]').forEach(el => {
     const key = `${S.jahr}-${pad(curMonth+1)}`;
@@ -760,7 +809,7 @@ function updateMonat(){
     document.getElementById('mtimenote').textContent = '';
     document.getElementById('mzu').innerHTML = row('Zuschläge', '–');
     document.getElementById('mnextjobs').innerHTML = '';
-    ['abend','nacht','soft','brutto','netto'].forEach(k => {
+    ['abend','nacht','soft','brutto','netto','vor','konto'].forEach(k => {
       const c = document.getElementById('ac-'+k), dd = document.getElementById('ad-'+k);
       if (c) c.textContent = '–'; if (dd){ dd.innerHTML = '&nbsp;'; dd.className = ''; }
     });
@@ -782,7 +831,7 @@ function updateMonat(){
     document.getElementById('mzu').innerHTML =
       row('Zuschläge', 'in den Abrechnungswerten enthalten');
     document.getElementById('mnextjobs').innerHTML = '';
-    Object.keys({abend:0,nacht:0,soft:0,brutto:0,netto:0}).forEach(k => {
+    Object.keys({abend:0,nacht:0,soft:0,brutto:0,netto:0,vor:0,konto:0}).forEach(k => {
       const c = document.getElementById('ac-'+k), dd = document.getElementById('ad-'+k);
       if (c) c.textContent = '–'; if (dd){ dd.innerHTML = '&nbsp;'; dd.className = ''; }
     });
@@ -792,6 +841,7 @@ function updateMonat(){
       row('Monatslohn', chf(M.grundlohn), '', '', false, pct(P.pensum))
     + (M.dreizehn ? row('13. Monatslohn', chf(M.dreizehn)) : '')
     + (M.sonder ? row(M.sonder.t, chf(M.sonderBetrag)) : '')
+    + (M.ferienEntsch ? row('Abs.Entsch. Ferien', chf(M.ferienEntsch)) : '')
     + (M.abend ? row('Zuschlag Abend', chf(M.zAbendBetrag), `${std(M.abend)} × ${chf(satzAbend())}`, '', false, pct(P.zAbend)) : '')
     + (M.nacht ? row('Zuschlag Nacht', chf(M.zNachtBetrag), `${std(M.nacht)} × ${chf(satzNacht())}`, '', false, pct(P.zNacht)) : '')
     + (M.soFt ? row('Zuschlag So/Feiertag', chf(M.zSonntagBetrag), `${std(M.soFt)} × ${chf(satzSonntag())}`, '', false, pct(P.zSonntag)) : '')
@@ -799,12 +849,14 @@ function updateMonat(){
     + row('AHV / ALV / NBU / KTG', '−'+chf(M.soz), '', '', false, pct(sozSatz()))
     + row('Pensionskasse', '−'+chf(M.pk))
     + (M.qst ? row('Quellensteuer', '−'+chf(M.steuer), '', '', false, pct(M.steuersatz)) : '')
-    + row('Nettolohn', chf(M.netto), '', '', true);
+    + row('Nettolohn', chf(M.netto), '', '', true)
+    + (M.vorNetto ? row('Vorauszahlung (ca. 25.)', chf(M.vorNetto)) + row('Restzahlung (10. Folgemonat)', chf(M.restNetto)) : '');
 
   const ns = M.qst ? naechsteStufe(M.brutto) : null;
   document.getElementById('mtax').textContent = M.qst
-    ? (ns ? `Nächste Steuerstufe ab CHF ${chf(ns.grenze)}: ${pct(ns.satz)} — noch CHF ${chf(ns.rest)}.`
-          : 'Höchste Steuerstufe erreicht.')
+    ? ((ns ? `Nächste Steuerstufe ab CHF ${chf(ns.grenze)}: ${pct(ns.satz)} — noch CHF ${chf(ns.rest)}. `
+          : 'Höchste Steuerstufe erreicht. ')
+       + 'Vorauszahlung = Lohn ohne Zuschläge der Schichten ab dem 16. und ohne Abs.Entsch. Ferien (aus den Abrechnungen Oktober und November 2026 abgeleitet).')
     : '';
 
   // Arbeitszeit
@@ -813,7 +865,8 @@ function updateMonat(){
     + row('Ist-Stunden', std(M.ist))
     + row('Absenzen (Ferien, Krankheit)', std(M.absenzen), `${M.ferienKT+M.krankKT} Kalendertag(e)`)
     + (M.zeitNacht ? row('Zeitgutschrift Nacht', '+'+std(M.zeitNacht), `${pct(P.zNachtZeit)} von ${std(M.nacht)} h`) : '')
-    + row('Zeitsaldo', sgn(M.saldo), '', saldoCls, true);
+    + row('Zeitsaldo', sgn(M.saldo), '', saldoCls, true)
+    + row('Zeitkonto kumuliert', sgn(zeitkonto(S.jahr, curMonth)), 'ab ' + (S.zeitkontoAb || '2026-10').slice(5,7) + '.' + (S.zeitkontoAb || '2026-10').slice(0,4), '', true);
   document.getElementById('mtimenote').textContent =
     `Sollzeit nach GAV Art. 34.1: Kalendertage ÷ 7 × ${std(sollstundenWoche())} Wochenstunden. `
     + `Feiertage von Montag bis Samstag reduzieren sie um ${std(tagStunden())} h, Feiertage am Sonntag nicht. `
@@ -831,7 +884,8 @@ function updateMonat(){
   // Abgleich
   const abr = A[`${S.jahr}-${pad(curMonth+1)}`] || {};
   const vals = {abend:[M.abend,std], nacht:[M.nacht,std],
-                soft:[M.soFt,std], brutto:[M.brutto,chf], netto:[M.netto,chf]};
+                soft:[M.soFt,std], brutto:[M.brutto,chf], netto:[M.netto,chf],
+                vor:[M.vorNetto,chf], konto:[zeitkonto(S.jahr, curMonth),std]};
   Object.keys(vals).forEach(k => {
     const [calc, fmt] = vals[k];
     const c = document.getElementById('ac-'+k), dEl = document.getElementById('ad-'+k);
