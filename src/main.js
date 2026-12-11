@@ -484,6 +484,16 @@ function hatEintraege(jahr, mi){
   // Monat nicht in die laufende Jahresrechnung ziehen.
   return Object.keys(E).some(k => k.startsWith(pre) && (E[k] || {}).t !== 'frei');
 }
+// Monat vollstaendig erfasst: jeder Tag hat eine Schicht mit Beginn und Ende oder einen Typ (Frei, Ferien ...)
+function vollstaendig(jahr, mi){
+  const n = new Date(jahr, mi+1, 0).getDate();
+  for (let i = 1; i <= n; i++){
+    const e = E[`${jahr}-${pad(mi+1)}-${pad(i)}`];
+    if (!e) return false;
+    if ((e.t || 'arbeit') === 'arbeit' && !(e.v && e.b)) return false;
+  }
+  return true;
+}
 // Ein Monat zaehlt, sobald er erreicht ist — oder sobald die erste Schicht erfasst wurde.
 function zaehltMonat(jahr, mi){ return !istZukunft(jahr, mi) || hatEintraege(jahr, mi); }
 
@@ -921,8 +931,10 @@ function renderJahr(){
   aktiviere(S.jahr);
   const J = jahresDaten(S.jahr);
   // Zeitkonto wie auf der Abrechnung: Stand Ende des letzten abgeschlossenen Monats
+  // ... oder Ende des letzten vollstaendig erfassten Monats, wenn dieser weiter reicht
   const h0 = new Date();
-  const kmi = S.jahr < h0.getFullYear() ? 11 : (S.jahr === h0.getFullYear() ? h0.getMonth() - 1 : -1);
+  let kmi = S.jahr < h0.getFullYear() ? 11 : (S.jahr === h0.getFullYear() ? h0.getMonth() - 1 : -1);
+  while (kmi < 11 && vollstaendig(S.jahr, kmi + 1)) kmi++;
   const konto = kmi >= 0 ? zeitkonto(S.jahr, kmi) : null;
   aktiviere(S.jahr);
   let h = `<div class="kpis">
