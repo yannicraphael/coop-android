@@ -93,17 +93,19 @@ nav.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 /* Zellen gleicher Hoehe (Rasterstandard), damit die Trennlinie durchlaeuft */
 .row > *{padding:6px 0;border-bottom:1px solid var(--line);min-width:0;line-height:1.45}
 .row:last-child > *{border-bottom:0}
-.row .l{color:var(--text);overflow-wrap:anywhere}
+.row .l{color:var(--text);overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 .row .p,.row .s,.row .v{text-align:right;padding-left:10px;font-variant-numeric:tabular-nums}
 .row .p:empty,.row .s:empty{padding-left:0}
 /* gleiche Zeilenhoehe wie die Hauptschrift, damit die Grundlinien fluchten */
 .row .p,.row .s{color:var(--muted);font-size:12.5px;line-height:calc(15px * 1.45);white-space:nowrap}
-.row .s.txt{white-space:normal;overflow-wrap:anywhere}
+.row .s.txt{white-space:normal;overflow-wrap:break-word;hyphens:auto}
 .row .v{white-space:nowrap}
-.row .v > span.txt{white-space:normal;overflow-wrap:anywhere}
+.row .v > span.txt{white-space:normal;overflow-wrap:break-word;hyphens:auto}
 .row.sum > *{border-top:2px solid var(--rule);border-bottom:0;margin-top:4px;padding-top:8px;
   font-weight:650}
 .muted{color:var(--muted)}
+.row .l small.sub{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+.note:empty{display:none}
 .note{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:10px;line-height:1.4}
 .neg{color:var(--bad)} .pos{color:var(--ok)} .warnc{color:var(--warn)} .coolc{color:var(--cool)}
 
@@ -114,6 +116,22 @@ nav.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 }
 .day .tag{flex:0 0 100%;margin:1px 0 1px}
 .day:last-child{border-bottom:0}
+/* Kalenderwochen */
+details.wk{border-bottom:1px solid var(--line)}
+details.wk:last-child{border-bottom:0}
+details.wk > summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;
+  padding:0 12px;cursor:pointer;background:var(--surface2);font-size:13.5px}
+details.wk > summary::-webkit-details-marker{display:none}
+details.wk > summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--muted);
+  border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;flex:0 0 auto}
+details.wk[open] > summary::before{transform:rotate(45deg)}
+details.wk .wn{font-weight:650}
+details.wk .wd{color:var(--muted)}
+details.wk .ws{margin-left:auto;display:flex;gap:8px;align-items:baseline;font-variant-numeric:tabular-nums}
+details.wk .ws i{font-style:normal;font-size:12px;font-weight:600}
+details.wk .ws i.w{color:var(--warn)} details.wk .ws i.e{color:var(--bad)}
+details.wk .day:last-child{border-bottom:0}
+details.wk[open] > summary{border-bottom:1px solid var(--line)}
 .day.we{background:var(--surface2)}
 .day .dt{flex:0 0 auto;width:74px;font-size:12px;line-height:1.2}
 .day .dt b{display:block;font-size:13.5px;font-weight:600}
@@ -161,7 +179,7 @@ select{padding:6px 6px}
 .day select{width:90px;padding:6px 4px}
 label.f{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
 label.f:last-child{border-bottom:0}
-label.f span{flex:1 1 auto;min-width:0}
+label.f span{flex:1 1 auto;min-width:0;hyphens:auto;-webkit-hyphens:auto}
 label.f small{display:block;color:var(--muted);font-size:11.5px;font-style:italic;margin-top:1px}
 label.f input{width:112px;text-align:right;font-variant-numeric:tabular-nums}
 label.f .in{flex:0 0 auto;display:flex;align-items:center;gap:5px}
