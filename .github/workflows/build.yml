@@ -8,6 +8,8 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # nötig, um die APK an ein Release zu hängen
     steps:
       - uses: actions/checkout@v4
 
@@ -56,7 +58,21 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug
 
+      # Der Artifact-Speicher von GitHub kann voll sein. Darum liegt die signierte APK
+      # zusätzlich als Release im Repository (Reiter "Releases"), ohne Ablaufdatum.
+      - name: APK als Release ablegen
+        if: steps.ks.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" \
+            android/app/build/outputs/apk/release/*.apk \
+            --title "Payday Build ${{ github.run_number }}" \
+            --notes "Signierte APK, Commit ${{ github.sha }}" \
+            --target "${{ github.sha }}"
+
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: payday-apk
           path: |
