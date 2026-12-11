@@ -355,6 +355,7 @@ function monatsDaten(jahr, mi){
   let ist=0, abend=0, nacht=0, soFt=0, zuschlag=0, naechte=0, soFtTage=0;
   let abendF=0, nachtF=0, soFtF=0;   // Stunden bis und mit dem 15. (Basis der Vorauszahlung)
   let ferienKT=0, krankKT=0, unbezahltKT=0, ferienFT=0;
+  let wtage=0, ftMF=0, ferienWT=0, krankWT=0, unbezahltWT=0;   // Coop: Soll nur Mo-Fr
 
   for (let i=1; i<=n; i++){
     const ds = `${jahr}-${pad(mi+1)}-${pad(i)}`;
@@ -370,23 +371,28 @@ function monatsDaten(jahr, mi){
     if (t.typ === 'ferien'){ ferienKT++; if (ftRedTag) ferienFT++; }
     if (t.typ === 'krankheit' && !ftRedTag) krankKT++;
     if (t.typ === 'unbezahlt' && !ftRedTag) unbezahltKT++;
+    // Coop-Monatsjournal: Soll 7.40 h je Werktag Mo-Fr (5 x 7.40 = 37.00 pro Woche), Sa/So ohne Soll.
+    // Ferien/Krankheit/Unbezahlt wirken nur an Werktagen (Sa/So: kein Soll, keine Gutschrift).
+    const wd = t.d.getDay();
+    if (wd >= 1 && wd <= 5){
+      wtage++;
+      if (t.feiertag) ftMF++;
+      else {
+        if (t.typ === 'ferien') ferienWT++;
+        if (t.typ === 'krankheit') krankWT++;
+        if (t.typ === 'unbezahlt') unbezahltWT++;
+      }
+    }
   }
 
-  // Sollzeit: Kalendertage ÷ 7 × Wochensollzeit, abzüglich Feiertage Mo–Sa
-  let ftRed = 0;
-  Object.keys(ftMap).forEach(k => {
-    const d = new Date(k + 'T00:00:00');
-    if (d.getFullYear() === jahr && d.getMonth() === mi && d.getDay() !== 0) ftRed++;
-  });
-  const tag = tagStunden();          // Wert eines Ferientags
-  const kt  = kalendertagStunden();  // Wert eines Ferien-Kalendertags
-  const soll = n/7 * sollstundenWoche() - ftRed * tag - unbezahltKT * kt;
-  // Jeder erfasste Ferientag deckt 1/7 der Wochensollzeit; ein Feiertag Mo-Sa
-  // innerhalb der Ferien gibt einen ganzen Arbeitstag zurueck (GAV Art. 41.2 lit. a).
+  // Sollzeit wie im Coop-Monatsjournal: Werktage Mo-Fr x Tagessoll, abzueglich Feiertage Mo-Fr
+  const ftRed = ftMF;
+  const tag = tagStunden();          // Tagessoll (Wochensoll / 5)
+  const kt  = kalendertagStunden();  // nur noch fuer Anzeigen
+  const soll = (wtage - ftMF - unbezahltWT) * tag;
   const ftOverride = S.ferienTageCoop && S.ferienTageCoop[`${jahr}-${pad(mi+1)}`];
-  const ferienStd = (ftOverride != null && ferienKT > 0) ? ftOverride * tag
-                  : Math.max(0, ferienKT * kt - ferienFT * tag);
-  const krankStd  = krankKT * kt;
+  const ferienStd = (ftOverride != null && ferienKT > 0) ? ftOverride * tag : ferienWT * tag;
+  const krankStd  = krankWT * tag;
   const ferienTage = ferienStd / tag;   // 7 Kalendertage = 5 Ferientage
   const krankTage  = krankStd / tag;
   const absenzen = ferienStd + krankStd;
@@ -893,14 +899,14 @@ function updateMonat(){
   document.getElementById('mtime').innerHTML =
       row('Sollstunden', std(M.soll), M.ftRed ? M.ftRed+' Feiertag(e) abgezogen' : '')
     + row('Ist-Stunden', std(M.ist))
-    + row('Absenzen (Ferien, Krankheit)', std(M.absenzen), `${M.ferienKT+M.krankKT} Kalendertag(e)`)
+    + row('Absenzen (Ferien, Krankheit)', std(M.absenzen), `${M.ferienKT+M.krankKT} erfasste Tag(e)`)
     + (M.zeitNacht ? row('Zeitgutschrift Nacht', '+'+std(M.zeitNacht), `${pct(P.zNachtZeit)} von ${std(M.nacht)} h`) : '')
     + row('Zeitsaldo', sgn(M.saldo), '', saldoCls, true)
     + row('Zeitkonto kumuliert', sgn(zeitkonto(S.jahr, curMonth)), 'ab ' + (S.zeitkontoAb || '2026-10').slice(5,7) + '.' + (S.zeitkontoAb || '2026-10').slice(0,4), '', true);
   document.getElementById('mtimenote').textContent =
-    `Sollzeit nach GAV Art. 34.1: Kalendertage ÷ 7 × ${std(sollstundenWoche())} Wochenstunden. `
-    + `Feiertage von Montag bis Samstag reduzieren sie um ${std(tagStunden())} h, Feiertage am Sonntag nicht. `
-    + `Ein Ferien- oder Krankheitstag deckt ${std(kalendertagStunden())} h, also 1/7 der Wochensollzeit.`;
+    `Sollzeit wie im Coop-Monatsjournal: ${std(tagStunden())} h je Werktag Mo–Fr (${std(sollstundenWoche())} h pro Woche), Sa und So ohne Soll. `
+    + `Ein Feiertag Mo–Fr reduziert das Soll um ${std(tagStunden())} h. `
+    + `Ein Ferien- oder Krankheitstag (Mo–Fr) deckt ${std(tagStunden())} h. Sa und So haben kein Soll.`;
 
   // Zuschläge
   document.getElementById('mzu').innerHTML =
