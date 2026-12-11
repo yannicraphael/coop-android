@@ -206,6 +206,7 @@ const DEFAULTS = {
   dreizehnterMonat: 11, // Coop zahlt den 13. Monatslohn mit der Novemberabrechnung aus
   // Abs.Entsch. Ferien laut Abrechnung (Brutto je Monat). Die Berechnung von Coop ist nicht bekannt.
   ferienEntsch: {'2026-10': 56.00},
+  zeitkontoStart: -1.05,  // Zeitsaldo laut Abrechnung September 2026 (Std.), Startwert des Zeitkontos
   zeitkontoAb: '2026-10', // Coop fuehrt das Zeitkonto ab Oktober 2026 (Abrechnung Oktober: 23.70-)
   // Abweichender Ferienanspruch einzelner Jahre (Eintrittsjahr, GAV Art. 41.3)
   ferienJahr: {'2026': 8.5},
@@ -458,7 +459,7 @@ function monatsDaten(jahr, mi){
 function zeitkonto(jahr, mi){
   const ab = S.zeitkontoAb || '2026-10';
   const ay = Number(ab.slice(0,4)), am = Number(ab.slice(5,7)) - 1;
-  let sum = 0;
+  let sum = Number(S.zeitkontoStart) || 0;
   for (let y = ay; y <= jahr; y++){
     for (let m = (y === ay ? am : 0); m <= (y === jahr ? mi : 11); m++) sum += monatsDaten(y, m).saldo;
   }
