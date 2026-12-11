@@ -573,10 +573,8 @@ function renderMonat(){
   });
   h += `</div></div>
   <div class="card"><h2>Posten aus der Abrechnung</h2><div class="body">
-    <label class="f"><span>Abs.Entsch. Ferien / Feiertage<small>Betrag brutto, wie auf der Abrechnung (GAV Art. 39.2); leer = keiner</small></span>
+    <label class="f"><span>Abs.Entsch. Ferien / Feiertage</span>
       <span class="in"><input class="inp" type="number" step="0.05" id="fent" placeholder="0.00"><span class="u"></span></span></label>
-    <label class="f"><span>Ferientage laut Coop<small>Tage, die Coop abgezogen hat (Differenz im Feriensaldo); leer = Kalendertage × 5/7</small></span>
-      <span class="in"><input class="inp" type="number" step="0.5" id="ftc" placeholder="auto"><span class="u">Tage</span></span></label>
   </div></div>
   <div class="card"><h2>Lohnberechnung</h2><div class="body"><div class="rows" id="mcalc"></div>
     <div class="note" id="mtax"></div></div></div>
@@ -599,8 +597,7 @@ function renderMonat(){
       <div id="ad-${k}" style="margin-top:3px">&nbsp;</div></div></div>`;
   });
   h += `</div><div class="note">Werte der echten Lohnabrechnung eintragen. Grün heisst deckungsgleich,
-    rot zeigt eine Differenz. Beim Zeitsaldo steht ein Minus (Zeitschuld) auf der Abrechnung hinter der Zahl:
-    „23.70−“ gibst du als Zahl 23.70 ein und tippst dann auf ±.</div></div></div>`;
+    rot zeigt eine Differenz.</div></div></div>`;
 
   const host = document.getElementById('tab-monat');
   host.innerHTML = h;
@@ -692,19 +689,6 @@ function renderMonat(){
       const v = ev.target.value;
       if (v === '' || Number(v) === 0) delete S.ferienEntsch[fk];
       else S.ferienEntsch[fk] = Number(v);
-      saveSettings(); updateMonat();
-    });
-  }
-
-  const ftc = document.getElementById('ftc');
-  if (ftc){
-    const fk = `${S.jahr}-${pad(curMonth+1)}`;
-    ftc.value = (S.ferienTageCoop && S.ferienTageCoop[fk] != null) ? S.ferienTageCoop[fk] : '';
-    ftc.addEventListener('change', ev => {
-      S.ferienTageCoop = Object.assign({}, S.ferienTageCoop);
-      const v = ev.target.value;
-      if (v === '') delete S.ferienTageCoop[fk];
-      else S.ferienTageCoop[fk] = Number(v);
       saveSettings(); updateMonat();
     });
   }
@@ -891,22 +875,19 @@ function updateMonat(){
   const ns = M.qst ? naechsteStufe(M.brutto) : null;
   document.getElementById('mtax').textContent = M.qst
     ? ((ns ? `Nächste Steuerstufe ab CHF ${chf(ns.grenze)}: ${pct(ns.satz)} — noch CHF ${chf(ns.rest)}. `
-          : 'Höchste Steuerstufe erreicht. ')
-       + 'Vorauszahlung = Lohn ohne Zuschläge der Schichten ab dem 16. und ohne Abs.Entsch. Ferien (aus den Abrechnungen Oktober und November 2026 abgeleitet).')
+          : 'Höchste Steuerstufe erreicht. '))
     : '';
 
   // Arbeitszeit
   document.getElementById('mtime').innerHTML =
       row('Sollstunden', std(M.soll), M.ftRed ? M.ftRed+' Feiertag(e) abgezogen' : '')
     + row('Ist-Stunden', std(M.ist))
-    + row('Absenzen (Ferien, Krankheit)', std(M.absenzen), `${M.ferienKT+M.krankKT} erfasste Tag(e)`)
+    + row('Absenzen (Ferien, Krankheit)', std(M.absenzen), '')
     + (M.zeitNacht ? row('Zeitgutschrift Nacht', '+'+std(M.zeitNacht), `${pct(P.zNachtZeit)} von ${std(M.nacht)} h`) : '')
     + row('Zeitsaldo', sgn(M.saldo), '', saldoCls, true)
-    + row('Zeitkonto kumuliert', sgn(zeitkonto(S.jahr, curMonth)), 'ab ' + (S.zeitkontoAb || '2026-10').slice(5,7) + '.' + (S.zeitkontoAb || '2026-10').slice(0,4), '', true);
+    + row('Zeitkonto kumuliert', sgn(zeitkonto(S.jahr, curMonth)), '', '', true);
   document.getElementById('mtimenote').textContent =
-    `Sollzeit wie im Coop-Monatsjournal: ${std(tagStunden())} h je Werktag Mo–Fr (${std(sollstundenWoche())} h pro Woche), Sa und So ohne Soll. `
-    + `Ein Feiertag Mo–Fr reduziert das Soll um ${std(tagStunden())} h. `
-    + `Ein Ferien- oder Krankheitstag (Mo–Fr) deckt ${std(tagStunden())} h. Sa und So haben kein Soll.`;
+    `Soll ${std(tagStunden())} h je Werktag Mo–Fr, Feiertage ausgenommen.`;
 
   // Zuschläge
   document.getElementById('mzu').innerHTML =
