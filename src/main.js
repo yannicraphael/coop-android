@@ -187,7 +187,7 @@ function hhmm(t){ if(!t) return null; const [h,m]=t.split(':').map(Number); retu
 
 /* ---------------------------------------------------------------- Parameter */
 const DEFAULTS = {
-  v: 6,                 // Parameterstand; siehe migrate()
+  v: 7,                 // Parameterstand; siehe migrate()
   jahr: Math.max(2026, new Date().getFullYear()),
   monatslohn: 3970.55,
   vollzeitlohn: 4400.00,
@@ -203,6 +203,7 @@ const DEFAULTS = {
   pkKoord: 0.29, pkSatz: 0.168, pkAnteil: 1/3, pkSpar: 0, pkSchwelle: 22680,
   qstBis: '2027-06',   // letzter Monat mit Quellensteuer
   ferienTage: 25,
+  dreizehnterMonat: 11, // Coop zahlt den 13. Monatslohn mit der Novemberabrechnung aus
   // Abweichender Ferienanspruch einzelner Jahre (Eintrittsjahr, GAV Art. 41.3)
   ferienJahr: {'2026': 8.5},
   pause: 0.5,
@@ -238,7 +239,7 @@ const PENDING = new Set(); // Monate mit noch nicht geschriebener Änderung
 const JAHRESKEYS = ['monatslohn','vollzeitlohn','pensum','wochenstunden','lohnzahlungen',
   'startMonat','grundloehneVor','pause','zAbend','zNacht','zSonntag','zNachtZeit',
   'grenzeNaechte','grenzeSonntage','ahv','alv','nbu','ktg',
-  'pkKoord','pkSatz','pkAnteil','pkSpar','pkSchwelle','ferienTage'];
+  'pkKoord','pkSatz','pkAnteil','pkSpar','pkSchwelle','ferienTage','dreizehnterMonat'];
 
 function paramsFuer(jahr){
   const o = {};
@@ -395,7 +396,7 @@ function monatsDaten(jahr, mi){
   aktiviere(jahr);                       // tagDaten hat P ggf. umgesetzt
   const aktiv = (mi + 1) >= P.startMonat;
   const grundlohn = aktiv ? P.monatslohn : 0;
-  const dreizehn = (mi === 11) ? r5(dreizehnter(jahr)) : 0;
+  const dreizehn = ((mi + 1) === P.dreizehnterMonat) ? r5(dreizehnter(jahr)) : 0;
   const so = (S.sonder && S.sonder[`${jahr}-${pad(mi+1)}`]) || null;
   const sonderBetrag = so ? so.b : 0;
   const brutto = r5(grundlohn + dreizehn + sonderBetrag + zuschlag);
@@ -995,6 +996,7 @@ function renderParam(){
     ${fld('lohnzahlungen','Anzahl Lohnzahlungen','GAV Art. 45','1')}
     ${fld('startMonat','Monatslohn gültig ab Monat','1 = ganzes Jahr','1')}
     ${fld('grundloehneVor','Grundlöhne vor der Umstellung','für den 13. Monatslohn','0.05')}
+    ${fld('dreizehnterMonat','13. Monatslohn im Monat','1–12, bei Coop November = 11','1')}
     ${fld('pause','Pausenabzug pro Schicht','Stunden','0.25')}
     <div class="rows" style="margin-top:10px">
       ${row('Monats-Sollstunden', std(monatsSoll()))}
@@ -1189,7 +1191,8 @@ function entriesOfMonth(ym){
    Ohne das würden die alten Werte (Pensum 90%, Nacht 35%, KTG 1.60%) die
    korrigierten Vorgaben überschreiben. */
 function migrate(){
-  if ((S.v || 0) >= 6) return false;
+  let geaendert = false;
+  if ((S.v || 0) < 6){
   S.vollzeitlohn = 4400.00;
   S.pensum       = 0.9024;
   S.monatslohn   = 3970.55;
@@ -1215,7 +1218,15 @@ function migrate(){
     S.jahre = Object.assign({}, S.jahre);
   }
   S.v = 6;
-  return true;
+  geaendert = true;
+  }
+  if ((S.v || 0) < 7){
+    // Lohnabrechnung November 2026: der 13. Monatslohn wird im November ausbezahlt.
+    S.dreizehnterMonat = 11;
+    S.v = 7;
+    geaendert = true;
+  }
+  return geaendert;
 }
 
 /* Sicherung vor jedem Vorgang, der bestehende Daten ueberschreibt.
