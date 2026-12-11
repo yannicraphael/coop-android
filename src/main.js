@@ -351,7 +351,7 @@ function monatsDaten(jahr, mi){
   let ist=0, abend=0, nacht=0, soFt=0, zuschlag=0, naechte=0, soFtTage=0;
   let abendF=0, nachtF=0, soFtF=0;   // Stunden bis und mit dem 15. (Basis der Vorauszahlung)
   let ferienKT=0, krankKT=0, unbezahltKT=0, ferienFT=0;
-  let wtage=0, ftMF=0, ferienWT=0, krankWT=0, unbezahltWT=0;   // Coop: Soll nur Mo-Fr
+  let wtage=0, ftMF=0, ftSa=0, ferienWT=0, krankWT=0, unbezahltWT=0;   // Coop: Soll nur Mo-Fr
   let zeitNacht=0;
 
   for (let i=1; i<=n; i++){
@@ -373,6 +373,7 @@ function monatsDaten(jahr, mi){
     // Coop-Monatsjournal: Soll 7.40 h je Werktag Mo-Fr (5 x 7.40 = 37.00 pro Woche), Sa/So ohne Soll.
     // Ferien/Krankheit/Unbezahlt wirken nur an Werktagen (Sa/So: kein Soll, keine Gutschrift).
     const wd = t.d.getDay();
+    if (wd === 6 && t.feiertag) ftSa++;
     if (wd >= 1 && wd <= 5){
       wtage++;
       if (t.feiertag) ftMF++;
@@ -384,16 +385,18 @@ function monatsDaten(jahr, mi){
     }
   }
 
-  // Sollzeit wie im Coop-Monatsjournal: Werktage Mo-Fr x Tagessoll, abzueglich Feiertage Mo-Fr
-  const ftRed = ftMF;
+  // Wie in der Coop-Planung: Soll = Werktage Mo-Fr x Tagessoll. Ein Feiertag Mo-Sa wird mit
+  // einem Tagessoll gutgeschrieben ("Feiertag ganzer Tag", GAV Art. 40.1 inkl. Samstag).
+  const ftRed = ftMF + ftSa;
   const tag = tagStunden();          // Tagessoll (Wochensoll / 5)
-  const soll = (wtage - ftMF - unbezahltWT) * tag;
+  const soll = (wtage - unbezahltWT) * tag;
+  const feiertagStd = ftRed * tag;
   const ferienStd = ferienWT * tag;
   const krankStd  = krankWT * tag;
   const ferienTage = ferienWT;
   const krankTage  = krankWT;
   const absenzen = ferienStd + krankStd;
-  const saldo = ist + absenzen + zeitNacht - soll;
+  const saldo = ist + absenzen + feiertagStd + zeitNacht - soll;
 
   // Zuschlaege wie in der Lohnabrechnung: je Kategorie Stundensumme x gerundeter
   // Ansatz, Betrag auf 5 Rappen gerundet.
@@ -453,7 +456,7 @@ function monatsDaten(jahr, mi){
   return {jahr, mi, tage, historisch: false, ist, abend, nacht, soFt, soFtTage, naechte, zuschlag,
           zAbendBetrag, zNachtBetrag, zSonntagBetrag, sonder: so, sonderBetrag, zeitNacht,
           ferienKT, krankKT, unbezahltKT, ferienFT, ferienStd, krankStd,
-          ferienTage, krankTage, soll, absenzen, saldo, ftRed,
+          ferienTage, krankTage, soll, absenzen, saldo, ftRed, feiertagStd,
           grundlohn, dreizehn, brutto, pk, soz, steuer, netto,
           ferienEntsch, vorNetto, restNetto,
           steuersatz: ss, qst, aktiv};
@@ -781,9 +784,11 @@ function updateMonat(){
     if (zl){ zl.classList.toggle('offen', cls === 'offen');
              zl.classList.toggle('fehler', cls === 'fehler'); }
     const w = kw(t.d);
-    wsum[w] = wsum[w] || {h:0, f:0, o:0, fe:0};
-    wsum[w].h += t.total;
-    if (t.typ === 'ferien') wsum[w].fe++;
+    wsum[w] = wsum[w] || {h:0, f:0, o:0};
+    const wdx = t.d.getDay();
+    const gut = (t.feiertag && wdx >= 1 && wdx <= 6) ? tagStunden()
+      : ((t.typ === 'ferien' || t.typ === 'krankheit') && wdx >= 1 && wdx <= 5) ? tagStunden() : 0;
+    wsum[w].h += t.total + gut;
     if (cls === 'fehler') wsum[w].f++;
     if (cls === 'offen') wsum[w].o++;
   });
@@ -792,7 +797,7 @@ function updateMonat(){
     if (!el) return;
     const x = wsum[w];
     el.innerHTML = (x.f ? `<i class="e">${x.f} prüfen</i>` : '') + (x.o ? `<i class="w">${x.o} offen</i>` : '')
-      + (x.h === 0 && x.fe ? `<b class="muted">Ferien</b>` : `<b>${std(x.h)}${nb}h</b>`);
+      + `<b>${std(x.h)}${nb}h</b>`;
   });
 
   // Erfassungsstand
@@ -881,9 +886,10 @@ function updateMonat(){
 
   // Arbeitszeit
   document.getElementById('mtime').innerHTML =
-      row('Sollstunden', std(M.soll), M.ftRed ? (M.ftRed === 1 ? '1 Feiertag' : M.ftRed+' Feiertage') : '')
+      row('Sollstunden', std(M.soll))
     + row('Ist-Stunden', std(M.ist))
     + (M.absenzen ? row('Ferien / Krankheit', std(M.absenzen)) : '')
+    + (M.feiertagStd ? row('Feiertage', std(M.feiertagStd), String(M.ftRed)) : '')
     + (M.zeitNacht ? row('Zeitgutschrift Nacht', '+'+std(M.zeitNacht)) : '')
     + row('Zeitsaldo Monat', sgn(M.saldo), '', saldoCls, true)
     + row('Zeitkonto', sgn(zeitkonto(S.jahr, curMonth)), '', '', true);
