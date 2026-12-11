@@ -582,11 +582,12 @@ function renderMonat(){
   F.forEach(([k,l]) => {
     h += `<div class="row"><div class="l">${l}<br><small class="muted">App: <span id="ac-${k}">–</span></small></div>
       <div class="p"></div><div class="s"></div>
-      <div class="v"><input class="inp" type="number" step="0.01" data-abr="${k}" style="width:104px" placeholder="–">
+      <div class="v">${k === 'konto' ? '<button class="btn ghost" type="button" id="sgn" aria-label="Vorzeichen wechseln" style="min-width:48px;min-height:48px;margin-right:6px;font-size:18px">±</button>' : ''}<input class="inp" type="number" step="0.01" data-abr="${k}" style="width:104px" placeholder="–">
       <div id="ad-${k}" style="margin-top:3px">&nbsp;</div></div></div>`;
   });
   h += `</div><div class="note">Werte der echten Lohnabrechnung eintragen. Grün heisst deckungsgleich,
-    rot zeigt eine Differenz.</div></div></div>`;
+    rot zeigt eine Differenz. Beim Zeitsaldo steht ein Minus (Zeitschuld) auf der Abrechnung hinter der Zahl:
+    „23.70−“ gibst du als Zahl 23.70 ein und tippst dann auf ±.</div></div></div>`;
 
   const host = document.getElementById('tab-monat');
   host.innerHTML = h;
@@ -659,6 +660,15 @@ function renderMonat(){
     saveMonth(ymOf(ds));
     updateMonat();
   });
+
+  const sgnBtn = document.getElementById('sgn');
+  if (sgnBtn) sgnBtn.onclick = () => {
+    const inp = host.querySelector('[data-abr="konto"]');
+    const v = inp ? Number(inp.value) : NaN;
+    if (!inp || inp.value === '' || isNaN(v)) return;
+    inp.value = String(-v);
+    inp.dispatchEvent(new Event('change'));
+  };
 
   const fent = document.getElementById('fent');
   if (fent){
