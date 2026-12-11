@@ -206,6 +206,8 @@ const DEFAULTS = {
   dreizehnterMonat: 11, // Coop zahlt den 13. Monatslohn mit der Novemberabrechnung aus
   // Abs.Entsch. Ferien laut Abrechnung (Brutto je Monat). Die Berechnung von Coop ist nicht bekannt.
   ferienEntsch: {'2026-10': 56.00},
+  // Ferientage, die Coop im Monat tatsaechlich abgezogen hat (Feriensaldo der Abrechnung). Leer = Kalendertage x 5/7.
+  ferienTageCoop: {'2026-10': 10},
   zeitkontoStart: -1.05,  // Zeitsaldo laut Abrechnung September 2026 (Std.), Startwert des Zeitkontos
   zeitkontoAb: '2026-10', // Coop fuehrt das Zeitkonto ab Oktober 2026 (Abrechnung Oktober: 23.70-)
   // Abweichender Ferienanspruch einzelner Jahre (Eintrittsjahr, GAV Art. 41.3)
@@ -381,7 +383,9 @@ function monatsDaten(jahr, mi){
   const soll = n/7 * sollstundenWoche() - ftRed * tag - unbezahltKT * kt;
   // Jeder erfasste Ferientag deckt 1/7 der Wochensollzeit; ein Feiertag Mo-Sa
   // innerhalb der Ferien gibt einen ganzen Arbeitstag zurueck (GAV Art. 41.2 lit. a).
-  const ferienStd = Math.max(0, ferienKT * kt - ferienFT * tag);
+  const ftOverride = S.ferienTageCoop && S.ferienTageCoop[`${jahr}-${pad(mi+1)}`];
+  const ferienStd = (ftOverride != null && ferienKT > 0) ? ftOverride * tag
+                  : Math.max(0, ferienKT * kt - ferienFT * tag);
   const krankStd  = krankKT * kt;
   const ferienTage = ferienStd / tag;   // 7 Kalendertage = 5 Ferientage
   const krankTage  = krankStd / tag;
@@ -565,6 +569,8 @@ function renderMonat(){
   <div class="card"><h2>Posten aus der Abrechnung</h2><div class="body">
     <label class="f"><span>Abs.Entsch. Ferien / Feiertage<small>Betrag brutto, wie auf der Abrechnung (GAV Art. 39.2); leer = keiner</small></span>
       <span class="in"><input class="inp" type="number" step="0.05" id="fent" placeholder="0.00"><span class="u"></span></span></label>
+    <label class="f"><span>Ferientage laut Coop<small>Tage, die Coop abgezogen hat (Differenz im Feriensaldo); leer = Kalendertage × 5/7</small></span>
+      <span class="in"><input class="inp" type="number" step="0.5" id="ftc" placeholder="auto"><span class="u">Tage</span></span></label>
   </div></div>
   <div class="card"><h2>Lohnberechnung</h2><div class="body"><div class="rows" id="mcalc"></div>
     <div class="note" id="mtax"></div></div></div>
@@ -680,6 +686,19 @@ function renderMonat(){
       const v = ev.target.value;
       if (v === '' || Number(v) === 0) delete S.ferienEntsch[fk];
       else S.ferienEntsch[fk] = Number(v);
+      saveSettings(); updateMonat();
+    });
+  }
+
+  const ftc = document.getElementById('ftc');
+  if (ftc){
+    const fk = `${S.jahr}-${pad(curMonth+1)}`;
+    ftc.value = (S.ferienTageCoop && S.ferienTageCoop[fk] != null) ? S.ferienTageCoop[fk] : '';
+    ftc.addEventListener('change', ev => {
+      S.ferienTageCoop = Object.assign({}, S.ferienTageCoop);
+      const v = ev.target.value;
+      if (v === '') delete S.ferienTageCoop[fk];
+      else S.ferienTageCoop[fk] = Number(v);
       saveSettings(); updateMonat();
     });
   }
