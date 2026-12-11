@@ -562,7 +562,7 @@ function renderMonat(){
   });
   h += `</div></div>
   <div class="card"><h2>Posten aus der Abrechnung</h2><div class="body">
-    <label class="f"><span>Abs.Entsch. Ferien<small>Betrag brutto, wie auf der Abrechnung (leer = keiner)</small></span>
+    <label class="f"><span>Abs.Entsch. Ferien / Feiertage<small>Betrag brutto, wie auf der Abrechnung (GAV Art. 39.2); leer = keiner</small></span>
       <span class="in"><input class="inp" type="number" step="0.05" id="fent" placeholder="0.00"><span class="u"></span></span></label>
   </div></div>
   <div class="card"><h2>Lohnberechnung</h2><div class="body"><div class="rows" id="mcalc"></div>
@@ -851,7 +851,7 @@ function updateMonat(){
       row('Monatslohn', chf(M.grundlohn), '', '', false, pct(P.pensum))
     + (M.dreizehn ? row('13. Monatslohn', chf(M.dreizehn)) : '')
     + (M.sonder ? row(M.sonder.t, chf(M.sonderBetrag)) : '')
-    + (M.ferienEntsch ? row('Abs.Entsch. Ferien', chf(M.ferienEntsch)) : '')
+    + (M.ferienEntsch ? row('Abs.Entsch. Ferien/Feiertage', chf(M.ferienEntsch)) : '')
     + (M.abend ? row('Zuschlag Abend', chf(M.zAbendBetrag), `${std(M.abend)} × ${chf(satzAbend())}`, '', false, pct(P.zAbend)) : '')
     + (M.nacht ? row('Zuschlag Nacht', chf(M.zNachtBetrag), `${std(M.nacht)} × ${chf(satzNacht())}`, '', false, pct(P.zNacht)) : '')
     + (M.soFt ? row('Zuschlag So/Feiertag', chf(M.zSonntagBetrag), `${std(M.soFt)} × ${chf(satzSonntag())}`, '', false, pct(P.zSonntag)) : '')
