@@ -5,7 +5,7 @@ Grundlage: `docs/audit-design-2026-12.md` (Befunde L1–L10), Entscheide vom 16.
 
 Wie beim ersten Brief (`docs/brief-umbau.md`) gilt die Übersetzung der Compose-Vorlage auf die Web-App: Tokens = CSS-Variablen in `src/style.css` und Paletten `THEMES` in `src/main.js`, Komponenten = JavaScript-Funktionen, die HTML liefern.
 
-Legende: **Fakt** = im Code belegt (Datei:Zeile, Stand `cd2f813`). `[ASSUMPTION]` = Annahme. `[VERIFY IN CODE]` = beim Bau-Schritt zuerst prüfen. `[OFFEN]` = braucht Yannics Entscheid vor dem Bau-Schritt. Zahlen in Skizzen sind **erfunden**.
+Legende: **Fakt** = im Code belegt (Datei:Zeile, Stand `cd2f813`). `[ASSUMPTION]` = Annahme. `[VERIFY IN CODE]` = beim Bau-Schritt zuerst prüfen. `[OFFEN n]` = Punkt aus Abschnitt 6, am 16.12.2026 nach Empfehlung entschieden. Zahlen in Skizzen sind **erfunden**.
 
 **Rahmen für alle Schritte:** Keine Änderung an Datenmodell, Firestore oder Rechenregeln. Keine neuen Hinweistexte, keine neuen Felder, keine neue Dependency. Kein neues Navigationsziel.
 
@@ -155,7 +155,7 @@ In allen anderen Fällen (vergangener, vollständiger oder künftiger Monat) ble
   ```
   Keine Änderung an `zeitkonto()`, `saldoBis()` oder den Rechenregeln.
 - **Abgleich bleibt beim ganzen Monat:** `abgleich()` vergleicht `konto` weiter mit `zeitkonto()`, weil die Abrechnung den ganzen Monat zeigt.
-- `[OFFEN 1]`: Variante «bis heute» (oben, Empfehlung) oder Zeile «Zeitsaldo Monat» im laufenden Monat weglassen.
+- `[OFFEN 1]`: entschieden 16.12.2026 für Variante «bis heute» (oben).
 
 ### 3.3 Monat – Abrechnung prüfen (L4)
 
@@ -252,13 +252,13 @@ Reihenfolge nach Nutzen pro Aufwand, wie im Audit (Abschnitt 4). Jeder Schritt i
 |---|---|---|---|
 | 1 | Tokens einführen | L3, L7, L8 | nein |
 | 2 | ↧ in die rechte Spalte | L1 | entschieden |
-| 3 | Ein Zeitsaldo im laufenden Monat | L2 | `[OFFEN 1]` |
-| 4 | Tageszeile: Farben und Schrift | L5, L6 | `[OFFEN 2]` |
+| 3 | Ein Zeitsaldo im laufenden Monat | L2 | entschieden (a) |
+| 4 | Tageszeile: Farben und Schrift | L5, L6 | entschieden (a) |
 | 5 | Abrechnung prüfen als Tabelle | L4 | nein (Audit-Lösung) |
 | 6 | Kartentitel als Text | L3 | entschieden |
 | 7 | Eingabefelder neutral | L7 | entschieden |
 | 8 | Schriftgrössen auf 5 Stufen | L8 | nein |
-| 9 | Einstellungen aufräumen | L10 | `[OFFEN 3]` |
+| 9 | Einstellungen aufräumen | L10 | entschieden (a) |
 | 10 | Grosse Systemschrift | L9 | erst nach Gerätetest |
 
 ### Schritt 1 – Tokens einführen
@@ -332,14 +332,14 @@ Reihenfolge nach Nutzen pro Aufwand, wie im Audit (Abschnitt 4). Jeder Schritt i
 
 ---
 
-## 6. Offene Punkte (Entscheid vor dem jeweiligen Schritt)
+## 6. Entscheide (16.12.2026: alle nach Empfehlung a)
 
 1. **Zeitsaldo im laufenden Monat (Schritt 3, L2):**
-   a) Karte zeigt «Zeitsaldo bis heute» und «Zeitkonto bis heute», gleich wie die Kachel (**Empfehlung**).
+   a) Karte zeigt «Zeitsaldo bis heute» und «Zeitkonto bis heute», gleich wie die Kachel (**Empfehlung**, **entschieden 16.12.2026**).
    b) Zeile «Zeitsaldo Monat» im laufenden Monat weglassen, Zeitkonto wie heute.
 2. **Details in der Tageszeile (Schritt 4, L6):**
-   a) Nur Stunden und Zuschlag in CHF, die Aufteilung N/Ab/Na entfällt (steht in der Lohnberechnung) (**Empfehlung**).
+   a) Nur Stunden und Zuschlag in CHF, die Aufteilung N/Ab/Na entfällt (steht in der Lohnberechnung) (**Empfehlung**, **entschieden 16.12.2026**).
    b) Aufteilung behalten, nur grösser (dann wird die Zeile bei 360 px zweizeilig).
 3. **Einstellungen (Schritt 9, L10):**
-   a) Reihenfolge Lohnparameter, Daten, Darstellung, Konto; Zeile «Eigene Werte» weg (**Empfehlung**).
+   a) Reihenfolge Lohnparameter, Daten, Darstellung, Konto; Zeile «Eigene Werte» weg (**Empfehlung**, **entschieden 16.12.2026**).
    b) Reihenfolge wie heute, nur Daten-Knöpfe als Liste und «Eigene Werte» weg.
