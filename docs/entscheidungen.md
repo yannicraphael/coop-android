@@ -3,7 +3,7 @@
 Ein Eintrag pro Entscheid, neueste oben.
 
 ## 16.12.2026 – Brief Design-Feinschliff
-Die Befunde L1–L10 aus dem Design-Audit werden in 10 kleinen Schritten nach `docs/brief-design.md` umgesetzt, Reihenfolge wie im Audit. Keine Änderung an Datenmodell und Rechenregeln. Drei Punkte (Zeitsaldo im laufenden Monat, Details in der Tageszeile, Reihenfolge der Einstellungen) warten auf Yannics Entscheid.
+Die Befunde L1–L10 aus dem Design-Audit werden in 10 kleinen Schritten nach `docs/brief-design.md` umgesetzt, Reihenfolge wie im Audit. Keine Änderung an Datenmodell und Rechenregeln. Die drei offenen Punkte sind nach Empfehlung entschieden: Im laufenden Monat zeigt die Karte Arbeitszeit «Zeitsaldo bis heute» und «Zeitkonto bis heute» wie die Kachel; die Tageszeile zeigt nur Stunden und Zuschlag (ohne N/Ab/Na); Einstellungen in der Reihenfolge Lohnparameter, Daten, Darstellung, Konto, ohne Zeile «Eigene Werte».
 
 ## 16.12.2026 – ↧-Vorschlag in der rechten Spalte
 Der ↧-Knopf steht bei leeren Tagen in der rechten Ergebnisspalte derselben Zeile statt auf einer eigenen Zeile, für alle leeren Tage. Grund: halbiert die Höhe leerer Tage (`docs/audit-design-2026-12.md`, L1).
