@@ -1,6 +1,7 @@
 # Backlog
 
 Nach Priorität sortiert. Details und Begründungen: `docs/audit-2026-12.md` (Befund-Nummer in Klammern).
+Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 
 ## Critical
 - [ ] Branch-Schutz auf `main` einschalten (A2, braucht Yannic).
@@ -23,6 +24,7 @@ Nach Priorität sortiert. Details und Begründungen: `docs/audit-2026-12.md` (Be
 - [ ] Nur `permission-denied` als Nur-Lesen behandeln, Text «Contributor» entfernen (A7).
 - [ ] Prüfen: 75 % für die ersten 6 Sonn-/Feiertage und 35 % bar bis 24 Nächte; Parameter `grenzeNaechte`/`grenzeSonntage` werden nicht gerechnet (F5).
 - [ ] Debug-Build mit eigener App-ID `ch.payday.app.debug` (Vorlage Phase 0).
+- [ ] Export als Datei statt Textfeld: braucht `@capacitor/filesystem` und `@capacitor/share`, Entscheid vor Brief-Schritt 11 (F4).
 
 ## Low
 - [ ] Header-Untertitel entfernen (B4).
