@@ -35,6 +35,7 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 - [ ] Labels für Screenreader (D7).
 
 ## Erledigt
+- [x] Design-Tokens (Schrift, Abstände, Höhen, Ebenen, Text auf Navy) in `src/style.css`, ohne sichtbare Änderung (Brief Schritt 1).
 - [x] Jahreswechsel: heutiges Jahr beim Start, Monatspfeile über die Jahresgrenze (A1), PR 3, build-24.
 - [x] Angezeigtes Jahr nur lokal (A5), PR 3.
 - [x] `main` als Standard-Branch, Release nur nach Merge (A2), PR 2.
