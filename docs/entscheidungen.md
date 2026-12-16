@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 16.12.2026 – Schichten pro Tag speichern
+Eine Änderung an einem Tag schreibt nur noch diesen Tag (`entries.<Tag>`) ins Monatsdokument, nicht mehr den ganzen Monat. So gehen gleichzeitige Eingaben beider Handys nicht verloren. Das Format `monate/JJJJ-MM` bleibt gleich, darum keine Migration; Import, Zurückholen und «Jahr leeren» schreiben weiterhin ganze Monate.
+
 ## 16.12.2026 – Persönliche Werte nur in Firebase
 Lohn, Pensum, Quellensteuer-Ende und Abrechnungswerte stehen nicht mehr im Code, sondern nur in `settings/main` (Firebase), im Speicher des Handys und im JSON-Export. Die Grundwerte im Code sind leer; die Git-Historie wird nicht umgeschrieben, weil das Repo privat ist.
 

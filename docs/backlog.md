@@ -4,7 +4,6 @@ Nach Priorität sortiert. Details und Begründungen: `docs/audit-2026-12.md` (Be
 Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 
 ## High
-- [ ] Pro Tag speichern statt ganzen Monat, damit gleichzeitige Änderungen nicht verloren gehen (A6).
 - [ ] Zeitsaldo im laufenden Monat «bis heute» statt mit dem Soll des ganzen Monats (D4).
 
 ## Medium
@@ -33,6 +32,7 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 - [ ] Labels für Screenreader (D7).
 
 ## Erledigt
+- [x] Schichten werden pro Tag gespeichert statt als ganzer Monat; gleichzeitige Eingaben auf beiden Handys bleiben erhalten. Format in Firestore unverändert, keine Migration (A6, Brief Schritt 4).
 - [x] Persönliche Lohnwerte aus dem Code entfernt; `DEFAULTS` und Migration in `src/parameter.js` mit Tests (A3, Brief Schritt 3).
 - [x] Rechenkern in `src/rechnen.js` ausgelagert, 26 Tests mit erfundenen Werten in `test/rechnen.test.js`, Tests laufen in GitHub Actions vor dem Build (A4, Brief Schritt 2).
 - [x] Design-Tokens (Schrift, Abstände, Höhen, Ebenen, Text auf Navy) in `src/style.css`, ohne sichtbare Änderung (Brief Schritt 1).

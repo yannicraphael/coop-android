@@ -5,6 +5,7 @@ import { laden, aktiviere, P, pad, iso, kw, hhmm, addDays, feiertage, r5,
   pkAbzug, sozSatz, sonder13, dreizehnter, tagDaten, monatsDaten, zeitkonto,
   vollstaendig, zaehltMonat, jahresDaten } from './rechnen.js';
 import { DEFAULTS, migriere } from './parameter.js';
+import { ymOf, tagWert, uebernimmMonat } from './tage.js';
 
 
 /* ------------------------------------------------------------ Darstellung */
@@ -138,7 +139,8 @@ function setJahr(y){
   ansichtJahr = Math.max(S.minJahr || DEFAULTS.minJahr, y);
   jahrAnsicht();
 }
-const PENDING = new Set(); // Monate mit noch nicht geschriebener Änderung
+const PENDING = new Set(); // Monate mit noch nicht geschriebener Änderung (ganzer Monat)
+const OFFEN = new Set();   // Tage, deren Änderung noch auf das Schreiben wartet
 
 function jahreMitWerten(){
   return Object.keys(S.jahre || {}).filter(y => Object.keys(S.jahre[y] || {}).length)
@@ -269,7 +271,7 @@ function renderMonat(){
       cur[fld] = z;
       E[ds] = cur;
       if (!E[ds].v && !E[ds].b && (E[ds].t||'arbeit') === 'arbeit') delete E[ds];
-      saveMonth(ymOf(ds));
+      saveTag(ds);
       updateMonat();
     }
   };
@@ -298,7 +300,7 @@ function renderMonat(){
             .forEach(i => { i.disabled = !arbeit; if (!arbeit) i.value = ''; });
       }
       if (!E[ds].v && !E[ds].b && (E[ds].t||'arbeit') === 'arbeit') delete E[ds];
-      saveMonth(ymOf(ds));
+      saveTag(ds);
       updateMonat();
     });
   });
@@ -314,7 +316,7 @@ function renderMonat(){
     const fb = host.querySelector(`input.t[data-d="${ds}"][data-f="b"]`);
     if (fv) fv.value = m[1];
     if (fb) fb.value = m[2];
-    saveMonth(ymOf(ds));
+    saveTag(ds);
     updateMonat();
   });
 
@@ -869,7 +871,6 @@ function setStatus(t){
   if (t) setTimeout(() => { if (el.textContent === t) el.textContent = ''; }, 4000);
 }
 
-function ymOf(ds){ return ds.slice(0,7); }
 function entriesOfMonth(ym){
   const o = {};
   Object.keys(E).forEach(k => { if (ymOf(k) === ym) o[k] = E[k]; });
@@ -937,27 +938,44 @@ function localLoad(){
   } catch(e){ return false; }
 }
 
+function schreibFehler(e){
+  if (e && (e.code === 'permission-denied' || e.code === 'invalid_argument')){
+    CANWRITE = false; applyReadOnly();
+    setStatus('Nur-Lese-Zugriff — Änderungen werden nicht gespeichert.');
+  } else {
+    setStatus('Nicht synchronisiert — lokal gesichert.');
+  }
+}
 function push(path, body, done){
   localSave();
   if (!DB || !CANWRITE) { if (done) done(); return; }
   clearTimeout(timers[path]);
   timers[path] = setTimeout(async () => {
     try { await DB.doc(path).set(body()); if (done) done(); }
-    catch(e){
-      if (e && (e.code === 'permission-denied' || e.code === 'invalid_argument')){
-        CANWRITE = false; applyReadOnly();
-        setStatus('Nur-Lese-Zugriff — Änderungen werden nicht gespeichert.');
-      } else {
-        setStatus('Nicht synchronisiert — lokal gesichert.');
-      }
-      if (done) done();
-    }
+    catch(e){ schreibFehler(e); if (done) done(); }
   }, 600);
 }
 function saveSettings(){ push('settings/main', () => ({S})); }
 function saveMonth(ym){
   PENDING.add(ym);
   push('monate/'+ym, () => ({entries: entriesOfMonth(ym)}), () => PENDING.delete(ym));
+}
+/* Schreibt nur diesen einen Tag. So bleiben Tage, die das andere Handy
+   gleichzeitig (auch offline) im selben Monat erfasst, erhalten. */
+function saveTag(ds){
+  localSave();
+  if (!DB || !CANWRITE) return;
+  OFFEN.add(ds);
+  const key = 'tag/' + ds;
+  clearTimeout(timers[key]);
+  timers[key] = setTimeout(() => {
+    let p;
+    try { p = DB.doc('monate/' + ymOf(ds)).setzeTag(ds, tagWert(E, ds)); }
+    catch(e){ OFFEN.delete(ds); schreibFehler(e); return; }
+    // Ab hier steht die Änderung im lokalen Firestore-Speicher und in jedem Snapshot
+    OFFEN.delete(ds);
+    p.catch(schreibFehler);
+  }, 600);
 }
 function saveAbr(ym){ push('abrechnung/'+ym, () => (A[ym] || {})); }
 
@@ -1023,13 +1041,9 @@ function startSync(db){
   subs.push(db.collection('monate').onSnapshot(snap => {
     snap.docChanges().forEach(ch => {
       const ym = ch.doc.id;
-      if (PENDING.has(ym)) return;           // eigene Änderung noch unterwegs
-      Object.keys(E).forEach(k => { if (ymOf(k) === ym) delete E[k]; });
-      if (ch.type !== 'removed'){
-        const d = ch.doc.data() || {};
-        const ents = d.entries || {};
-        Object.keys(ents).forEach(k => { E[k] = Object.assign({}, ents[k]); });
-      }
+      if (PENDING.has(ym)) return;           // eigener ganzer Monat noch unterwegs
+      const ents = ch.type === 'removed' ? null : ((ch.doc.data() || {}).entries || {});
+      uebernimmMonat(E, ym, ents, OFFEN);    // Tage mit eigener offener Änderung bleiben
     });
     localSave(); refresh();
   }, () => setStatus('Zeiterfassung konnte nicht geladen werden.')));
