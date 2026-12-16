@@ -233,7 +233,7 @@ input[type=time],input[type=number],input[type=text],select{
 input.inp{background:var(--input);border-color:var(--inputline)}
 input.t{width:74px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.5px}
 .day input.t,.day select{box-sizing:border-box;min-height:var(--touch);font-size:16px}
-input.t.bad{border-color:var(--bad);color:var(--bad)}
+input.t.bad,input.inp.bad{border-color:var(--bad);color:var(--bad)}
 select{padding:6px 6px}
 .day select{width:90px;padding:6px 4px}
 label.f{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);padding:7px 0;border-bottom:1px solid var(--line)}
@@ -352,3 +352,5 @@ table.yr tfoot td{font-weight:var(--fw-b);border-top:2px solid var(--rule);borde
   background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--text)}
 .loginbox .btn{width:100%;min-height:var(--touch);font-size:var(--fs-l)}
 .loginfehler{color:var(--bad);font-size:13px;min-height:18px;margin-bottom:8px}
+/* Abrechnung pruefen: Eingaben 48 px, Zahlen buendig */
+details.klapp[data-k="abr"] input.inp{min-height:var(--touch);font-size:16px;font-variant-numeric:tabular-nums}

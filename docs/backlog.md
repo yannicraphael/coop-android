@@ -7,22 +7,20 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 (keine offenen Punkte)
 
 ## Medium
-- [ ] Touch-Targets 48 px für den Rest: Abgleich-Felder (Schritt 10), Knöpfe in den Einstellungen (D1).
-- [ ] «Abrechnung prüfen» als einklappbarer Block (Abs.Entsch. und Abgleich) (D2).
+- [ ] Touch-Targets 48 px für den Rest: Knöpfe in den Einstellungen (D1).
 - [ ] Sicherung vor jeder Parameter-Änderung (F3).
 - [ ] Prüfen: 75 % für die ersten 6 Sonn-/Feiertage und 35 % bar bis 24 Nächte; Parameter `grenzeNaechte`/`grenzeSonntage` werden nicht gerechnet (F5).
 - [ ] Debug-Build mit eigener App-ID `ch.payday.app.debug` (Vorlage Phase 0).
 - [ ] Export als Datei statt Textfeld: braucht `@capacitor/filesystem` und `@capacitor/share`, Entscheid vor Brief-Schritt 11 (F4).
 
 ## Low
-- [ ] Zeitsaldo-Eingabe versteht «12.60-», ±-Knopf weg (C4).
 - [ ] Kartenköpfe ruhiger (D5, nur nach Rückfrage, Farbschema).
-- [ ] Eingaben auf zwei Stellen formatieren (D6).
 - [ ] Offene Wochen beim Sync-Neuaufbau beibehalten (F2).
 - [ ] «Jahr leeren» ans Ende und rot, Export als Datei (F4).
 - [ ] Labels für Screenreader (D7).
 
 ## Erledigt
+- [x] «Abrechnung prüfen» als einklappbarer Block mit Abs.Entsch. und Abgleich, Felder 48 px; Beträge verstehen «12.60-» und «-12.60», ±-Knopf entfernt; Eingaben nach Verlassen mit 2 Stellen (D2, C4, D6, D1 Abgleich, Brief Schritt 10).
 - [x] Schneller erfassen: Zeitfelder, Typ-Auswahl und ↧-Knopf 48 px hoch, Schrift 16 px; nach dem Beginn springt der Fokus ins Ende, nach dem Ende schliesst die Tastatur; ↧ schlägt die übliche Schicht des Wochentags vor (D1 im Monat, C1, C2, Brief Schritt 9).
 - [x] Kacheln im Monat: Netto mit Auszahlung am 25. und 10., Zeitsaldo im laufenden Monat «bis heute», Brutto-Kachel entfernt, Zeitsaldo überall neutral mit Vorzeichen (D3, D4, E1, Brief Schritt 8).
 - [x] Kopfzeile ‹ Monat Jahr › mit Wischen, Monatsauswahl entfernt; Screen «Jahr» mit eigenem Jahr, «Netto inkl. {Monat}», Ferien als Zeilen, Zeitsaldo im Jahr neutral (B3, F1, E1 teilweise, Brief Schritt 7).
