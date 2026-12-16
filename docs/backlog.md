@@ -3,9 +3,6 @@
 Nach Priorität sortiert. Details und Begründungen: `docs/audit-2026-12.md` (Befund-Nummer in Klammern).
 Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 
-## Critical
-- [ ] Branch-Schutz auf `main` einschalten (A2, braucht Yannic).
-
 ## High
 - [ ] Persönliche Lohnwerte aus `DEFAULTS` und `migrate()` entfernen, nur noch in Firestore (A3).
 - [ ] Rechenkern in eigene Datei auslagern und mit Vitest testen, nur erfundene Testdaten (A4).
@@ -41,3 +38,4 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 - [x] Jahreswechsel: heutiges Jahr beim Start, Monatspfeile über die Jahresgrenze (A1), PR 3, build-24.
 - [x] Angezeigtes Jahr nur lokal (A5), PR 3.
 - [x] `main` als Standard-Branch, Release nur nach Merge (A2), PR 2.
+- [x] Branch-Schutz: bewusst verzichtet (braucht GitHub Pro), siehe `docs/entscheidungen.md`.
