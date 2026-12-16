@@ -89,6 +89,7 @@ function initDarstellung(){
 
 /* ---------------------------------------------------------------- Helfer */
 const MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const MK = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const WD  = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 const chf = n => (n==null||isNaN(n)) ? '–' : n.toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const std = n => (n==null||isNaN(n)) ? '–' : n.toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -119,16 +120,16 @@ function autoFormat(v){
 let S = Object.assign({}, DEFAULTS);   // Einstellungen
 let E = {};                            // Einträge  "YYYY-MM-DD" -> {v,b,t}
 let A = {};                            // Abrechnung "YYYY-MM" -> {std,abend,nacht,soft,brutto,netto}
-let curMonth = new Date().getMonth();
-// Angezeigtes Jahr: nur auf diesem Geraet, beim Start immer das heutige Jahr.
-// Das in den gemeinsamen Parametern gespeicherte S.jahr wird nicht mehr verwendet,
+// Ansicht: nur auf diesem Handy, nicht gespeichert, beim Start immer heute (Brief 1.2).
+// monat/jahr gehoeren zum Screen «Monat», jahrTab zu «Jahr» und den Lohnparametern.
+// Das gemeinsame Feld S.jahr folgt nur dem Monat-Screen und wird sonst nicht gelesen,
 // sonst wuerde ein Jahreswechsel auf einem Handy auch das andere umschalten.
-let ansichtJahr = Math.max(DEFAULTS.minJahr, new Date().getFullYear());
-function jahrAnsicht(){ S.jahr = ansichtJahr; }
-function setJahr(y){
-  ansichtJahr = Math.max(S.minJahr || DEFAULTS.minJahr, y);
-  jahrAnsicht();
-}
+const HEUTE0 = new Date();
+const ANSICHT = { tab: 'monat', monat: HEUTE0.getMonth(),
+  jahr: Math.max(DEFAULTS.minJahr, HEUTE0.getFullYear()),
+  jahrTab: Math.max(DEFAULTS.minJahr, HEUTE0.getFullYear()) };
+function minJahr(){ return S.minJahr || DEFAULTS.minJahr || 1900; }
+function jahrAnsicht(){ S.jahr = ANSICHT.jahr; }
 const PENDING = new Set(); // Monate mit noch nicht geschriebener Änderung (ganzer Monat)
 const OFFEN = new Set();   // Tage, deren Änderung noch auf das Schreiben wartet
 
@@ -160,17 +161,13 @@ function row(l, v, s, cls, sum, p){
 }
 
 function renderMonat(){
+  jahrAnsicht();
   laden(S, E);
-  const M = monatsDaten(S.jahr, curMonth);
+  const M = monatsDaten(ANSICHT.jahr, ANSICHT.monat);
 
-  let h = `<div class="monthnav">
-    <button id="mprev">&lsaquo;</button>
-    <select id="msel">${MON.map((m,i)=>`<option value="${i}"${i===curMonth?' selected':''}>${m} ${S.jahr}</option>`).join('')}</select>
-    <button id="mnext">&rsaquo;</button>
-  </div>
-  <div class="kpis" id="mkpis"></div>
+  let h = `<div class="kpis" id="mkpis"></div>
   <div id="mnextjobs"></div>
-  <div class="card"><h2 class="dark">Zeiterfassung ${MON[curMonth]}</h2>
+  <div class="card"><h2 class="dark">Zeiterfassung ${MON[ANSICHT.monat]}</h2>
     <div class="tstat" id="mstat" hidden></div><div class="daygrid" id="mdays">`;
 
   const heuteIso = iso(new Date());
@@ -184,12 +181,12 @@ function renderMonat(){
     const a = wo.tage[0].d, z = wo.tage[wo.tage.length-1].d;
     const offen = wo.tage.some(t => t.ds === heuteIso);
     h += `<details class="wk" data-w="${wo.w}"${offen ? ' open' : ''}><summary>`
-      + `<span class="wn">KW ${wo.w}</span><span class="wd">${a.getDate() === z.getDate() ? '' : a.getDate()+'.–'}${z.getDate()}.${pad(curMonth+1)}.</span>`
+      + `<span class="wn">KW ${wo.w}</span><span class="wd">${a.getDate() === z.getDate() ? '' : a.getDate()+'.–'}${z.getDate()}.${pad(ANSICHT.monat+1)}.</span>`
       + `<span class="ws" id="ws-${wo.w}"></span></summary>`;
     wo.tage.forEach(t => {
     const ent = E[t.ds] || {};
     h += `<div class="day${t.istSoFt?' we':''}" id="d-${t.ds}">
-      <div class="dt"><b>${t.d.getDate()}.${pad(curMonth+1)}.</b><span>${WD[t.d.getDay()].slice(0,2)}</span></div>
+      <div class="dt"><b>${t.d.getDate()}.${pad(ANSICHT.monat+1)}.</b><span>${WD[t.d.getDay()].slice(0,2)}</span></div>
       <div class="ctrl">
         <input class="t" type="text" inputmode="numeric" maxlength="5" placeholder="--:--"
                data-f="v" data-d="${t.ds}" value="${ent.v||''}" ${t.typ!=='arbeit'?'disabled':''}>
@@ -235,18 +232,6 @@ function renderMonat(){
   if (M.historisch || M.leer){
     host.querySelectorAll('[data-d]').forEach(el => { el.disabled = true; });
   }
-
-  // Monatspfeile laufen ueber den Jahreswechsel (Dezember › Januar des Folgejahrs)
-  document.getElementById('mprev').onclick = () => {
-    if (curMonth > 0){ curMonth--; renderMonat(); return; }
-    if (S.jahr <= (S.minJahr || 1900)) return;
-    curMonth = 11; setJahr(S.jahr - 1); renderAll(); applyReadOnly();
-  };
-  document.getElementById('mnext').onclick = () => {
-    if (curMonth < 11){ curMonth++; renderMonat(); return; }
-    curMonth = 0; setJahr(S.jahr + 1); renderAll(); applyReadOnly();
-  };
-  document.getElementById('msel').onchange = e => { curMonth = +e.target.value; renderMonat(); };
 
   const commit = (el, live) => { try { commitInner(el, live); }
     catch(err){ setStatus('Eingabe konnte nicht verarbeitet werden: ' + err.message); } };
@@ -321,7 +306,7 @@ function renderMonat(){
 
   const fent = document.getElementById('fent');
   if (fent){
-    const fk = `${S.jahr}-${pad(curMonth+1)}`;
+    const fk = `${ANSICHT.jahr}-${pad(ANSICHT.monat+1)}`;
     fent.value = (S.ferienEntsch && S.ferienEntsch[fk] != null) ? S.ferienEntsch[fk] : '';
     fent.addEventListener('change', ev => {
       S.ferienEntsch = Object.assign({}, S.ferienEntsch);
@@ -333,7 +318,7 @@ function renderMonat(){
   }
 
   host.querySelectorAll('[data-abr]').forEach(el => {
-    const key = `${S.jahr}-${pad(curMonth+1)}`;
+    const key = `${ANSICHT.jahr}-${pad(ANSICHT.monat+1)}`;
     el.value = (A[key] && A[key][el.dataset.abr] != null) ? A[key][el.dataset.abr] : '';
     el.addEventListener('change', ev => {
       A[key] = A[key] || {};
@@ -353,7 +338,7 @@ function updateMonat(){
   laden(S, E);
   const host = document.getElementById('tab-monat');
   if (!host || !document.getElementById('mkpis')) return;
-  const M = monatsDaten(S.jahr, curMonth);
+  const M = monatsDaten(ANSICHT.jahr, ANSICHT.monat);
   const saldoCls = M.saldo > 0.01 ? 'warnc' : (M.saldo < -0.01 ? 'coolc' : '');
 
   document.getElementById('mkpis').innerHTML =
@@ -450,12 +435,12 @@ function updateMonat(){
   const jetzt = new Date();
   const nowMin = jetzt.getHours()*60 + jetzt.getMinutes();
   const heute = new Date(jetzt); heute.setHours(0,0,0,0);
-  const ftAll = feiertage(S.jahr);
+  const ftAll = feiertage(ANSICHT.jahr);
   let nx = '';
   let cnt = 0;
   for (let off=0; off<21 && cnt<6; off++){
     const d = addDays(heute, off);
-    if (d.getFullYear() !== S.jahr) continue;
+    if (d.getFullYear() !== ANSICHT.jahr) continue;
     const ds = iso(d), t = tagDaten(ds, ftAll), en = E[ds] || {};
     // Heutige Schicht nur solange anzeigen, wie sie noch nicht beendet ist
     if (off === 0 && t.typ === 'arbeit' && hhmm(en.b) !== null && hhmm(en.b)*60 <= nowMin) continue;
@@ -526,13 +511,13 @@ function updateMonat(){
     + (M.feiertagStd ? row('Feiertage', std(M.feiertagStd), String(M.ftRed)) : '')
     + (M.zeitNacht ? row('Zeitgutschrift Nacht', '+'+std(M.zeitNacht)) : '')
     + row('Zeitsaldo Monat', sgn(M.saldo), '', saldoCls, true)
-    + row('Zeitkonto', sgn(zeitkonto(S.jahr, curMonth)), '', '', true);
+    + row('Zeitkonto', sgn(zeitkonto(ANSICHT.jahr, ANSICHT.monat)), '', '', true);
 
   // Abgleich
-  const abr = A[`${S.jahr}-${pad(curMonth+1)}`] || {};
+  const abr = A[`${ANSICHT.jahr}-${pad(ANSICHT.monat+1)}`] || {};
   const vals = {abend:[M.abend,std], nacht:[M.nacht,std],
                 soft:[M.soFt,std], brutto:[M.brutto,chf], netto:[M.netto,chf],
-                vor:[M.vorNetto,chf], konto:[zeitkonto(S.jahr, curMonth),std]};
+                vor:[M.vorNetto,chf], konto:[zeitkonto(ANSICHT.jahr, ANSICHT.monat),std]};
   Object.keys(vals).forEach(k => {
     const [calc, fmt] = vals[k];
     const c = document.getElementById('ac-'+k), dEl = document.getElementById('ad-'+k);
@@ -552,31 +537,32 @@ function updateMonat(){
 }
 
 function renderJahr(){
+  const Y = ANSICHT.jahrTab;
   laden(S, E);
-  const J = jahresDaten(S.jahr);
+  const J = jahresDaten(Y);
   // Zeitkonto wie auf der Abrechnung: Stand Ende des letzten abgeschlossenen Monats
   // ... oder Ende des letzten vollstaendig erfassten Monats, wenn dieser weiter reicht
   const h0 = new Date();
-  let kmi = S.jahr < h0.getFullYear() ? 11 : (S.jahr === h0.getFullYear() ? h0.getMonth() - 1 : -1);
-  while (kmi < 11 && vollstaendig(S.jahr, kmi + 1)) kmi++;
-  const konto = kmi >= 0 ? zeitkonto(S.jahr, kmi) : null;
-  aktiviere(S.jahr);
+  let kmi = Y < h0.getFullYear() ? 11 : (Y === h0.getFullYear() ? h0.getMonth() - 1 : -1);
+  while (kmi < 11 && vollstaendig(Y, kmi + 1)) kmi++;
+  const konto = kmi >= 0 ? zeitkonto(Y, kmi) : null;
+  aktiviere(Y);
+  // Netto bis und mit dem letzten gezaehlten Monat (gleiche Summe wie bisher, Label F1)
+  let bis = -1;
+  for (let i = 0; i < 12; i++) if (zaehltMonat(Y, i)) bis = i;
   let h = `<div class="kpis">
-    ${kpi('Brutto bis heute','CHF '+chf(J.brutto))}
-    ${kpi('Netto bis heute','CHF '+chf(J.netto))}
-    ${konto != null ? kpi('Zeitkonto Ende '+MON[kmi], sgn(konto)+' h', '',
-       konto>0.01?'warnc':(konto<-0.01?'coolc':'')) : ''}
+    ${bis >= 0 ? kpi('Netto inkl. '+MK[bis], 'CHF '+chf(J.netto)) : kpi('Netto', '–')}
+    ${konto != null ? kpi('Zeitkonto', sgn(konto)+' h', 'Ende '+MK[kmi]) : ''}
   </div>`;
 
-  const MK = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
-  h += `<div class="card"><h2 class="dark">Monate ${S.jahr}</h2><div class="scrollx">
+  h += `<div class="card"><h2 class="dark">Monate ${Y}</h2><div class="scrollx">
   <table class="yr"><thead><tr>
     <th>Monat</th><th>Brutto</th><th>Netto</th><th>Zeitsaldo</th>
   </tr></thead><tbody>`;
   let saldoSum = 0;
   J.monate.forEach((m,i) => {
     if (m.leer) return;
-    if (!zaehltMonat(S.jahr, i)){
+    if (!zaehltMonat(Y, i)){
       h += `<tr class="muted"><td>${MK[i]}</td><td>–</td><td>–</td><td>–</td></tr>`;
       return;
     }
@@ -584,11 +570,13 @@ function renderJahr(){
     const zeig = !m.historisch && i <= kmi;
     if (zeig) saldoSum += m.saldo;
     h += `<tr><td>${MK[i]}</td><td>${chf(m.brutto)}</td><td>${chf(m.netto)}</td>
-      <td class="${!zeig?'':m.saldo>0.01?'warnc':(m.saldo<-0.01?'coolc':'')}">${zeig?sgn(m.saldo):'–'}</td></tr>`;
+      <td>${zeig?sgn(m.saldo):'–'}</td></tr>`;
   });
   h += `</tbody><tfoot><tr><td>Total</td><td>${chf(J.brutto)}</td><td>${chf(J.netto)}</td>
     <td>${sgn(saldoSum)}</td></tr>
   </tfoot></table></div></div>`;
+
+  h += ferienHtml(Y);
 
   h += `<div class="card"><h2>Jahreswerte — Hochrechnung</h2><div class="body"><div class="rows">
     ${row('Bruttolohn', chf(J.bruttoVoll), '', '', true)}
@@ -598,21 +586,19 @@ function renderJahr(){
     ${row('Quellensteuer', chf(J.steuerVoll))}
     ${row('Nettolohn', chf(J.nettoVoll), '', '', true)}
     ${(() => {
-      const bez = sonder13(S.jahr), off = r5(dreizehnter(S.jahr));
+      const bez = sonder13(Y), off = r5(dreizehnter(Y));
       return row('13. Monatslohn', chf(bez + off));
     })()}
   </div></div></div>`;
 
-  h += ferienHtml();
   document.getElementById('tab-jahr').innerHTML = h;
 }
 
-/* Ferien als Block unten in «Jahr» (Brief Schritt 6, Inhalt unverändert). */
-function ferienHtml(){
-  laden(S, E);
-  const J = jahresDaten(S.jahr);
+/* Ferien als Block in «Jahr» (Brief 3.2): Zeilen statt Kacheln, gleiche Werte. */
+function ferienHtml(Y){
+  const J = jahresDaten(Y);
   const tag = tagStunden();
-  const perJahr = S.ferienJahr && S.ferienJahr[String(S.jahr)];
+  const perJahr = S.ferienJahr && S.ferienJahr[String(Y)];
   const anspruchT = (perJahr != null) ? perJahr : P.ferienTage;
   const anspruchH = anspruchT * tag;
   const bezogenH  = J.ferienStd;
@@ -620,20 +606,17 @@ function ferienHtml(){
   const restT = anspruchT - bezogenT;
   const quote = Math.min(100, anspruchT ? bezogenT/anspruchT*100 : 0);
 
-  let h = `<div class="kpis">
-    ${kpi('Anspruch', anspruchT.toLocaleString('de-CH')+' Tage', std(anspruchH)+' h')}
-    ${kpi('Bezogen', bezogenT.toLocaleString('de-CH')+' Tage', std(bezogenH)+' h')}
-    ${kpi('Rest', restT.toLocaleString('de-CH')+' Tage', std(restT*tag)+' h', restT<0?'neg':'')}
-  </div>`;
-
-  h += `<div class="card"><h2 class="dark">Ferien ${S.jahr}</h2><div class="body">
+  const tage = n => n.toLocaleString('de-CH')+' Tage';
+  let h = `<div class="card"><h2 class="dark">Ferien ${Y}</h2><div class="body"><div class="rows">
+    ${row('Anspruch', tage(anspruchT), std(anspruchH)+' h')}
+    ${row('Bezogen', tage(bezogenT), std(bezogenH)+' h')}
+    ${row('Rest', tage(restT), std(restT*tag)+' h', restT<0?'neg':'', true)}
+  </div>
     <div class="bar"><i class="${quote>100?'hi':''}" style="width:${quote}%"></i></div>
-    <div class="muted" style="font-size:12.5px">${bezogenT.toLocaleString('de-CH')} von ${anspruchT.toLocaleString('de-CH')} Tagen bezogen</div>
   </div></div>`;
 
   h += `<div class="card"><h2>Bezug nach Monat</h2><div class="scrollx">
     <table class="yr"><thead><tr><th>Monat</th><th>Ferien</th><th>Stunden</th><th>Krank</th></tr></thead><tbody>`;
-  const MK = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
   J.monate.forEach((m,i) => {
     if (m.leer || m.historisch) return;
     h += `<tr><td>${MK[i]}</td><td>${m.ferienTage||'–'}</td>
@@ -662,15 +645,17 @@ function fld(key, label, hint, step, suffix){
 }
 
 function renderParam(){
+  const Y = ANSICHT.jahrTab;
   laden(S, E);
+  aktiviere(Y);
   const vl = versicherterLohn();
   const eigene = jahreMitWerten();
-  const minJ = S.jahr <= (S.minJahr || 1900);
+  const minJ = Y <= minJahr();
   let h = `<div class="card"><h2 class="dark kopf">Lohnparameter
     <span class="yearpick"><button id="pyprev" aria-label="Vorjahr"${minJ ? ' disabled' : ''}>&lsaquo;</button>
-      <span class="y">${S.jahr}</span>
+      <span class="y">${Y}</span>
       <button id="pynext" aria-label="Folgejahr">&rsaquo;</button></span></h2><div class="body">
-    <div class="note" style="margin:0">Änderungen gelten ab ${S.jahr}.</div>
+    <div class="note" style="margin:0">Änderungen gelten ab ${Y}.</div>
     ${eigene.length ? `<div class="rows" style="margin-top:10px">
       ${row('Eigene Werte', eigene.join(' · '))}</div>` : ''}`;
 
@@ -685,7 +670,7 @@ function renderParam(){
       ${row('Monatslohn brutto', chf(P.monatslohn))}
       ${row('Tagessoll', std(tagStunden())+' h')}
       ${row('Stundenansatz', chf(stundenansatz()))}
-      ${row('13. Monatslohn', chf(r5(dreizehnter(S.jahr))))}
+      ${row('13. Monatslohn', chf(r5(dreizehnter(Y))))}
     </div>`);
 
   h += klapp('zuschlag', 'Zuschläge', `
@@ -721,7 +706,7 @@ function renderParam(){
   h += klapp('ferien', 'Ferien', `
     ${fld('ferienTage','Ferientage pro Jahr','','1')}
     <div class="rows" style="margin-top:10px">
-      ${row('Anspruch '+S.jahr, ((S.ferienJahr&&S.ferienJahr[String(S.jahr)]!=null)?S.ferienJahr[String(S.jahr)]:P.ferienTage).toLocaleString('de-CH')+' Tage')}
+      ${row('Anspruch '+Y, ((S.ferienJahr&&S.ferienJahr[String(Y)]!=null)?S.ferienJahr[String(Y)]:P.ferienTage).toLocaleString('de-CH')+' Tage')}
     </div>`);
   h += `</div></div>`;
 
@@ -732,8 +717,8 @@ function renderParam(){
       <button class="btn ghost" id="impf">Datei wählen</button>
       <input type="file" id="impfile" accept=".json,application/json,text/plain" hidden>
       <button class="btn ghost" id="rst">Jahr leeren</button>
-      ${(S.jahre && S.jahre[String(S.jahr)] && Object.keys(S.jahre[String(S.jahr)]).length)
-        ? `<button class="btn ghost" id="pres">Parameter ${S.jahr} zurücksetzen</button>` : ''}
+      ${(S.jahre && S.jahre[String(Y)] && Object.keys(S.jahre[String(Y)]).length)
+        ? `<button class="btn ghost" id="pres">Parameter ${Y} zurücksetzen</button>` : ''}
       ${BACKUP ? `<button class="btn ghost" id="bkr">Sicherung zurückholen</button>` : ''}
     </div>
     ${BACKUP ? `<div class="rows" style="margin-top:10px">
@@ -743,8 +728,8 @@ function renderParam(){
   </div></div>`;
 
   document.getElementById('einst-param').innerHTML = h;
-  document.getElementById('pyprev').onclick = () => jahrSchritt(-1);
-  document.getElementById('pynext').onclick = () => jahrSchritt(1);
+  document.getElementById('pyprev').onclick = () => jahrTabSchritt(-1);
+  document.getElementById('pynext').onclick = () => jahrTabSchritt(1);
   document.querySelectorAll('#einst-param details.klapp').forEach(d => {
     d.addEventListener('toggle', () => {
       if (d.open) OFFENE_KLAPP.add(d.dataset.k); else OFFENE_KLAPP.delete(d.dataset.k);
@@ -766,7 +751,7 @@ function renderParam(){
         neu.monatslohn = r5(vz * pe);
       }
       S.jahre = Object.assign({}, S.jahre);
-      S.jahre[String(S.jahr)] = Object.assign({}, S.jahre[String(S.jahr)], neu);
+      S.jahre[String(Y)] = Object.assign({}, S.jahre[String(Y)], neu);
       saveSettings(); renderAll(); applyReadOnly();
     });
   });
@@ -818,47 +803,73 @@ function renderParam(){
   if (bkr) bkr.onclick = zurueckholen;
   const pres = document.getElementById('pres');
   if (pres) pres.onclick = () => {
-    if (!confirm(`Eigene Parameter für ${S.jahr} entfernen? Das Jahr übernimmt danach wieder die Werte des Vorjahres.`)) return;
-    S.jahre = Object.assign({}, S.jahre); delete S.jahre[String(S.jahr)];
-    saveSettings(); renderAll(); applyReadOnly(); setStatus(`Parameter ${S.jahr} zurückgesetzt.`);
+    if (!confirm(`Eigene Parameter für ${Y} entfernen? Das Jahr übernimmt danach wieder die Werte des Vorjahres.`)) return;
+    S.jahre = Object.assign({}, S.jahre); delete S.jahre[String(Y)];
+    saveSettings(); renderAll(); applyReadOnly(); setStatus(`Parameter ${Y} zurückgesetzt.`);
   };
   document.getElementById('rst').onclick = () => {
-    if (!confirm(`Alle Einträge für ${S.jahr} löschen?\n\n`
+    if (!confirm(`Alle Einträge für ${Y} löschen?\n\n`
       + `Das gilt auch auf dem Gerät der anderen Person. `
       + `Der Stand wird vorher gesichert und lässt sich zurückholen.`)) return;
-    sichern(`vor dem Leeren von ${S.jahr}`);
-    Object.keys(E).forEach(k => { if (k.startsWith(S.jahr+'-')) delete E[k]; });
-    Object.keys(A).forEach(k => { if (k.startsWith(S.jahr+'-')) delete A[k]; });
-    for (let i=1;i<=12;i++) saveMonth(`${S.jahr}-${pad(i)}`);
+    sichern(`vor dem Leeren von ${Y}`);
+    Object.keys(E).forEach(k => { if (k.startsWith(Y+'-')) delete E[k]; });
+    Object.keys(A).forEach(k => { if (k.startsWith(Y+'-')) delete A[k]; });
+    for (let i=1;i<=12;i++) saveMonth(`${Y}-${pad(i)}`);
     renderAll(); applyReadOnly(); setStatus('Jahr geleert — Stand vom ' + bkDatum() + ' gesichert.');
   };
 }
 
 function renderAll(){
-  jahrAnsicht();
-  document.getElementById('ylabel').textContent = S.jahr;
-  document.getElementById('yprev').disabled = S.jahr <= (S.minJahr || 1900);
-  renderMonat(); renderJahr(); renderParam();
+  if (ANSICHT.jahr < minJahr()){ ANSICHT.jahr = minJahr(); ANSICHT.monat = 0; }
+  if (ANSICHT.jahrTab < minJahr()) ANSICHT.jahrTab = minJahr();
+  renderMonat(); renderJahr(); renderParam(); kopfSetzen();
 }
-function jahrSchritt(d){
-  if (d < 0 && S.jahr <= (S.minJahr || 1900)) return;
-  setJahr(S.jahr + d); renderAll(); applyReadOnly();
+/** Monat-Screen: ein Monat vor oder zurück, über den Jahreswechsel. */
+function monatSchritt(d){
+  let m = ANSICHT.monat + d, y = ANSICHT.jahr;
+  if (m < 0){ m = 11; y--; } else if (m > 11){ m = 0; y++; }
+  if (y < minJahr()) return;
+  ANSICHT.monat = m; ANSICHT.jahr = y;
+  renderMonat(); kopfSetzen(); applyReadOnly();
+}
+/** Jahr-Screen und Lohnparameter: eigenes Jahr, der Monat-Screen bleibt stehen. */
+function jahrTabSchritt(d){
+  const y = ANSICHT.jahrTab + d;
+  if (y < minJahr()) return;
+  ANSICHT.jahrTab = y;
+  renderJahr(); renderParam(); kopfSetzen(); applyReadOnly();
 }
 
 /* ---------------------------------------------------------------- Navigation */
 const TABS = {monat:'Monat', jahr:'Jahr', einst:'Einstellungen'};
-let aktTab = 'monat';
+/** Kopfzeile: ‹ Monat Jahr › bzw. ‹ Jahr ›, in den Einstellungen nur der Titel. */
+function kopfSetzen(){
+  const tab = ANSICHT.tab, mitNav = tab !== 'einst', mo = tab === 'monat';
+  const titel = document.getElementById('kopftitel');
+  titel.textContent = TABS[tab];
+  titel.hidden = mitNav;
+  document.getElementById('kopfnav').hidden = !mitNav;
+  document.querySelector('header.top').classList.toggle('mitnav', mitNav);
+  if (!mitNav) return;
+  const prev = document.getElementById('kprev'), next = document.getElementById('knext');
+  document.getElementById('klabel').textContent =
+    mo ? `${MON[ANSICHT.monat]} ${ANSICHT.jahr}` : String(ANSICHT.jahrTab);
+  prev.disabled = mo ? (ANSICHT.monat === 0 && ANSICHT.jahr <= minJahr()) : ANSICHT.jahrTab <= minJahr();
+  prev.setAttribute('aria-label', mo ? 'Vormonat' : 'Vorjahr');
+  next.setAttribute('aria-label', mo ? 'Folgemonat' : 'Folgejahr');
+}
+const schritt = d => (ANSICHT.tab === 'monat' ? monatSchritt(d) : jahrTabSchritt(d));
+
 /** Navigationsleiste setzen und Sektion zeigen. */
 function zeigeTab(tab){
-  aktTab = tab;
+  ANSICHT.tab = tab;
   document.querySelectorAll('nav.bnav button').forEach(b => {
     const an = b.dataset.tab === tab;
     b.classList.toggle('on', an);
     if (an) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   Object.keys(TABS).forEach(t => { document.getElementById('tab-'+t).hidden = (t !== tab); });
-  document.getElementById('kopftitel').textContent = TABS[tab];
-  document.getElementById('kopfjahr').hidden = (tab !== 'jahr');
+  kopfSetzen();
   // Beim Wechsel neu rechnen — sonst zeigt die Seite den Stand vor der letzten Eingabe.
   if (tab === 'jahr')  renderJahr();
   if (tab === 'einst') renderParam();
@@ -868,8 +879,29 @@ function zeigeTab(tab){
 document.querySelectorAll('nav.bnav button').forEach(b => {
   b.onclick = () => zeigeTab(b.dataset.tab);
 });
-document.getElementById('yprev').onclick = () => jahrSchritt(-1);
-document.getElementById('ynext').onclick = () => jahrSchritt(1);
+document.getElementById('kprev').onclick = () => schritt(-1);
+document.getElementById('knext').onclick = () => schritt(1);
+
+/* Wischen links/rechts wechselt Monat bzw. Jahr (Brief 3.1): mehr als 60 px und mehr
+   waagrecht als senkrecht, nicht in Feldern, nicht über waagrecht scrollbaren Tabellen. */
+let wisch = null;
+document.addEventListener('touchstart', ev => {
+  wisch = null;
+  if (ev.touches.length !== 1 || ANSICHT.tab === 'einst') return;
+  if (ev.target.closest('.scrollx, input, select, textarea, header.top, nav.bnav, .snack, .login')) return;
+  const a = document.activeElement;
+  if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return;
+  wisch = {x: ev.touches[0].clientX, y: ev.touches[0].clientY};
+}, {passive: true});
+document.addEventListener('touchcancel', () => { wisch = null; }, {passive: true});
+document.addEventListener('touchend', ev => {
+  if (!wisch) return;
+  const t = ev.changedTouches[0];
+  const dx = t.clientX - wisch.x, dy = t.clientY - wisch.y;
+  wisch = null;
+  if (Math.abs(dx) <= 60 || Math.abs(dx) <= Math.abs(dy)) return;
+  schritt(dx < 0 ? 1 : -1);   // nach links wischen = weiter
+}, {passive: true});
 
 /* ---------------------------------------------------------------- Speichern */
 /* Gemeinsamer Datenbereich: alle Berechtigten sehen dieselben Daten.
@@ -1073,7 +1105,7 @@ function startSync(db){
     if (d && d.ts && (!BACKUP || d.ts > BACKUP.ts)){
       BACKUP = JSON.parse(JSON.stringify(d));
       try { localStorage.setItem(BKKEY, JSON.stringify(BACKUP)); } catch(e){}
-      if (aktTab === 'einst') renderParam();
+      if (ANSICHT.tab === 'einst') renderParam();
     }
   }, () => {}));
 

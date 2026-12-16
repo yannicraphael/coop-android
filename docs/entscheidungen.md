@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 16.12.2026 – Eigenes Jahr in «Jahr» und den Lohnparametern
+Der Monat-Screen hat sein eigenes Jahr (‹ › und Wischen laufen über den Jahreswechsel). Der Screen «Jahr» und der Block «Lohnparameter» teilen sich ein zweites Jahr und verstellen den Monat nicht. Beides gilt nur auf dem Handy und startet immer bei heute. `S.jahr` bleibt als Feld bestehen und folgt dem Monat.
+
 ## 16.12.2026 – Kopfzeile und Jahrwahl bis Schritt 7
 Die Kopfzeile zeigt den Namen des Screens. Das Jahr wählt man vorerst in der Kopfzeile von «Jahr» und im Block «Lohnparameter»; beide sind noch an den Monat gekoppelt wie bisher. Die Trennung (eigenes Jahr im Screen «Jahr») folgt in Brief-Schritt 7.
 
