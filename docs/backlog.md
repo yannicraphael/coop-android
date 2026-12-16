@@ -4,14 +4,13 @@ Nach Priorität sortiert. Details und Begründungen: `docs/audit-2026-12.md` (Be
 Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 
 ## High
-- [ ] Zeitsaldo im laufenden Monat «bis heute» statt mit dem Soll des ganzen Monats (D4).
+(keine offenen Punkte)
 
 ## Medium
 - [ ] Touch-Targets auf 48 px (D1).
 - [ ] Nach dem Beginn automatisch ins Ende-Feld springen (C1).
 - [ ] «Schicht übernehmen» grösser, häufigste Schicht des Wochentags (C2).
 - [ ] «Abrechnung prüfen» als einklappbarer Block (Abs.Entsch. und Abgleich) (D2).
-- [ ] Kacheln: Netto mit Auszahlung 25./10., Zeitsaldo «bis heute» (D3, D4). Entschieden 16.12.2026.
 - [ ] Sicherung vor jeder Parameter-Änderung (F3).
 - [ ] Prüfen: 75 % für die ersten 6 Sonn-/Feiertage und 35 % bar bis 24 Nächte; Parameter `grenzeNaechte`/`grenzeSonntage` werden nicht gerechnet (F5).
 - [ ] Debug-Build mit eigener App-ID `ch.payday.app.debug` (Vorlage Phase 0).
@@ -19,7 +18,6 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 
 ## Low
 - [ ] Zeitsaldo-Eingabe versteht «12.60-», ±-Knopf weg (C4).
-- [ ] Zeitsaldo neutral mit Vorzeichen statt orange/blau (E1).
 - [ ] Kartenköpfe ruhiger (D5, nur nach Rückfrage, Farbschema).
 - [ ] Eingaben auf zwei Stellen formatieren (D6).
 - [ ] Offene Wochen beim Sync-Neuaufbau beibehalten (F2).
@@ -27,6 +25,7 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 - [ ] Labels für Screenreader (D7).
 
 ## Erledigt
+- [x] Kacheln im Monat: Netto mit Auszahlung am 25. und 10., Zeitsaldo im laufenden Monat «bis heute», Brutto-Kachel entfernt, Zeitsaldo überall neutral mit Vorzeichen (D3, D4, E1, Brief Schritt 8).
 - [x] Kopfzeile ‹ Monat Jahr › mit Wischen, Monatsauswahl entfernt; Screen «Jahr» mit eigenem Jahr, «Netto inkl. {Monat}», Ferien als Zeilen, Zeitsaldo im Jahr neutral (B3, F1, E1 teilweise, Brief Schritt 7).
 - [x] Navigationsleiste unten mit Monat, Jahr, Einstellungen; Ferien als Block unten in «Jahr»; Darstellung und Konto in den Einstellungen, Parametergruppen einklappbar; Header-Untertitel und Darstellungs-Knopf entfernt (B1–B4, Brief Schritt 6).
 - [x] Meldungen als Kurzmeldung unten statt am Seitenende; Sync-Symbol in der Kopfzeile, solange etwas nicht synchronisiert ist; nur `permission-denied` = Nur-Lesen, Banner «Contributor» entfernt (E3, A7, Brief Schritt 5).

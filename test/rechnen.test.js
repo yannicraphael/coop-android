@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   laden, feiertage, ostern, steuersatz, splitStunden, tagStunden,
-  monatsDaten, saldoBis, zeitkonto, dreizehnter, paramsFuer,
+  monatsDaten, saldoBis, saldoKachel, zeitkonto, dreizehnter, paramsFuer,
 } from '../src/rechnen.js';
 
 // Erfundene Parameter: Vollzeit 5'000.00, Pensum 80 %, Tagessoll 46.25 / 5 x 0.8 = 7.40 h
@@ -192,6 +192,39 @@ describe('saldoBis', () => {
     E = {'2026-03-03': {v: '14:00', b: '22:30'}};
     setze();
     expect(monatsDaten(2026, 2, null)).toEqual(monatsDaten(2026, 2));
+  });
+});
+
+describe('Kachel Zeitsaldo', () => {
+  it('laufender Monat ohne Einträge am 1.: ein Tagessoll bis heute statt ganzes Monatssoll', () => {
+    const k = saldoKachel(2026, 5, '2026-06-01');          // Montag
+    expect(k.notiz).toBe('bis heute');
+    expect(k.wert).toBeCloseTo(-7.4, 9);
+    expect(monatsDaten(2026, 5).saldo).toBeCloseTo(-22 * 7.4, 9);
+  });
+  it('vergangener Monat: Monatssaldo, Monatsende', () => {
+    E = {'2026-03-03': {v: '14:00', b: '22:30'}};
+    setze();
+    const k = saldoKachel(2026, 2, '2026-06-01');
+    expect(k).toEqual({wert: monatsDaten(2026, 2).saldo, notiz: 'Monatsende'});
+  });
+  it('laufender Monat vollständig erfasst: Monatssaldo, Monatsende', () => {
+    E = {};
+    for (let i = 1; i <= 28; i++) E[`2026-02-${String(i).padStart(2, '0')}`] = {t: 'frei'};
+    E['2026-02-02'] = {v: '06:00', b: '14:30'};
+    setze();
+    const k = saldoKachel(2026, 1, '2026-02-10');
+    expect(k).toEqual({wert: monatsDaten(2026, 1).saldo, notiz: 'Monatsende'});
+  });
+  it('künftiger Monat: «–» ohne Einträge, Plan mit Einträgen', () => {
+    expect(saldoKachel(2026, 7, '2026-06-01')).toEqual({wert: null, notiz: ''});
+    E = {'2026-08-04': {v: '06:00', b: '14:30'}};
+    setze();
+    expect(saldoKachel(2026, 7, '2026-06-01')).toEqual({wert: monatsDaten(2026, 7).saldo, notiz: 'Plan'});
+  });
+  it('vor dem Datenbeginn: «–»', () => {
+    S.datenAb = '2026-05-01'; setze();
+    expect(saldoKachel(2026, 2, '2026-06-01')).toEqual({wert: null, notiz: ''});
   });
 });
 

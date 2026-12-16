@@ -3,7 +3,7 @@ import { startFirebase, signIn, signOutUser, onUser } from './firebase.js';
 import { laden, aktiviere, P, pad, iso, kw, hhmm, addDays, feiertage, r5,
   tagStunden, stundenansatz, satzAbend, satzNacht, satzSonntag, jahreslohn, versicherterLohn,
   pkAbzug, sozSatz, sonder13, dreizehnter, tagDaten, monatsDaten, zeitkonto,
-  vollstaendig, zaehltMonat, jahresDaten } from './rechnen.js';
+  vollstaendig, zaehltMonat, jahresDaten, saldoKachel } from './rechnen.js';
 import { DEFAULTS, migriere } from './parameter.js';
 import { ymOf, tagWert, uebernimmMonat } from './tage.js';
 import { syncWaechter } from './sync.js';
@@ -333,18 +333,27 @@ function renderMonat(){
   updateMonat();
 }
 
+/* Kachel Netto mit Auszahlung am 25. (Vorauszahlung) und am 10. (Rest) */
+function kachelNetto(M){
+  if (M.leer) return kpi('Netto', '–');
+  const nb = s => s.replace(/ /g, '\u00a0');   // umbrechen nur zwischen 25. und 10.
+  const note = M.vorNetto ? `${nb('25.: '+chf(M.vorNetto))} · ${nb('10.: '+chf(M.restNetto))}` : '';
+  return kpi('Netto', 'CHF '+chf(M.netto), note);
+}
+/* Kachel Zeitsaldo: vergangen/vollstaendig Monatsende, laufend bis heute, kuenftig Plan; Farbe neutral */
+function kachelSaldo(jahr, mi, heuteIso){
+  const k = saldoKachel(jahr, mi, heuteIso);
+  return kpi('Zeitsaldo', k.wert == null ? '–' : sgn(k.wert)+' h', k.notiz);
+}
+
 /* Rechnet neu und schreibt nur die berechneten Teile — Eingabefelder bleiben stehen */
 function updateMonat(){
   laden(S, E);
   const host = document.getElementById('tab-monat');
   if (!host || !document.getElementById('mkpis')) return;
   const M = monatsDaten(ANSICHT.jahr, ANSICHT.monat);
-  const saldoCls = M.saldo > 0.01 ? 'warnc' : (M.saldo < -0.01 ? 'coolc' : '');
-
-  document.getElementById('mkpis').innerHTML =
-      kpi('Bruttolohn','CHF '+chf(M.brutto))
-    + kpi('Nettolohn','CHF '+chf(M.netto))
-    + kpi('Zeitsaldo', sgn(M.saldo)+' h', `Soll ${std(M.soll)} · Ist ${std(M.ist)}`, saldoCls);
+  document.getElementById('mkpis').innerHTML = kachelNetto(M)
+    + kachelSaldo(ANSICHT.jahr, ANSICHT.monat, iso(new Date()));
 
   // Tageszeilen
   const nb = '\u00a0';
@@ -510,7 +519,7 @@ function updateMonat(){
     + (M.absenzen ? row('Ferien / Krankheit', std(M.absenzen)) : '')
     + (M.feiertagStd ? row('Feiertage', std(M.feiertagStd), String(M.ftRed)) : '')
     + (M.zeitNacht ? row('Zeitgutschrift Nacht', '+'+std(M.zeitNacht)) : '')
-    + row('Zeitsaldo Monat', sgn(M.saldo), '', saldoCls, true)
+    + row('Zeitsaldo Monat', sgn(M.saldo), '', '', true)
     + row('Zeitkonto', sgn(zeitkonto(ANSICHT.jahr, ANSICHT.monat)), '', '', true);
 
   // Abgleich
