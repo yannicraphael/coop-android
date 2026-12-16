@@ -21,7 +21,7 @@ Geprüft am 16.12.2026 anhand von `package.json` und `.github/workflows/build.ym
 - Android-Projekt aktualisieren: `npx cap sync android`
 - Release-APK (signiert, braucht Keystore aus GitHub Secrets): `cd android && ./gradlew assembleRelease`
 - Test-APK: `cd android && ./gradlew assembleDebug`
-- Unit-Tests: noch keine vorhanden (siehe `docs/backlog.md`)
+- Unit-Tests: `npm test` (Vitest, `test/rechnen.test.js`, prüft `src/rechnen.js`; läuft in Actions vor dem Build)
 - Lint: keiner eingerichtet
 - Workflows: `.github/workflows/build.yml`
 

@@ -25,9 +25,15 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Abhängigkeiten installieren
+        run: npm ci
+
+      # Rechenkern prüfen. Schlägt ein Test fehl, entsteht keine APK.
+      - name: Tests
+        run: npm test
+
       - name: Web-App bauen
         run: |
-          npm ci
           npx vite build
           npx cap sync android
 

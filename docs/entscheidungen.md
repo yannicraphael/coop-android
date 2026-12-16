@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 16.12.2026 – Tests mit Vitest vor jedem Build
+Der Rechenkern liegt in `src/rechnen.js` und wird mit Vitest geprüft (nur erfundene Werte). GitHub Actions führt die Tests vor dem Bau der APK aus; schlägt ein Test fehl, entsteht keine APK und kein Release.
+
 ## 16.12.2026 – Kein Branch-Schutz auf `main`
 Branch-Schutz gibt es bei privaten Repos nur mit GitHub Pro. Yannic verzichtet darauf. Stattdessen gilt: Claude meldet einen PR erst als mergebar, wenn der Build grün ist, und Yannic mergt nur dann.
 
