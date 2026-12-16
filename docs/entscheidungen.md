@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 16.12.2026 – Kein Branch-Schutz auf `main`
+Branch-Schutz gibt es bei privaten Repos nur mit GitHub Pro. Yannic verzichtet darauf. Stattdessen gilt: Claude meldet einen PR erst als mergebar, wenn der Build grün ist, und Yannic mergt nur dann.
+
 ## 16.12.2026 – Navigation und Kacheln (Audit, Entscheidung 3)
 Navigationsleiste unten mit drei Zielen: Monat, Jahr, Einstellungen. Der Tab «Ferien» entfällt, sein Inhalt kommt in «Jahr». Kacheln im Monat: Netto mit Auszahlung am 25. und am 10., dazu Zeitsaldo «bis heute» statt mit dem Soll des ganzen Monats.
 
