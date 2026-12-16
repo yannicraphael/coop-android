@@ -1,8 +1,10 @@
 name: APK bauen
 
+# Release nur nach dem Merge auf main. Pull Requests werden nur gebaut (Prüfung, ob alles kompiliert).
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -61,7 +63,7 @@ jobs:
       # Der Artifact-Speicher von GitHub kann voll sein. Darum liegt die signierte APK
       # zusätzlich als Release im Repository (Reiter "Releases"), ohne Ablaufdatum.
       - name: APK als Release ablegen
-        if: steps.ks.outputs.signed == 'true'
+        if: steps.ks.outputs.signed == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
