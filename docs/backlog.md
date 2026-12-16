@@ -5,7 +5,6 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 
 ## High
 - [ ] Persönliche Lohnwerte aus `DEFAULTS` und `migrate()` entfernen, nur noch in Firestore (A3).
-- [ ] Rechenkern in eigene Datei auslagern und mit Vitest testen, nur erfundene Testdaten (A4).
 - [ ] Pro Tag speichern statt ganzen Monat, damit gleichzeitige Änderungen nicht verloren gehen (A6).
 - [ ] Zeitsaldo im laufenden Monat «bis heute» statt mit dem Soll des ganzen Monats (D4).
 
@@ -35,6 +34,7 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 - [ ] Labels für Screenreader (D7).
 
 ## Erledigt
+- [x] Rechenkern in `src/rechnen.js` ausgelagert, 26 Tests mit erfundenen Werten in `test/rechnen.test.js`, Tests laufen in GitHub Actions vor dem Build (A4, Brief Schritt 2).
 - [x] Design-Tokens (Schrift, Abstände, Höhen, Ebenen, Text auf Navy) in `src/style.css`, ohne sichtbare Änderung (Brief Schritt 1).
 - [x] Jahreswechsel: heutiges Jahr beim Start, Monatspfeile über die Jahresgrenze (A1), PR 3, build-24.
 - [x] Angezeigtes Jahr nur lokal (A5), PR 3.
