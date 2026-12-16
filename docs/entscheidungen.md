@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 16.12.2026 – Sync-Symbol und Nur-Lesen
+Das Symbol ● in der Kopfzeile erscheint, wenn eine Änderung nach 3 Sekunden noch nicht beim Server angekommen ist oder ein Schreibversuch fehlschlug, und verschwindet nach der Bestätigung. Grund: Firestore meldet offline keinen Fehler, sondern wartet, darum reicht «Schreibversuch fehlgeschlagen» (Brief 3.0) nicht. Nur `permission-denied` schaltet auf Nur-Lesen; das meldet einmal eine Kurzmeldung statt des Banners.
+
 ## 16.12.2026 – Schichten pro Tag speichern
 Eine Änderung an einem Tag schreibt nur noch diesen Tag (`entries.<Tag>`) ins Monatsdokument, nicht mehr den ganzen Monat. So gehen gleichzeitige Eingaben beider Handys nicht verloren. Das Format `monate/JJJJ-MM` bleibt gleich, darum keine Migration; Import, Zurückholen und «Jahr leeren» schreiben weiterhin ganze Monate.
 

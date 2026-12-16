@@ -6,6 +6,7 @@ import { laden, aktiviere, P, pad, iso, kw, hhmm, addDays, feiertage, r5,
   vollstaendig, zaehltMonat, jahresDaten } from './rechnen.js';
 import { DEFAULTS, migriere } from './parameter.js';
 import { ymOf, tagWert, uebernimmMonat } from './tage.js';
+import { syncWaechter } from './sync.js';
 
 
 /* ------------------------------------------------------------ Darstellung */
@@ -861,15 +862,30 @@ document.getElementById('ynext').onclick = () => { setJahr(S.jahr + 1); renderAl
    settings/main          Parameter
    monate/YYYY-MM         Zeiterfassung eines Monats
    abrechnung/YYYY-MM     Werte der echten Lohnabrechnung                    */
-let DB = null, CANWRITE = true, subs = [];
+let DB = null, CANWRITE = true, roGemeldet = false, subs = [];
 const timers = {};
 const LSKEY = 'lohnapp-v2';
 
-function setStatus(t){
-  const el = document.getElementById('status');
-  el.textContent = t;
-  if (t) setTimeout(() => { if (el.textContent === t) el.textContent = ''; }, 4000);
+/** Kurzmeldung unten. Optional eine Aktion {label, fn}. */
+let snackTimer = null;
+function snackbar(text, aktion){
+  const el = document.getElementById('snack');
+  clearTimeout(snackTimer);
+  if (!text){ el.hidden = true; return; }
+  el.querySelector('.snacktext').textContent = text;
+  const btn = el.querySelector('.snackakt');
+  btn.hidden = !aktion;
+  btn.textContent = aktion ? aktion.label : '';
+  btn.onclick = aktion ? () => { el.hidden = true; aktion.fn(); } : null;
+  el.hidden = false;
+  snackTimer = setTimeout(() => { el.hidden = true; }, aktion ? 6000 : 4000);
 }
+function setStatus(t){ snackbar(t); }
+
+/* Sync-Symbol in der Kopfzeile: nur solange etwas nicht beim Server angekommen ist. */
+const SYNCTEXT = 'Nicht synchronisiert – lokal gesichert.';
+const SYNC = syncWaechter(v => { document.getElementById('syncpunkt').hidden = !v; });
+document.getElementById('syncpunkt').onclick = () => snackbar(SYNCTEXT);
 
 function entriesOfMonth(ym){
   const o = {};
@@ -939,11 +955,10 @@ function localLoad(){
 }
 
 function schreibFehler(e){
-  if (e && (e.code === 'permission-denied' || e.code === 'invalid_argument')){
-    CANWRITE = false; applyReadOnly();
-    setStatus('Nur-Lese-Zugriff — Änderungen werden nicht gespeichert.');
+  if (e && e.code === 'permission-denied'){
+    CANWRITE = false; SYNC.zuruecksetzen(); applyReadOnly();
   } else {
-    setStatus('Nicht synchronisiert — lokal gesichert.');
+    snackbar(SYNCTEXT);
   }
 }
 function push(path, body, done){
@@ -951,7 +966,7 @@ function push(path, body, done){
   if (!DB || !CANWRITE) { if (done) done(); return; }
   clearTimeout(timers[path]);
   timers[path] = setTimeout(async () => {
-    try { await DB.doc(path).set(body()); if (done) done(); }
+    try { await SYNC.verfolge(DB.doc(path).set(body())); if (done) done(); }
     catch(e){ schreibFehler(e); if (done) done(); }
   }, 600);
 }
@@ -974,7 +989,7 @@ function saveTag(ds){
     catch(e){ OFFEN.delete(ds); schreibFehler(e); return; }
     // Ab hier steht die Änderung im lokalen Firestore-Speicher und in jedem Snapshot
     OFFEN.delete(ds);
-    p.catch(schreibFehler);
+    SYNC.verfolge(p).catch(schreibFehler);
   }, 600);
 }
 function saveAbr(ym){ push('abrechnung/'+ym, () => (A[ym] || {})); }
@@ -984,16 +999,7 @@ function applyReadOnly(){
   document.querySelectorAll('.wrap input, .wrap select, .wrap textarea').forEach(el => {
     if (!el.closest('#tab-param') || el.dataset.p) el.disabled = true;
   });
-  if (!document.getElementById('robanner')){
-    const b = document.createElement('div');
-    b.id = 'robanner';
-    b.className = 'card';
-    b.style.cssText = 'margin:0 0 14px';
-    b.innerHTML = '<div class="body" style="color:var(--warn);font-size:13.5px">'
-      + 'Nur-Lese-Zugriff: Du siehst alle Daten, kannst sie aber nicht ändern. '
-      + 'Für Eingaben braucht es mindestens die Stufe Contributor.</div>';
-    document.querySelector('nav.tabs').after(b);
-  }
+  if (!roGemeldet){ roGemeldet = true; snackbar('Nur Lesezugriff'); }
 }
 
 function pruneAlt(){
@@ -1104,6 +1110,6 @@ onUser(user => {
   stopSync();
   if (!user){ loginZeigen(true); return; }
   loginZeigen(false);
-  CANWRITE = true;
+  CANWRITE = true; roGemeldet = false; SYNC.zuruecksetzen();
   startSync(fb.db);
 });
