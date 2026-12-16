@@ -3,6 +3,12 @@
 Ein Eintrag pro Entscheid, neueste oben.
 
 
+## 16.12.2026 – ↧-Vorschlag in der rechten Spalte
+Der ↧-Knopf steht bei leeren Tagen in der rechten Ergebnisspalte derselben Zeile statt auf einer eigenen Zeile, für alle leeren Tage. Grund: halbiert die Höhe leerer Tage (`docs/audit-design-2026-12.md`, L1).
+
+## 16.12.2026 – Eingabefelder neutral
+Alle Eingabefelder bekommen denselben neutralen Stil (Kartenfarbe mit Rand), der gelbe Hintergrund fällt weg. Grund: ein einheitlicher, ruhiger Stil (`docs/audit-design-2026-12.md`, L7).
+
 ## 16.12.2026 – Kartenköpfe ohne Farbbalken
 Kartentitel stehen als fetter Text auf der Kartenfläche, ohne farbigen Balken. Farbe bleibt im App-Kopf, in der Navigation und bei Knöpfen. Grund: Die Balken waren lauter als die Zahlen (`docs/audit-design-2026-12.md`, L3).
 

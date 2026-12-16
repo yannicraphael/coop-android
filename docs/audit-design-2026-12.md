@@ -129,10 +129,10 @@ Umsetzung in kleinen PRs, Reihenfolge nach Nutzen pro Aufwand: L1 → L2 → L5+
    b) Balken behalten, aber alle in einer Farbe und schmaler.
    c) So lassen.
 2. **↧-Vorschlag (L1):**
-   a) In die rechte Spalte derselben Zeile, für alle leeren Tage (**Empfehlung**).
+   a) In die rechte Spalte derselben Zeile, für alle leeren Tage (**Empfehlung**, **entschieden 16.12.2026**).
    b) Wie a), aber nur bis 7 Tage nach heute.
    c) So lassen.
 3. **Eingabefelder (L7):**
-   a) Alle Felder neutral (Kartenfarbe mit Rand), gelb weg (**Empfehlung**).
+   a) Alle Felder neutral (Kartenfarbe mit Rand), gelb weg (**Empfehlung**, **entschieden 16.12.2026**).
    b) Alle Felder gelb, auch die Zeitfelder.
    c) So lassen.

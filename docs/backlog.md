@@ -4,7 +4,7 @@ Nach Priorität sortiert. Details und Begründungen: `docs/audit-2026-12.md` (Be
 Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, erledigt). Design-Audit: `docs/audit-design-2026-12.md` (L-Nummern).
 
 ## High
-- [ ] ↧-Vorschlag in die rechte Spalte statt eigene Zeile (L1, nach Entscheid).
+- [ ] ↧-Vorschlag in die rechte Spalte statt eigene Zeile (L1, entschieden 16.12.2026).
 - [ ] Nur ein Zeitsaldo im laufenden Monat («bis heute» auch in der Karte Arbeitszeit) (L2).
 
 ## Medium
@@ -15,7 +15,7 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, 
 - [ ] Debug-Build mit eigener App-ID `ch.payday.app.debug` (Vorlage Phase 0).
 
 ## Low
-- [ ] Ein Eingabe-Stil für alle Felder (L7, nach Entscheid).
+- [ ] Alle Eingabefelder neutral, gelb weg (L7, entschieden 16.12.2026).
 - [ ] Schriftgrössen auf 5 Stufen (L8).
 - [ ] Grosse Systemschrift im Wochenkopf (L9, nach Gerätetest).
 - [ ] Einstellungen: Daten-Knöpfe als Liste, Reihenfolge der Karten (L10).
