@@ -28,8 +28,7 @@ export function steuersatz(brutto){
   const i = Math.min(TARIF.length - 1, Math.ceil((brutto - 1650) / 50));
   return TARIF[i] / 100;
 }
-// Quellensteuerpflicht endet mit dem Monat S.qstBis (Heirat mit Schweizer
-// Bürger: letzter Tag des Monats der Heirat, danach ordentliche Veranlagung).
+// Quellensteuerpflicht endet mit dem Monat S.qstBis (leer = ohne Ende).
 export function qstPflichtig(jahr, mi){
   if (!S.qstBis) return true;
   return `${jahr}-${pad(mi+1)}` <= S.qstBis;

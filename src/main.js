@@ -4,6 +4,7 @@ import { laden, aktiviere, P, pad, iso, kw, hhmm, addDays, feiertage, r5,
   tagStunden, stundenansatz, satzAbend, satzNacht, satzSonntag, jahreslohn, versicherterLohn,
   pkAbzug, sozSatz, sonder13, dreizehnter, tagDaten, monatsDaten, zeitkonto,
   vollstaendig, zaehltMonat, jahresDaten } from './rechnen.js';
+import { DEFAULTS, migriere } from './parameter.js';
 
 
 /* ------------------------------------------------------------ Darstellung */
@@ -123,47 +124,6 @@ function autoFormat(v){
 }
 
 /* ---------------------------------------------------------------- Parameter */
-const DEFAULTS = {
-  v: 8,                 // Parameterstand; siehe migrate()
-  jahr: Math.max(2026, new Date().getFullYear()),
-  monatslohn: 3970.55,
-  vollzeitlohn: 4400.00,
-  pensum: 0.9024,
-  wochenstunden: 41,
-  lohnzahlungen: 13,
-  startMonat: 1,
-  grundloehneVor: 0,
-  zAbend: 0.20, zNacht: 0.25, zSonntag: 0.50,
-  zNachtZeit: 0.10,     // Zeitgutschrift bei dauernder Nachtarbeit, GAV Art. 37.1
-  grenzeNaechte: 24, grenzeSonntage: 6,
-  ahv: 0.053, alv: 0.011, nbu: 0.0107, ktg: 0.0188,
-  pkKoord: 0.29, pkSatz: 0.168, pkAnteil: 1/3, pkSpar: 0, pkSchwelle: 22680,
-  qstBis: '2027-06',   // letzter Monat mit Quellensteuer
-  ferienTage: 25,
-  dreizehnterMonat: 11, // Coop zahlt den 13. Monatslohn mit der Novemberabrechnung aus
-  // Abs.Entsch. Ferien laut Abrechnung (Brutto je Monat). Die Berechnung von Coop ist nicht bekannt.
-  ferienEntsch: {'2026-10': 56.00},
-  zeitkontoAb: '2026-09', // Coop fuehrt das Zeitkonto ab 1.9.2026, Start bei 0 (Monatsjournal September)
-  // Abweichender Ferienanspruch einzelner Jahre (Eintrittsjahr, GAV Art. 41.3)
-  ferienJahr: {'2026': 8.5},
-  pause: 0.5,
-  // Jahresweise abweichende Parameter, z.B. {'2027': {monatslohn: 4100.00, ahv: 0.054}}
-  // Ein Jahr ohne eigenen Satz uebernimmt den des letzten frueheren Jahres.
-  jahre: {},
-  minJahr: 2026,
-  datenAb: '2026-09-01',
-  // Stundenlohn-Periode: Werte direkt aus den Lohnabrechnungen
-  historie: {
-    '2026-05': {b: 2158.50, n: 1697.20, q: 265.50},
-    '2026-06': {b: 5746.65, n: 4530.15, q: 695.35},
-    '2026-07': {b: 5187.60, n: 4135.05, q: 582.05},
-    '2026-08': {b: 3377.00, n: 2832.90, q: 237.75}
-  },
-  // Einmalige Positionen, die nicht aus der Zeiterfassung stammen
-  sonder: {
-    '2026-09': {t: '13. Monatslohn (Stundenlohn-Periode)', b: 1269.30, d13: true}
-  }
-};
 
 let S = Object.assign({}, DEFAULTS);   // Einstellungen
 let E = {};                            // Einträge  "YYYY-MM-DD" -> {v,b,t}
@@ -916,55 +876,7 @@ function entriesOfMonth(ym){
   return o;
 }
 
-/* Gespeicherte Parameter auf den Stand der Lohnabrechnung September 2026 heben.
-   Ohne das würden die alten Werte (Pensum 90%, Nacht 35%, KTG 1.60%) die
-   korrigierten Vorgaben überschreiben. */
-function migrate(){
-  let geaendert = false;
-  if ((S.v || 0) < 6){
-  S.vollzeitlohn = 4400.00;
-  S.pensum       = 0.9024;
-  S.monatslohn   = 3970.55;
-  S.zNacht       = 0.25;
-  S.ktg          = 0.0188;
-  S.sonder = Object.assign({}, DEFAULTS.sonder, S.sonder || {});
-  if ((S.v || 0) < 3){
-    S.zNachtZeit = 0.10;
-    S.ferienJahr = Object.assign({}, DEFAULTS.ferienJahr, S.ferienJahr || {});
-  }
-  if ((S.v || 0) < 4){
-    S.qstBis = '2027-06';
-    delete S.steuerFallback;
-  }
-  if ((S.v || 0) < 5){
-    S.sonder = Object.assign({}, S.sonder);
-    Object.keys(DEFAULTS.sonder).forEach(k => {
-      if (S.sonder[k]) S.sonder[k] = Object.assign({}, S.sonder[k], {d13: DEFAULTS.sonder[k].d13});
-    });
-  }
-  if ((S.v || 0) < 6){
-    // Bisherige Werte gelten ab dem ersten gefuehrten Jahr; eigene Jahressaetze gibt es noch keine.
-    S.jahre = Object.assign({}, S.jahre);
-  }
-  S.v = 6;
-  geaendert = true;
-  }
-  if ((S.v || 0) < 7){
-    // Lohnabrechnung November 2026: der 13. Monatslohn wird im November ausbezahlt.
-    S.dreizehnterMonat = 11;
-    S.v = 7;
-    geaendert = true;
-  }
-  if ((S.v || 0) < 8){
-    // Monatsjournale Sep-Nov 2026: Zeitkonto ab 1.9. bei 0; Ferientage ergeben sich aus den Eintraegen.
-    S.zeitkontoAb = '2026-09';
-    delete S.zeitkontoStart;
-    delete S.ferienTageCoop;
-    S.v = 8;
-    geaendert = true;
-  }
-  return geaendert;
-}
+function migrate(){ return migriere(S); }
 
 /* Sicherung vor jedem Vorgang, der bestehende Daten ueberschreibt.
    Liegt zusaetzlich in der gemeinsamen Ablage, damit sie auf beiden Geraeten gilt. */
