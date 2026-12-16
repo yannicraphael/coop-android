@@ -12,10 +12,9 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 
 ## Low
 - [ ] Kartenköpfe ruhiger (D5, nur nach Rückfrage, Farbschema).
-- [ ] Offene Wochen beim Sync-Neuaufbau beibehalten (F2).
-- [ ] Labels für Screenreader (D7).
 
 ## Erledigt
+- [x] Feinschliff: offene Wochen und Scrollposition bleiben beim Neuaufbau erhalten; «Nächste Einsätze» höchstens 3 und nur, wenn die nächste Schicht nicht in einer offenen Woche liegt; Screenreader-Labels für Zeitfelder, Art, ↧ und Abgleichfelder, Navigationsleiste als Tabs (F2, D7, Brief Schritt 12).
 - [x] Einstellungen › Daten: Sicherung vor Parameteränderungen (höchstens alle 10 Minuten), «Sicherung zurückholen» immer sichtbar (ohne Sicherung deaktiviert), «Jahr leeren» rot und zuunterst, Bestätigungen im Sheet statt `confirm()`, Knöpfe 48 px. Export bleibt Textfeld, siehe `docs/entscheidungen.md` (F3, F4, D1 Einstellungen, Brief Schritt 11).
 - [x] «Abrechnung prüfen» als einklappbarer Block mit Abs.Entsch. und Abgleich, Felder 48 px; Beträge verstehen «12.60-» und «-12.60», ±-Knopf entfernt; Eingaben nach Verlassen mit 2 Stellen (D2, C4, D6, D1 Abgleich, Brief Schritt 10).
 - [x] Schneller erfassen: Zeitfelder, Typ-Auswahl und ↧-Knopf 48 px hoch, Schrift 16 px; nach dem Beginn springt der Fokus ins Ende, nach dem Ende schliesst die Tastatur; ↧ schlägt die übliche Schicht des Wochentags vor (D1 im Monat, C1, C2, Brief Schritt 9).
