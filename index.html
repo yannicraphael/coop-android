@@ -14,6 +14,7 @@
         <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/>
         <path d="M12 3.9a8.1 8.1 0 0 1 0 16.2z" fill="currentColor"/></svg>
     </button>
+    <button class="iconbtn syncpunkt" id="syncpunkt" aria-label="Nicht synchronisiert" title="Nicht synchronisiert" hidden>●</button>
     <h1>Payday</h1>
     <div class="sub">Coop Genossenschaft · Monatslohn · Kanton Bern</div>
     <div class="yearpick">
@@ -34,8 +35,10 @@
   <section id="tab-jahr" hidden></section>
   <section id="tab-ferien" hidden></section>
   <section id="tab-param" hidden></section>
+</div>
 
-  <div class="status" id="status"></div>
+<div class="snack" id="snack" role="status" aria-live="polite" hidden>
+  <span class="snacktext"></span><button class="snackakt" hidden></button>
 </div>
 
 <div class="sheet" id="sheet" hidden>

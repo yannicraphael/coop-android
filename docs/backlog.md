@@ -13,9 +13,7 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 - [ ] «Schicht übernehmen» grösser, häufigste Schicht des Wochentags (C2).
 - [ ] «Abrechnung prüfen» als einklappbarer Block (Abs.Entsch. und Abgleich) (D2).
 - [ ] Kacheln: Netto mit Auszahlung 25./10., Zeitsaldo «bis heute» (D3, D4). Entschieden 16.12.2026.
-- [ ] Sync-Fehler sichtbar machen (Snackbar, Symbol nur bei Problem) (E3).
 - [ ] Sicherung vor jeder Parameter-Änderung (F3).
-- [ ] Nur `permission-denied` als Nur-Lesen behandeln, Text «Contributor» entfernen (A7).
 - [ ] Prüfen: 75 % für die ersten 6 Sonn-/Feiertage und 35 % bar bis 24 Nächte; Parameter `grenzeNaechte`/`grenzeSonntage` werden nicht gerechnet (F5).
 - [ ] Debug-Build mit eigener App-ID `ch.payday.app.debug` (Vorlage Phase 0).
 - [ ] Export als Datei statt Textfeld: braucht `@capacitor/filesystem` und `@capacitor/share`, Entscheid vor Brief-Schritt 11 (F4).
@@ -32,6 +30,7 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 - [ ] Labels für Screenreader (D7).
 
 ## Erledigt
+- [x] Meldungen als Kurzmeldung unten statt am Seitenende; Sync-Symbol in der Kopfzeile, solange etwas nicht synchronisiert ist; nur `permission-denied` = Nur-Lesen, Banner «Contributor» entfernt (E3, A7, Brief Schritt 5).
 - [x] Schichten werden pro Tag gespeichert statt als ganzer Monat; gleichzeitige Eingaben auf beiden Handys bleiben erhalten. Format in Firestore unverändert, keine Migration (A6, Brief Schritt 4).
 - [x] Persönliche Lohnwerte aus dem Code entfernt; `DEFAULTS` und Migration in `src/parameter.js` mit Tests (A3, Brief Schritt 3).
 - [x] Rechenkern in `src/rechnen.js` ausgelagert, 26 Tests mit erfundenen Werten in `test/rechnen.test.js`, Tests laufen in GitHub Actions vor dem Build (A4, Brief Schritt 2).

@@ -236,7 +236,21 @@ table.yr tfoot td{font-weight:var(--fw-b);border-top:2px solid var(--rule);borde
 .btn{background:var(--navy);color:var(--on-navy);border:0;border-radius:var(--radius-s);padding:9px 14px;font-weight:600;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
 .actions{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-1)}
-.status{font-size:12px;color:var(--muted);margin-top:var(--sp-2);min-height:16px}
+.iconbtn.syncpunkt{right:56px;color:var(--warn);font-size:15px;line-height:1}
+.iconbtn[hidden]{display:none}
+
+/* Kurzmeldung unten (Brief 2.4). Schritt 6 hebt sie über die Navigationsleiste. */
+.snack{position:fixed;z-index:var(--z-snack);left:50%;transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom,0px) + var(--sp-4));
+  width:calc(100% - 2 * var(--sp-3));max-width:520px;min-height:var(--touch);
+  display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-4);
+  background:var(--snack-bg);color:var(--snack-on);border-radius:var(--radius-s);
+  font-size:var(--fs-m);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.snack[hidden]{display:none}
+.snacktext{flex:1}
+.snackakt{background:transparent;border:0;color:var(--accent);font-weight:var(--fw-b);
+  font-size:var(--fs-m);min-height:var(--touch);padding:0 var(--sp-2);cursor:pointer}
+.snackakt[hidden]{display:none}
 
 /* Darstellung */
 .sheet{position:fixed;inset:0;z-index:var(--z-sheet);display:flex;align-items:flex-end;justify-content:center;
