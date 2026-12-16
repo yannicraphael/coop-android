@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 16.12.2026 – Kopfzeile und Jahrwahl bis Schritt 7
+Die Kopfzeile zeigt den Namen des Screens. Das Jahr wählt man vorerst in der Kopfzeile von «Jahr» und im Block «Lohnparameter»; beide sind noch an den Monat gekoppelt wie bisher. Die Trennung (eigenes Jahr im Screen «Jahr») folgt in Brief-Schritt 7.
+
 ## 16.12.2026 – Sync-Symbol und Nur-Lesen
 Das Symbol ● in der Kopfzeile erscheint, wenn eine Änderung nach 3 Sekunden noch nicht beim Server angekommen ist oder ein Schreibversuch fehlschlug, und verschwindet nach der Bestätigung. Grund: Firestore meldet offline keinen Fehler, sondern wartet, darum reicht «Schreibversuch fehlgeschlagen» (Brief 3.0) nicht. Nur `permission-denied` schaltet auf Nur-Lesen; das meldet einmal eine Kurzmeldung statt des Banners.
 
