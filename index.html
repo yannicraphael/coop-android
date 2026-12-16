@@ -9,59 +9,50 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <button class="iconbtn" id="themebtn" aria-label="Darstellung" title="Darstellung">
-      <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/>
-        <path d="M12 3.9a8.1 8.1 0 0 1 0 16.2z" fill="currentColor"/></svg>
-    </button>
-    <button class="iconbtn syncpunkt" id="syncpunkt" aria-label="Nicht synchronisiert" title="Nicht synchronisiert" hidden>●</button>
-    <h1>Payday</h1>
-    <div class="sub">Coop Genossenschaft · Monatslohn · Kanton Bern</div>
-    <div class="yearpick">
-      <button id="yprev" aria-label="Vorjahr">‹</button>
-      <div class="y" id="ylabel">2027</div>
-      <button id="ynext" aria-label="Folgejahr">›</button>
+    <h1 id="kopftitel">Monat</h1>
+    <div class="yearpick" id="kopfjahr" hidden>
+      <button id="yprev" aria-label="Vorjahr">&lsaquo;</button>
+      <div class="y" id="ylabel"></div>
+      <button id="ynext" aria-label="Folgejahr">&rsaquo;</button>
     </div>
+    <button class="iconbtn syncpunkt" id="syncpunkt" aria-label="Nicht synchronisiert" title="Nicht synchronisiert" hidden>●</button>
   </header>
-
-  <nav class="tabs">
-    <button data-tab="monat" class="on">Monat</button>
-    <button data-tab="jahr">Jahr</button>
-    <button data-tab="ferien">Ferien</button>
-    <button data-tab="param">Parameter</button>
-  </nav>
 
   <section id="tab-monat"></section>
   <section id="tab-jahr" hidden></section>
-  <section id="tab-ferien" hidden></section>
-  <section id="tab-param" hidden></section>
-</div>
-
-<div class="snack" id="snack" role="status" aria-live="polite" hidden>
-  <span class="snacktext"></span><button class="snackakt" hidden></button>
-</div>
-
-<div class="sheet" id="sheet" hidden>
-  <div class="sheetbox" role="dialog" aria-modal="true" aria-label="Darstellung">
-    <div class="sheethead"><b>Darstellung</b>
-      <button class="x" id="sheetx" aria-label="Schliessen">&times;</button></div>
-    <div class="sheetbody">
-      <p class="sub2">Modus</p>
+  <section id="tab-einst" hidden>
+    <div class="card"><h2 class="dark">Darstellung</h2><div class="body">
       <div class="seg" id="modus">
         <button data-m="auto">System</button>
         <button data-m="light">Hell</button>
         <button data-m="dark">Dunkel</button>
       </div>
-      <p class="sub2">Farbwelt</p>
       <div class="themes" id="themes"></div>
       <button class="btn ghost" id="themereset" style="width:100%">Auf Standard zurücksetzen</button>
-      <p class="sub2" style="margin-top:18px">Konto</p>
-      <div id="konto" class="muted" style="margin-bottom:8px"></div>
-      <button class="btn ghost" id="logout" style="width:100%">Abmelden</button>
-    </div>
-  </div>
+    </div></div>
+    <div class="card"><h2 class="dark">Konto</h2><div class="body konto">
+      <span id="konto" class="muted"></span>
+      <button class="btn ghost" id="logout">Abmelden</button>
+    </div></div>
+    <div id="einst-param"></div>
+  </section>
 </div>
 
+<nav class="bnav" aria-label="Navigation">
+  <button data-tab="monat" class="on" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+    <span>Monat</span></button>
+  <button data-tab="jahr">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 17v-5M12 17V7M17 17v-8"/></svg>
+    <span>Jahr</span></button>
+  <button data-tab="einst">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>
+    <span>Einstellungen</span></button>
+</nav>
+
+<div class="snack" id="snack" role="status" aria-live="polite" hidden>
+  <span class="snacktext"></span><button class="snackakt" hidden></button>
+</div>
 
 <div class="login" id="login" hidden>
   <form class="loginbox" id="loginform" autocomplete="on">

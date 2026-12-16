@@ -53,7 +53,7 @@ function applyTheme(){
   const m = document.getElementById('tc');
   if (m) m.setAttribute('content', p.navy);
 }
-function renderSheet(){
+function renderDarstellung(){
   const dunkel = istDunkel();
   document.querySelectorAll('#modus button').forEach(b =>
     b.classList.toggle('on', b.dataset.m === UI.modus));
@@ -66,33 +66,22 @@ function renderSheet(){
       <span class="thn">${t.n}</span></button>`;
   }).join('');
 }
-function sheetAuf(){ const el = document.getElementById('sheet');
-  renderSheet(); el.hidden = false; }
-function sheetZu(){ document.getElementById('sheet').hidden = true; }
 function initDarstellung(){
-  document.getElementById('themebtn').onclick = sheetAuf;
-  document.getElementById('sheetx').onclick = sheetZu;
-  document.getElementById('sheet').addEventListener('click', ev => {
-    if (ev.target.id === 'sheet') sheetZu();
-  });
-  document.addEventListener('keydown', ev => {
-    if (ev.key === 'Escape' && !document.getElementById('sheet').hidden) sheetZu();
-  });
+  renderDarstellung();
   document.getElementById('modus').addEventListener('click', ev => {
     const b = ev.target.closest('button[data-m]'); if (!b) return;
-    UI.modus = b.dataset.m; uiSave(); applyTheme(); renderSheet();
+    UI.modus = b.dataset.m; uiSave(); applyTheme(); renderDarstellung();
   });
   document.getElementById('themes').addEventListener('click', ev => {
     const b = ev.target.closest('button[data-t]'); if (!b) return;
-    UI.theme = b.dataset.t; uiSave(); applyTheme(); renderSheet();
+    UI.theme = b.dataset.t; uiSave(); applyTheme(); renderDarstellung();
   });
   document.getElementById('themereset').onclick = () => {
     UI = {theme:'standard', modus:'auto'};
     try { localStorage.removeItem(UIKEY); } catch(e){}
-    applyTheme(); renderSheet();
+    applyTheme(); renderDarstellung();
   };
-  const folgen = () => { if (UI.modus === 'auto'){ applyTheme();
-    if (!document.getElementById('sheet').hidden) renderSheet(); } };
+  const folgen = () => { if (UI.modus === 'auto'){ applyTheme(); renderDarstellung(); } };
   if (mqDark.addEventListener) mqDark.addEventListener('change', folgen);
   else if (mqDark.addListener) mqDark.addListener(folgen);
 }
@@ -614,10 +603,12 @@ function renderJahr(){
     })()}
   </div></div></div>`;
 
+  h += ferienHtml();
   document.getElementById('tab-jahr').innerHTML = h;
 }
 
-function renderFerien(){
+/* Ferien als Block unten in «Jahr» (Brief Schritt 6, Inhalt unverändert). */
+function ferienHtml(){
   laden(S, E);
   const J = jahresDaten(S.jahr);
   const tag = tagStunden();
@@ -651,7 +642,15 @@ function renderFerien(){
   h += `</tbody><tfoot><tr><td>Total</td><td>${bezogenT}</td>
     <td>${std(bezogenH)}</td><td>${J.krankTage}</td></tr></tfoot></table></div></div>`;
 
-  document.getElementById('tab-ferien').innerHTML = h;
+  return h;
+}
+
+/** Einklappbarer Block; offen-Zustand bleibt beim Neuaufbau erhalten. */
+const OFFENE_KLAPP = new Set();
+function klapp(id, titel, innerHtml, offen = false){
+  const o = offen || OFFENE_KLAPP.has(id);
+  return `<details class="klapp" data-k="${id}"${o ? ' open' : ''}><summary>${titel}</summary>`
+    + `<div class="body">${innerHtml}</div></details>`;
 }
 
 function fld(key, label, hint, step, suffix){
@@ -666,13 +665,16 @@ function renderParam(){
   laden(S, E);
   const vl = versicherterLohn();
   const eigene = jahreMitWerten();
-  let h = `<div class="card"><h2 class="dark">Parameter ${S.jahr}</h2><div class="body">
+  const minJ = S.jahr <= (S.minJahr || 1900);
+  let h = `<div class="card"><h2 class="dark kopf">Lohnparameter
+    <span class="yearpick"><button id="pyprev" aria-label="Vorjahr"${minJ ? ' disabled' : ''}>&lsaquo;</button>
+      <span class="y">${S.jahr}</span>
+      <button id="pynext" aria-label="Folgejahr">&rsaquo;</button></span></h2><div class="body">
     <div class="note" style="margin:0">Änderungen gelten ab ${S.jahr}.</div>
     ${eigene.length ? `<div class="rows" style="margin-top:10px">
-      ${row('Eigene Werte', eigene.join(' · '))}</div>` : ''}
-  </div></div>`;
+      ${row('Eigene Werte', eigene.join(' · '))}</div>` : ''}`;
 
-  h += `<div class="card"><h2>Lohn und Pensum</h2><div class="body">
+  h += klapp('lohn', 'Lohn und Pensum', `
     ${fld('vollzeitlohn','Vollzeitlohn (100%)','','0.05')}
     ${fld('pensum','Teilzeitfaktor','','0.01','%')}
     ${fld('wochenstunden','Wochenstunden','','0.5')}
@@ -684,9 +686,9 @@ function renderParam(){
       ${row('Tagessoll', std(tagStunden())+' h')}
       ${row('Stundenansatz', chf(stundenansatz()))}
       ${row('13. Monatslohn', chf(r5(dreizehnter(S.jahr))))}
-    </div></div></div>`;
+    </div>`);
 
-  h += `<div class="card"><h2>Zuschläge</h2><div class="body">
+  h += klapp('zuschlag', 'Zuschläge', `
     ${fld('zAbend','Abend 20–23 Uhr','','0.01','%')}
     ${fld('zNacht','Nacht 23–6 Uhr','','0.01','%')}
     ${fld('zSonntag','Sonn- und Feiertag','','0.01','%')}
@@ -695,18 +697,16 @@ function renderParam(){
       ${row('Ansatz Abend', chf(satzAbend()))}
       ${row('Ansatz Nacht', chf(satzNacht()))}
       ${row('Ansatz Sonntag', chf(satzSonntag()))}
-    </div>
-  </div></div>`;
+    </div>`);
 
-  h += `<div class="card"><h2>Sozialversicherungen</h2><div class="body">
+  h += klapp('soz', 'Sozialversicherungen', `
     ${fld('ahv','AHV / IV / EO','','0.01','%')}
     ${fld('alv','ALV','','0.01','%')}
     ${fld('nbu','NBU','','0.01','%')}
     ${fld('ktg','KTG','','0.01','%')}
-    <div class="rows" style="margin-top:10px">${row('Total', pct(sozSatz()))}</div>
-  </div></div>`;
+    <div class="rows" style="margin-top:10px">${row('Total', pct(sozSatz()))}</div>`);
 
-  h += `<div class="card"><h2>Pensionskasse</h2><div class="body">
+  h += klapp('pk', 'Pensionskasse', `
     ${fld('pkKoord','Koordinationsabzug','','0.01','%')}
     ${fld('pkSatz','Beitragssatz total','','0.01','%')}
     ${fld('pkAnteil','Anteil Arbeitnehmer','','0.01','%')}
@@ -716,14 +716,14 @@ function renderParam(){
       ${row('Jahreslohn', chf(jahreslohn()))}
       ${row('Versicherter Lohn', chf(vl))}
       ${row('PK-Abzug pro Monat', chf(pkAbzug()), '', '', true)}
-    </div></div></div>`;
+    </div>`);
 
-  h += `<div class="card"><h2>Ferien</h2><div class="body">
+  h += klapp('ferien', 'Ferien', `
     ${fld('ferienTage','Ferientage pro Jahr','','1')}
     <div class="rows" style="margin-top:10px">
       ${row('Anspruch '+S.jahr, ((S.ferienJahr&&S.ferienJahr[String(S.jahr)]!=null)?S.ferienJahr[String(S.jahr)]:P.ferienTage).toLocaleString('de-CH')+' Tage')}
-    </div>
-  </div></div>`;
+    </div>`);
+  h += `</div></div>`;
 
   h += `<div class="card"><h2>Daten</h2><div class="body">
     <div class="actions">
@@ -742,9 +742,16 @@ function renderParam(){
       border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px;font-size:12px"></textarea>
   </div></div>`;
 
-  document.getElementById('tab-param').innerHTML = h;
+  document.getElementById('einst-param').innerHTML = h;
+  document.getElementById('pyprev').onclick = () => jahrSchritt(-1);
+  document.getElementById('pynext').onclick = () => jahrSchritt(1);
+  document.querySelectorAll('#einst-param details.klapp').forEach(d => {
+    d.addEventListener('toggle', () => {
+      if (d.open) OFFENE_KLAPP.add(d.dataset.k); else OFFENE_KLAPP.delete(d.dataset.k);
+    });
+  });
 
-  document.querySelectorAll('#tab-param [data-p]').forEach(el => {
+  document.querySelectorAll('#einst-param [data-p]').forEach(el => {
     el.addEventListener('change', ev => {
       const k = ev.target.dataset.p;
       let v = Number(ev.target.value);
@@ -830,32 +837,39 @@ function renderParam(){
 function renderAll(){
   jahrAnsicht();
   document.getElementById('ylabel').textContent = S.jahr;
-  const yp = document.getElementById('yprev');
-  if (yp){ const min = S.jahr <= (S.minJahr || 1900); yp.disabled = min; yp.style.opacity = min ? .3 : 1; }
-  renderMonat(); renderJahr(); renderFerien(); renderParam();
+  document.getElementById('yprev').disabled = S.jahr <= (S.minJahr || 1900);
+  renderMonat(); renderJahr(); renderParam();
+}
+function jahrSchritt(d){
+  if (d < 0 && S.jahr <= (S.minJahr || 1900)) return;
+  setJahr(S.jahr + d); renderAll(); applyReadOnly();
 }
 
-/* ---------------------------------------------------------------- Tabs */
-document.querySelectorAll('nav.tabs button').forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll('nav.tabs button').forEach(x => x.classList.remove('on'));
-    b.classList.add('on');
-    ['monat','jahr','ferien','param'].forEach(t => {
-      document.getElementById('tab-'+t).hidden = (t !== b.dataset.tab);
-    });
-    // Beim Wechsel neu rechnen — sonst zeigt die Seite den Stand vor der letzten Eingabe.
-    if (b.dataset.tab === 'jahr')   renderJahr();
-    if (b.dataset.tab === 'ferien') renderFerien();
-    if (b.dataset.tab === 'param')  renderParam();
-    applyReadOnly();
-    window.scrollTo({top:0});
-  };
+/* ---------------------------------------------------------------- Navigation */
+const TABS = {monat:'Monat', jahr:'Jahr', einst:'Einstellungen'};
+let aktTab = 'monat';
+/** Navigationsleiste setzen und Sektion zeigen. */
+function zeigeTab(tab){
+  aktTab = tab;
+  document.querySelectorAll('nav.bnav button').forEach(b => {
+    const an = b.dataset.tab === tab;
+    b.classList.toggle('on', an);
+    if (an) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  Object.keys(TABS).forEach(t => { document.getElementById('tab-'+t).hidden = (t !== tab); });
+  document.getElementById('kopftitel').textContent = TABS[tab];
+  document.getElementById('kopfjahr').hidden = (tab !== 'jahr');
+  // Beim Wechsel neu rechnen — sonst zeigt die Seite den Stand vor der letzten Eingabe.
+  if (tab === 'jahr')  renderJahr();
+  if (tab === 'einst') renderParam();
+  applyReadOnly();
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('nav.bnav button').forEach(b => {
+  b.onclick = () => zeigeTab(b.dataset.tab);
 });
-document.getElementById('yprev').onclick = () => {
-  if (S.jahr <= (S.minJahr || 1900)) return;
-  setJahr(S.jahr - 1); renderAll(); applyReadOnly();
-};
-document.getElementById('ynext').onclick = () => { setJahr(S.jahr + 1); renderAll(); applyReadOnly(); };
+document.getElementById('yprev').onclick = () => jahrSchritt(-1);
+document.getElementById('ynext').onclick = () => jahrSchritt(1);
 
 /* ---------------------------------------------------------------- Speichern */
 /* Gemeinsamer Datenbereich: alle Berechtigten sehen dieselben Daten.
@@ -997,7 +1011,7 @@ function saveAbr(ym){ push('abrechnung/'+ym, () => (A[ym] || {})); }
 function applyReadOnly(){
   if (CANWRITE) return;
   document.querySelectorAll('.wrap input, .wrap select, .wrap textarea').forEach(el => {
-    if (!el.closest('#tab-param') || el.dataset.p) el.disabled = true;
+    if (!el.closest('#tab-einst') || el.dataset.p) el.disabled = true;
   });
   if (!roGemeldet){ roGemeldet = true; snackbar('Nur Lesezugriff'); }
 }
@@ -1059,7 +1073,7 @@ function startSync(db){
     if (d && d.ts && (!BACKUP || d.ts > BACKUP.ts)){
       BACKUP = JSON.parse(JSON.stringify(d));
       try { localStorage.setItem(BKKEY, JSON.stringify(BACKUP)); } catch(e){}
-      if (!document.getElementById('tab-param').hidden) renderParam();
+      if (aktTab === 'einst') renderParam();
     }
   }, () => {}));
 
@@ -1100,7 +1114,7 @@ function initLogin(){
     btn.disabled = false;
   });
   const out = document.getElementById('logout');
-  if (out) out.onclick = async () => { sheetZu(); await signOutUser(); };
+  if (out) out.onclick = () => signOutUser();
 }
 
 initLogin();

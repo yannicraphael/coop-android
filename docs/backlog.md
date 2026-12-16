@@ -7,7 +7,6 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 - [ ] Zeitsaldo im laufenden Monat «bis heute» statt mit dem Soll des ganzen Monats (D4).
 
 ## Medium
-- [ ] Navigationsleiste unten: Monat, Jahr, Einstellungen; Ferien in «Jahr» (B1, B2, B3). Entschieden 16.12.2026.
 - [ ] Touch-Targets auf 48 px (D1).
 - [ ] Nach dem Beginn automatisch ins Ende-Feld springen (C1).
 - [ ] «Schicht übernehmen» grösser, häufigste Schicht des Wochentags (C2).
@@ -19,7 +18,6 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 - [ ] Export als Datei statt Textfeld: braucht `@capacitor/filesystem` und `@capacitor/share`, Entscheid vor Brief-Schritt 11 (F4).
 
 ## Low
-- [ ] Header-Untertitel entfernen (B4).
 - [ ] Zeitsaldo-Eingabe versteht «12.60-», ±-Knopf weg (C4).
 - [ ] Zeitsaldo neutral mit Vorzeichen statt orange/blau (E1).
 - [ ] Kartenköpfe ruhiger (D5, nur nach Rückfrage, Farbschema).
@@ -30,6 +28,7 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 - [ ] Labels für Screenreader (D7).
 
 ## Erledigt
+- [x] Navigationsleiste unten mit Monat, Jahr, Einstellungen; Ferien als Block unten in «Jahr»; Darstellung und Konto in den Einstellungen, Parametergruppen einklappbar; Header-Untertitel und Darstellungs-Knopf entfernt (B1–B4, Brief Schritt 6).
 - [x] Meldungen als Kurzmeldung unten statt am Seitenende; Sync-Symbol in der Kopfzeile, solange etwas nicht synchronisiert ist; nur `permission-denied` = Nur-Lesen, Banner «Contributor» entfernt (E3, A7, Brief Schritt 5).
 - [x] Schichten werden pro Tag gespeichert statt als ganzer Monat; gleichzeitige Eingaben auf beiden Handys bleiben erhalten. Format in Firestore unverändert, keine Migration (A6, Brief Schritt 4).
 - [x] Persönliche Lohnwerte aus dem Code entfernt; `DEFAULTS` und Migration in `src/parameter.js` mit Tests (A3, Brief Schritt 3).
