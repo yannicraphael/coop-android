@@ -311,6 +311,18 @@ export function monatsDaten(jahr, mi, bisIso = null){
 // Zeitsaldo vom 1. bis und mit bisIso; Soll nur fuer diese Tage.
 export function saldoBis(jahr, mi, bisIso){ return monatsDaten(jahr, mi, bisIso).saldo; }
 
+// Kachel Zeitsaldo (Brief 3.1): welcher Saldo mit welcher Unterzeile.
+// heuteIso z.B. '2026-12-16'. wert null = «–».
+export function saldoKachel(jahr, mi, heuteIso){
+  const M = monatsDaten(jahr, mi);
+  if (M.leer || M.historisch) return {wert: null, notiz: ''};
+  const ym = `${jahr}-${pad(mi+1)}`, hym = heuteIso.slice(0, 7);
+  if (ym < hym) return {wert: M.saldo, notiz: 'Monatsende'};
+  if (ym > hym) return hatEintraege(jahr, mi) ? {wert: M.saldo, notiz: 'Plan'} : {wert: null, notiz: ''};
+  if (vollstaendig(jahr, mi)) return {wert: M.saldo, notiz: 'Monatsende'};
+  return {wert: saldoBis(jahr, mi, heuteIso), notiz: 'bis heute'};
+}
+
 // Zeitkonto wie auf der Coop-Abrechnung: Monatssalden ab S.zeitkontoAb, kumuliert bis und mit (jahr, mi)
 export function zeitkonto(jahr, mi){
   const ab = S.zeitkontoAb || '2026-09';

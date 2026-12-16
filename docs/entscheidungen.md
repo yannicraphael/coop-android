@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 16.12.2026 – Kacheln im Monat (Brief Schritt 8)
+Die Netto-Kachel zeigt bei Monaten aus der Stundenlohn-Zeit (`historie`) den Nettobetrag der Abrechnung ohne Unterzeile, «–» nur vor dem Anstellungsbeginn. Die Unterzeile «25.: … · 10.: …» erscheint, sobald eine Vorauszahlung gerechnet wird. Ein künftiger Monat ohne Einträge zeigt beim Zeitsaldo «–» ohne Unterzeile.
+
 ## 16.12.2026 – Eigenes Jahr in «Jahr» und den Lohnparametern
 Der Monat-Screen hat sein eigenes Jahr (‹ › und Wischen laufen über den Jahreswechsel). Der Screen «Jahr» und der Block «Lohnparameter» teilen sich ein zweites Jahr und verstellen den Monat nicht. Beides gilt nur auf dem Handy und startet immer bei heute. `S.jahr` bleibt als Feld bestehen und folgt dem Monat.
 
