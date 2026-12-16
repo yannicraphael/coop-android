@@ -42,6 +42,11 @@
   --kopf-h:56px;
   --nav-h:64px;
   --z-kopf:20; --z-nav:30; --z-snack:40; --z-sheet:50;
+  /* Design-Brief Schritt 1 (docs/brief-design.md, Abschnitt 2): neue Tokens,
+     noch nirgends verwendet. --fs-* bleiben bis Schritt 8. */
+  --t1:12px; --t2:13.5px; --t3:15px; --t4:16px; --t5:22px;
+  --titel-farbe:var(--text); --titel-fs:var(--t3);
+  --feld-bg:var(--surface); --feld-line:var(--line); --feld-fokus:var(--accent);
 }
 :root[data-theme="dark"]{--nav-on:var(--accent)}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
