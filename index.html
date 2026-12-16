@@ -18,9 +18,9 @@
     <button class="iconbtn syncpunkt" id="syncpunkt" aria-label="Nicht synchronisiert" title="Nicht synchronisiert" hidden>●</button>
   </header>
 
-  <section id="tab-monat"></section>
-  <section id="tab-jahr" hidden></section>
-  <section id="tab-einst" hidden>
+  <section id="tab-monat" role="tabpanel" aria-labelledby="nav-monat"></section>
+  <section id="tab-jahr" role="tabpanel" aria-labelledby="nav-jahr" hidden></section>
+  <section id="tab-einst" role="tabpanel" aria-labelledby="nav-einst" hidden>
     <div class="card"><h2 class="dark">Darstellung</h2><div class="body">
       <div class="seg" id="modus">
         <button data-m="auto">System</button>
@@ -38,14 +38,14 @@
   </section>
 </div>
 
-<nav class="bnav" aria-label="Navigation">
-  <button data-tab="monat" class="on" aria-current="page">
+<nav class="bnav" role="tablist" aria-label="Navigation">
+  <button data-tab="monat" class="on" id="nav-monat" role="tab" aria-controls="tab-monat" aria-selected="true">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
     <span>Monat</span></button>
-  <button data-tab="jahr">
+  <button data-tab="jahr" id="nav-jahr" role="tab" aria-controls="tab-jahr" aria-selected="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 17v-5M12 17V7M17 17v-8"/></svg>
     <span>Jahr</span></button>
-  <button data-tab="einst">
+  <button data-tab="einst" id="nav-einst" role="tab" aria-controls="tab-einst" aria-selected="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>
     <span>Einstellungen</span></button>
 </nav>
