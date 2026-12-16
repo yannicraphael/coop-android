@@ -24,10 +24,10 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
 - [ ] Eingaben auf zwei Stellen formatieren (D6).
 - [ ] Offene Wochen beim Sync-Neuaufbau beibehalten (F2).
 - [ ] «Jahr leeren» ans Ende und rot, Export als Datei (F4).
-- [ ] «Bis heute» im Tab Jahr richtig benennen (F1).
 - [ ] Labels für Screenreader (D7).
 
 ## Erledigt
+- [x] Kopfzeile ‹ Monat Jahr › mit Wischen, Monatsauswahl entfernt; Screen «Jahr» mit eigenem Jahr, «Netto inkl. {Monat}», Ferien als Zeilen, Zeitsaldo im Jahr neutral (B3, F1, E1 teilweise, Brief Schritt 7).
 - [x] Navigationsleiste unten mit Monat, Jahr, Einstellungen; Ferien als Block unten in «Jahr»; Darstellung und Konto in den Einstellungen, Parametergruppen einklappbar; Header-Untertitel und Darstellungs-Knopf entfernt (B1–B4, Brief Schritt 6).
 - [x] Meldungen als Kurzmeldung unten statt am Seitenende; Sync-Symbol in der Kopfzeile, solange etwas nicht synchronisiert ist; nur `permission-denied` = Nur-Lesen, Banner «Contributor» entfernt (E3, A7, Brief Schritt 5).
 - [x] Schichten werden pro Tag gespeichert statt als ganzer Monat; gleichzeitige Eingaben auf beiden Handys bleiben erhalten. Format in Firestore unverändert, keine Migration (A6, Brief Schritt 4).

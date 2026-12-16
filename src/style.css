@@ -74,6 +74,16 @@ header.top h1{margin:0;font-size:var(--fs-l);font-weight:var(--fw-b);letter-spac
 }
 .yearpick button:disabled{opacity:.3;cursor:default}
 .yearpick .y{font-size:var(--fs-l);font-weight:var(--fw-b);min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+/* ‹ Monat Jahr › bzw. ‹ Jahr › in der Kopfzeile (Brief 3.1, 3.2) */
+header.top.mitnav{padding-left:var(--sp-2)}
+.kopfnav{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:space-between}
+.kopfnav[hidden]{display:none}
+.kopfnav button{
+  background:transparent;color:inherit;border:0;border-radius:var(--radius-s);
+  width:var(--touch);height:var(--touch);font-size:26px;cursor:pointer;line-height:1;flex:0 0 auto}
+.kopfnav button:disabled{opacity:.3;cursor:default}
+.kopfnav .y{flex:1 1 auto;min-width:0;text-align:center;font-size:var(--fs-l);font-weight:var(--fw-b);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .card > h2 .yearpick{margin:-14px -10px -14px 0;color:var(--on-navy)}
 .card > h2.kopf{display:flex;align-items:center;justify-content:space-between}
 
@@ -229,12 +239,6 @@ label.f input{width:112px;text-align:right;font-variant-numeric:tabular-nums}
 label.f .in{flex:0 0 auto;display:flex;align-items:center;gap:5px}
 label.f .in .u{color:var(--muted);font-size:var(--fs-s);width:12px;text-align:left}
 
-.monthnav{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-bottom:var(--sp-3)}
-.monthnav button{
-  background:var(--surface);border:1px solid var(--line);border-radius:10px;
-  width:40px;height:38px;font-size:18px;cursor:pointer
-}
-.monthnav select{flex:1;text-align:center;font-weight:var(--fw-b);font-size:var(--fs-l);padding:var(--sp-2)}
 
 table.yr{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
 table.yr th,table.yr td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
