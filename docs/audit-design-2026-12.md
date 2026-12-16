@@ -125,7 +125,7 @@ Umsetzung in kleinen PRs, Reihenfolge nach Nutzen pro Aufwand: L1 → L2 → L5+
 ## 5. Entscheidungen für Yannic
 
 1. **Kartenköpfe (L3, Farbschema):**
-   a) Titel als Text ohne Farbbalken, Farbe nur im App-Kopf und in der Navigation (**Empfehlung**).
+   a) Titel als Text ohne Farbbalken, Farbe nur im App-Kopf und in der Navigation (**Empfehlung**, **entschieden 16.12.2026**).
    b) Balken behalten, aber alle in einer Farbe und schmaler.
    c) So lassen.
 2. **↧-Vorschlag (L1):**

@@ -3,6 +3,9 @@
 Ein Eintrag pro Entscheid, neueste oben.
 
 
+## 16.12.2026 – Kartenköpfe ohne Farbbalken
+Kartentitel stehen als fetter Text auf der Kartenfläche, ohne farbigen Balken. Farbe bleibt im App-Kopf, in der Navigation und bei Knöpfen. Grund: Die Balken waren lauter als die Zahlen (`docs/audit-design-2026-12.md`, L3).
+
 ## 16.12.2026 – Export bleibt als Textfeld
 Kein Export als Datei, damit keine zwei neuen Capacitor-Plugins nötig sind. Die Daten liegen in Firebase und in der automatischen Sicherung; Import aus einer Datei geht weiterhin (Brief Schritt 11).
 ## 16.12.2026 – Abrechnung prüfen (Brief Schritt 10)
