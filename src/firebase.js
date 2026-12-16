@@ -2,7 +2,7 @@ import { initializeApp } from 'firebase/app';
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 import {
   initializeFirestore, persistentLocalCache, persistentSingleTabManager,
-  doc, collection, setDoc, onSnapshot
+  doc, collection, setDoc, onSnapshot, deleteField, FieldPath
 } from 'firebase/firestore';
 
 // Diese Werte sind öffentlich. Geschützt sind die Daten durch die
@@ -20,7 +20,7 @@ let auth = null;
 
 // Schmale Hülle um Firestore, damit der Rest der App nur doc()/collection()
 // mit set() und onSnapshot() kennt.
-function wrap(fs){
+export function wrap(fs){
   const snapDoc = s => ({exists: s.exists(), data: () => s.data()});
   return {
     doc: path => {
@@ -28,6 +28,12 @@ function wrap(fs){
       return {
         // JSON-Kopie: Firestore lehnt undefined-Werte ab
         set: data => setDoc(ref, JSON.parse(JSON.stringify(data))),
+        // Nur einen Tag im Monatsdokument schreiben (null = Tag entfernen).
+        // mergeFields ersetzt genau entries.<Tag> und lässt alle anderen Tage stehen.
+        // deleteField() erst nach der JSON-Kopie einsetzen, sonst geht es verloren.
+        setzeTag: (ds, wert) => setDoc(ref,
+          {entries: {[ds]: wert === null ? deleteField() : JSON.parse(JSON.stringify(wert))}},
+          {mergeFields: [new FieldPath('entries', ds)]}),
         onSnapshot: (ok, err) => onSnapshot(ref, s => ok(snapDoc(s)), err)
       };
     },
