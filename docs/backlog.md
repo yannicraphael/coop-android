@@ -1,17 +1,25 @@
 # Backlog
 
 Nach Priorität sortiert. Details und Begründungen: `docs/audit-2026-12.md` (Befund-Nummer in Klammern).
-Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12).
+Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, erledigt). Design-Audit: `docs/audit-design-2026-12.md` (L-Nummern).
 
 ## High
-(keine offenen Punkte)
+- [ ] ↧-Vorschlag in die rechte Spalte statt eigene Zeile (L1, nach Entscheid).
+- [ ] Nur ein Zeitsaldo im laufenden Monat («bis heute» auch in der Karte Arbeitszeit) (L2).
 
 ## Medium
+- [ ] «Abrechnung prüfen» als Tabelle Posten | App | Abrechnung | ✓/± (L4).
+- [ ] Orange nur für «offen», Unvollständig rot, Feiertag-Badge neutral (L5).
+- [ ] Tageszeile: Schrift mind. 12 px, N/Ab/Na-Aufteilung aus der Zeile (L6).
 - [ ] Prüfen: 75 % für die ersten 6 Sonn-/Feiertage und 35 % bar bis 24 Nächte; Parameter `grenzeNaechte`/`grenzeSonntage` werden nicht gerechnet (F5).
 - [ ] Debug-Build mit eigener App-ID `ch.payday.app.debug` (Vorlage Phase 0).
 
 ## Low
-- [ ] Kartenköpfe ruhiger (D5, nur nach Rückfrage, Farbschema).
+- [ ] Ein Eingabe-Stil für alle Felder (L7, nach Entscheid).
+- [ ] Schriftgrössen auf 5 Stufen (L8).
+- [ ] Grosse Systemschrift im Wochenkopf (L9, nach Gerätetest).
+- [ ] Einstellungen: Daten-Knöpfe als Liste, Reihenfolge der Karten (L10).
+- [ ] Kartenköpfe ruhiger (D5/L3, nur nach Entscheid, Farbschema).
 
 ## Erledigt
 - [x] Feinschliff: offene Wochen und Scrollposition bleiben beim Neuaufbau erhalten; «Nächste Einsätze» höchstens 3 und nur, wenn die nächste Schicht nicht in einer offenen Woche liegt; Screenreader-Labels für Zeitfelder, Art, ↧ und Abgleichfelder, Navigationsleiste als Tabs (F2, D7, Brief Schritt 12).
