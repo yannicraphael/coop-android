@@ -19,7 +19,7 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, 
 - [ ] Schriftgrössen auf 5 Stufen (L8).
 - [ ] Grosse Systemschrift im Wochenkopf (L9, nach Gerätetest).
 - [ ] Einstellungen: Daten-Knöpfe als Liste, Reihenfolge der Karten (L10).
-- [ ] Kartenköpfe ruhiger (D5/L3, nur nach Entscheid, Farbschema).
+- [ ] Kartenköpfe: Titel als Text ohne Farbbalken (D5/L3, entschieden 16.12.2026).
 
 ## Erledigt
 - [x] Feinschliff: offene Wochen und Scrollposition bleiben beim Neuaufbau erhalten; «Nächste Einsätze» höchstens 3 und nur, wenn die nächste Schicht nicht in einer offenen Woche liegt; Screenreader-Labels für Zeitfelder, Art, ↧ und Abgleichfelder, Navigationsleiste als Tabs (F2, D7, Brief Schritt 12).
