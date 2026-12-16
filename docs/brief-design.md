@@ -155,7 +155,7 @@ In allen anderen Fällen (vergangener, vollständiger oder künftiger Monat) ble
   ```
   Keine Änderung an `zeitkonto()`, `saldoBis()` oder den Rechenregeln.
 - **Abgleich bleibt beim ganzen Monat:** `abgleich()` vergleicht `konto` weiter mit `zeitkonto()`, weil die Abrechnung den ganzen Monat zeigt.
-- `[OFFEN 1]`: Variante «bis heute» (oben, Empfehlung) oder Zeile «Zeitsaldo Monat» im laufenden Monat weglassen.
+- `[OFFEN 1]`: entschieden 16.12.2026 für Variante «bis heute» (oben).
 
 ### 3.3 Monat – Abrechnung prüfen (L4)
 
