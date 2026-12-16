@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 16.12.2026 – Persönliche Werte nur in Firebase
+Lohn, Pensum, Quellensteuer-Ende und Abrechnungswerte stehen nicht mehr im Code, sondern nur in `settings/main` (Firebase), im Speicher des Handys und im JSON-Export. Die Grundwerte im Code sind leer; die Git-Historie wird nicht umgeschrieben, weil das Repo privat ist.
+
 ## 16.12.2026 – Tests mit Vitest vor jedem Build
 Der Rechenkern liegt in `src/rechnen.js` und wird mit Vitest geprüft (nur erfundene Werte). GitHub Actions führt die Tests vor dem Bau der APK aus; schlägt ein Test fehl, entsteht keine APK und kein Release.
 

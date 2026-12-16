@@ -21,14 +21,14 @@ Geprüft am 16.12.2026 anhand von `package.json` und `.github/workflows/build.ym
 - Android-Projekt aktualisieren: `npx cap sync android`
 - Release-APK (signiert, braucht Keystore aus GitHub Secrets): `cd android && ./gradlew assembleRelease`
 - Test-APK: `cd android && ./gradlew assembleDebug`
-- Unit-Tests: `npm test` (Vitest, `test/rechnen.test.js`, prüft `src/rechnen.js`; läuft in Actions vor dem Build)
+- Unit-Tests: `npm test` (Vitest: `test/rechnen.test.js` prüft `src/rechnen.js`, `test/parameter.test.js` prüft Grundwerte und Migration in `src/parameter.js`; läuft in Actions vor dem Build)
 - Lint: keiner eingerichtet
 - Workflows: `.github/workflows/build.yml`
 
 ### App-spezifische Regeln (pro App anpassen)
 Diese Regeln gelten nur für diese App. Bei einer neuen App ersetzt oder streicht du sie.
 - **Was hier als persönlich gilt (Regel 1):** Lohnbeträge und Abrechnungswerte, Schichten und Absenzen, Angaben zur Quellensteuer, Name, Adresse, IBAN und Sozialversicherungsnummer aus Abrechnungen, Zugangsdaten. Tests und Beispiele nur mit erfundenen Werten. Die Firebase-Webkonfiguration in `src/firebase.js` ist öffentlich und kein Geheimnis.
-- **Datenmodell:** Die Daten liegen in Firestore, nicht in Room. Jede Änderung an der Struktur der Parameter braucht einen Schritt in `migrate()` (`src/main.js`) mit erhöhtem `S.v`. Felder werden nie ohne Migration entfernt oder umbenannt. Prüfung: Update über die Vorgängerversion, danach müssen alle Monate und das Zeitkonto unverändert sein.
+- **Datenmodell:** Die Daten liegen in Firestore, nicht in Room. Jede Änderung an der Struktur der Parameter braucht einen Schritt in `migriere()` (`src/parameter.js`) mit erhöhtem `S.v`. Felder werden nie ohne Migration entfernt oder umbenannt. Prüfung: Update über die Vorgängerversion, danach müssen alle Monate und das Zeitkonto unverändert sein.
 - **Lohnregeln:** Die Berechnung stimmt auf den Rappen mit den Coop-Abrechnungen und auf die Minute mit den Monatsjournalen überein (u. a. Tagessoll 7.40 h, Nacht-Zeitgutschrift pro Schicht auf ganze Minuten gerundet, 13. Monatslohn im November). Rechenregeln nur ändern, wenn eine echte Abrechnung oder der GAV es belegt.
 - **Beträge:** Format `5'294.05` mit `font-variant-numeric: tabular-nums`. Abzüge mit Minuszeichen.
 - **Farbsemantik:** Farbe nie allein, immer mit Vorzeichen oder Text. Grün = stimmt mit Abrechnung überein, Rot = Abweichung oder Fehler.
