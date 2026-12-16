@@ -479,5 +479,5 @@ Jeder Schritt = ein PR = ein `[BAU: Schritt N]`. Reihenfolge so gewählt, dass z
 
 ## 6. Offene Punkte
 
-1. **Export als Datei** (Schritt 11): zwei neue Capacitor-Plugins nötig. Entscheid vor Schritt 11.
+1. ~~**Export als Datei** (Schritt 11)~~: entschieden 16.12.2026, Textfeld bleibt (`docs/entscheidungen.md`).
 2. **Schichten über Mitternacht** (Audit C5): bleibt ein Fehler («Endzeit zu früh»), solange das nie vorkommt `[ASSUMPTION]`.

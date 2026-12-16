@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+
+## 16.12.2026 – Export bleibt als Textfeld
+Kein Export als Datei, damit keine zwei neuen Capacitor-Plugins nötig sind. Die Daten liegen in Firebase und in der automatischen Sicherung; Import aus einer Datei geht weiterhin (Brief Schritt 11).
 ## 16.12.2026 – Abrechnung prüfen (Brief Schritt 10)
 Der Block ist zu, ausser im Monat weicht ein erfasster Abgleichwert ab. Wer ihn von Hand zuklappt, sieht ihn in diesem Monat zu, bis die App neu startet. Das Feld «Zeitsaldo» öffnet die normale Tastatur (dort gibt es das Minus sicher), die anderen Felder die Zahlentastatur. Gespeichert wird weiterhin eine Zahl, das Datenmodell bleibt gleich.
 

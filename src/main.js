@@ -8,6 +8,7 @@ import { DEFAULTS, migriere } from './parameter.js';
 import { ymOf, tagWert, uebernimmMonat, vorschlagSchicht } from './tage.js';
 import { syncWaechter } from './sync.js';
 import { leseBetrag } from './betrag.js';
+import { parameterSicherungFaellig, GRUND_PARAMETER } from './sicherung.js';
 
 
 /* ------------------------------------------------------------ Darstellung */
@@ -773,15 +774,15 @@ function renderParam(){
       <button class="btn ghost" id="imp">Daten importieren</button>
       <button class="btn ghost" id="impf">Datei wählen</button>
       <input type="file" id="impfile" accept=".json,application/json,text/plain" hidden>
-      <button class="btn ghost" id="rst">Jahr leeren</button>
+      <button class="btn ghost" id="bkr"${BACKUP && CANWRITE ? '' : ' disabled'}>Sicherung zurückholen</button>
       ${(S.jahre && S.jahre[String(Y)] && Object.keys(S.jahre[String(Y)]).length)
         ? `<button class="btn ghost" id="pres">Parameter ${Y} zurücksetzen</button>` : ''}
-      ${BACKUP ? `<button class="btn ghost" id="bkr">Sicherung zurückholen</button>` : ''}
     </div>
     ${BACKUP ? `<div class="rows" style="margin-top:10px">
       ${row('Letzte Sicherung', bkDatum())}</div>` : ''}
     <textarea id="io" style="width:100%;height:110px;margin-top:10px;display:none;border-radius:8px;
       border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px;font-size:12px"></textarea>
+    <button class="btn danger" id="rst">Jahr ${Y} leeren</button>
   </div></div>`;
 
   document.getElementById('einst-param').innerHTML = h;
@@ -799,6 +800,7 @@ function renderParam(){
       let v = Number(ev.target.value);
       if (isNaN(v)) return;
       if (ev.target.dataset.suffix === '%') v = v/100;
+      if (parameterSicherungFaellig(BACKUP, Date.now())) sichern(GRUND_PARAMETER);
       // Der Wert wird dem angezeigten Jahr zugeordnet; fruehere Jahre bleiben unberuehrt.
       const neu = {[k]: v};
       // Monatslohn = Vollzeitlohn x Teilzeitfaktor, auf 5 Rappen (wie auf der Abrechnung)
@@ -833,7 +835,7 @@ function renderParam(){
     rd.readAsText(f);
     ev.target.value = '';
   };
-  document.getElementById('imp').onclick = () => {
+  document.getElementById('imp').onclick = async () => {
     if (io.style.display === 'none'){ io.style.display='block'; io.value=''; io.focus(); setStatus('JSON einfügen und erneut auf Importieren tippen.'); return; }
     let d;
     try { d = JSON.parse(io.value); }
@@ -843,9 +845,9 @@ function renderParam(){
     }
     const neu = d.E ? Object.keys(d.E).length : 0;
     const alt = Object.keys(E).length;
-    if (!confirm(`Import überschreibt die bestehenden Daten für alle, die die App nutzen.\n\n`
-      + `Bisher: ${alt} Tageseinträge\nNeu: ${neu} Tageseinträge\n\n`
-      + `Der bisherige Stand wird vorher gesichert und lässt sich zurückholen. Fortfahren?`)) return;
+    if (!await bestaetigen('Daten importieren',
+      `Überschreibt die Daten auf beiden Handys.\n\nBisher: ${alt} Tageseinträge\nNeu: ${neu} Tageseinträge\n\n`
+      + `Der bisherige Stand wird vorher gesichert.`, 'Importieren', true)) return;
     const vorher = sichern('vor dem Import');
     const monate = new Set(Object.keys(E).map(ymOf));
     if (d.S){ S = Object.assign({}, DEFAULTS, d.S); jahrAnsicht(); }
@@ -859,15 +861,17 @@ function renderParam(){
   const bkr = document.getElementById('bkr');
   if (bkr) bkr.onclick = zurueckholen;
   const pres = document.getElementById('pres');
-  if (pres) pres.onclick = () => {
-    if (!confirm(`Eigene Parameter für ${Y} entfernen? Das Jahr übernimmt danach wieder die Werte des Vorjahres.`)) return;
+  if (pres) pres.onclick = async () => {
+    if (!await bestaetigen(`Parameter ${Y} zurücksetzen`,
+      `Eigene Werte für ${Y} entfernen. Das Jahr übernimmt wieder die Werte des Vorjahres.`, 'Zurücksetzen', true)) return;
+    sichern(`vor dem Zurücksetzen der Parameter ${Y}`);
     S.jahre = Object.assign({}, S.jahre); delete S.jahre[String(Y)];
     saveSettings(); renderAll(); applyReadOnly(); setStatus(`Parameter ${Y} zurückgesetzt.`);
   };
-  document.getElementById('rst').onclick = () => {
-    if (!confirm(`Alle Einträge für ${Y} löschen?\n\n`
-      + `Das gilt auch auf dem Gerät der anderen Person. `
-      + `Der Stand wird vorher gesichert und lässt sich zurückholen.`)) return;
+  document.getElementById('rst').onclick = async () => {
+    if (!await bestaetigen(`Jahr ${Y} leeren`,
+      `Alle Einträge für ${Y} löschen, auch auf dem anderen Handy.\n\nDer Stand wird vorher gesichert.`,
+      'Leeren', true)) return;
     sichern(`vor dem Leeren von ${Y}`);
     Object.keys(E).forEach(k => { if (k.startsWith(Y+'-')) delete E[k]; });
     Object.keys(A).forEach(k => { if (k.startsWith(Y+'-')) delete A[k]; });
@@ -985,6 +989,35 @@ function snackbar(text, aktion){
 }
 function setStatus(t){ snackbar(t); }
 
+/** Bestätigung im Sheet statt confirm(). Liefert true bei OK, sonst false. */
+let sheetFertig = null;
+function bestaetigen(titel, text, okLabel, gefaehrlich = false){
+  const sheet = document.getElementById('sheet');
+  const ja = document.getElementById('sheetja');
+  const nein = document.getElementById('sheetnein');
+  if (sheetFertig) sheetFertig(false);
+  document.getElementById('sheettitel').textContent = titel;
+  document.getElementById('sheettext').textContent = text;
+  ja.textContent = okLabel;
+  ja.className = gefaehrlich ? 'btn danger' : 'btn';
+  const fokusVorher = document.activeElement;
+  sheet.hidden = false;
+  nein.focus();
+  return new Promise(resolve => {
+    sheetFertig = ok => {
+      sheetFertig = null;
+      sheet.hidden = true;
+      ja.onclick = nein.onclick = sheet.onclick = sheet.onkeydown = null;
+      if (fokusVorher && fokusVorher.isConnected && fokusVorher.focus) fokusVorher.focus();
+      resolve(ok);
+    };
+    ja.onclick = () => sheetFertig(true);
+    nein.onclick = () => sheetFertig(false);
+    sheet.onclick = ev => { if (ev.target === sheet) sheetFertig(false); };
+    sheet.onkeydown = ev => { if (ev.key === 'Escape') sheetFertig(false); };
+  });
+}
+
 /* Sync-Symbol in der Kopfzeile: nur solange etwas nicht beim Server angekommen ist. */
 const SYNCTEXT = 'Nicht synchronisiert – lokal gesichert.';
 const SYNC = syncWaechter(v => { document.getElementById('syncpunkt').hidden = !v; });
@@ -1023,10 +1056,11 @@ function bkDatum(){
 }
 /* Stand aus der Sicherung wiederherstellen. Monate, die inzwischen dazugekommen
    sind, werden mitgeschrieben, damit sie in der Ablage nicht stehen bleiben. */
-function zurueckholen(){
+async function zurueckholen(){
   if (!BACKUP || !CANWRITE) return;
-  if (!confirm(`Stand vom ${bkDatum()} wiederherstellen (${BACKUP.grund})?\n\n`
-    + `Der aktuelle Stand wird vorher gesichert und lässt sich genauso zurückholen.`)) return;
+  if (!await bestaetigen('Sicherung zurückholen',
+    `Stand vom ${bkDatum()} (${BACKUP.grund}) wiederherstellen.\n\n`
+    + `Der aktuelle Stand wird vorher gesichert.`, 'Zurückholen')) return;
   const quelle = BACKUP;                 // zuerst festhalten: sichern() setzt BACKUP neu
   const vorher = sichern('vor dem Wiederherstellen');
   const monate = new Set(Object.keys(vorher.E).map(ymOf));
