@@ -7,6 +7,7 @@ import { laden, aktiviere, P, pad, iso, kw, hhmm, addDays, feiertage, r5,
 import { DEFAULTS, migriere } from './parameter.js';
 import { ymOf, tagWert, uebernimmMonat, vorschlagSchicht } from './tage.js';
 import { syncWaechter } from './sync.js';
+import { leseBetrag } from './betrag.js';
 
 
 /* ------------------------------------------------------------ Darstellung */
@@ -207,25 +208,29 @@ function renderMonat(){
     h += `</details>`;
   });
   h += `</div></div>
-  <div class="card"><h2>Posten aus der Abrechnung</h2><div class="body">
-    <label class="f"><span>Abs.Entsch. Ferien / Feiertage</span>
-      <span class="in"><input class="inp" type="number" step="0.05" id="fent" placeholder="0.00"><span class="u"></span></span></label>
-  </div></div>
   <div class="card"><h2>Lohnberechnung</h2><div class="body"><div class="rows" id="mcalc"></div>
     <div class="note" id="mtax"></div></div></div>
   <div class="card"><h2>Arbeitszeit</h2><div class="body"><div class="rows" id="mtime"></div></div></div>`;
 
+  // Abrechnung pruefen: zu, ausser es gibt im Monat schon Abgleichwerte mit Differenz
+  const mk = `${ANSICHT.jahr}-${pad(ANSICHT.monat+1)}`;
   const F = [['abend','Abendstunden'],['nacht','Nachtstunden'],
              ['soft','Sonntagsstunden'],['brutto','Bruttolohn'],['netto','Nettolohn'],
              ['vor','Vorauszahlung'],['konto','Zeitsaldo']];
-  h += `<div class="card"><h2>Abgleich mit der Abrechnung</h2><div class="body"><div class="rows">`;
+  let ab = `<label class="f"><span>Abs.Entsch. Ferien / Feiertage</span>
+      <span class="in"><input class="inp" type="text" inputmode="decimal" id="fent" placeholder="0.00"><span class="u"></span></span></label>
+    <div class="rows">`;
   F.forEach(([k,l]) => {
-    h += `<div class="row"><div class="l">${l}<br><small class="muted">App: <span id="ac-${k}">–</span></small></div>
+    // Zeitsaldo als Text: Coop schreibt das Minus hinten («12.60-»), die Zahlentastatur hat oft keins
+    const im = k === 'konto' ? 'text' : 'decimal';
+    ab += `<div class="row"><div class="l">${l}<br><small class="muted">App: <span id="ac-${k}">–</span></small></div>
       <div class="p"></div><div class="s"></div>
-      <div class="v">${k === 'konto' ? '<button class="btn ghost" type="button" id="sgn" aria-label="Vorzeichen wechseln" style="min-width:48px;min-height:48px;margin-right:6px;font-size:18px">±</button>' : ''}<input class="inp" type="number" step="0.01" data-abr="${k}" style="width:104px" placeholder="–">
+      <div class="v"><input class="inp" type="text" inputmode="${im}" autocomplete="off" data-abr="${k}" style="width:104px;text-align:right" placeholder="–">
       <div id="ad-${k}" style="margin-top:3px">&nbsp;</div></div></div>`;
   });
-  h += `</div></div></div>`;
+  ab += `</div>`;
+  const abrZu = ABR_ZU.has(mk);
+  h += klapp('abr', 'Abrechnung prüfen', ab, !abrZu && abgleich(M, A[mk]).diff);
 
   const host = document.getElementById('tab-monat');
   host.innerHTML = h;
@@ -309,39 +314,43 @@ function renderMonat(){
     updateMonat();
   });
 
-  const sgnBtn = document.getElementById('sgn');
-  if (sgnBtn) sgnBtn.onclick = () => {
-    const inp = host.querySelector('[data-abr="konto"]');
-    const v = inp ? Number(inp.value) : NaN;
-    if (!inp || inp.value === '' || isNaN(v)) return;
-    inp.value = String(-v);
-    inp.dispatchEvent(new Event('change'));
+  // Betraege: «12.60-» und «-12.60» sind negativ; nach Verlassen auf 2 Stellen
+  const betrag = (el, speichern) => {
+    el.addEventListener('focus', () => el.select());
+    el.addEventListener('change', () => {
+      const v = leseBetrag(el.value);
+      if (Number.isNaN(v)){ el.classList.add('bad'); return; }
+      el.classList.remove('bad');
+      el.value = zeigeBetrag(v);
+      speichern(v);
+    });
   };
-
   const fent = document.getElementById('fent');
   if (fent){
-    const fk = `${ANSICHT.jahr}-${pad(ANSICHT.monat+1)}`;
-    fent.value = (S.ferienEntsch && S.ferienEntsch[fk] != null) ? S.ferienEntsch[fk] : '';
-    fent.addEventListener('change', ev => {
+    fent.value = zeigeBetrag(S.ferienEntsch && S.ferienEntsch[mk]);
+    betrag(fent, v => {
       S.ferienEntsch = Object.assign({}, S.ferienEntsch);
-      const v = ev.target.value;
-      if (v === '' || Number(v) === 0) delete S.ferienEntsch[fk];
-      else S.ferienEntsch[fk] = Number(v);
+      if (v === null || v === 0) delete S.ferienEntsch[mk];
+      else S.ferienEntsch[mk] = v;
       saveSettings(); updateMonat();
     });
   }
-
   host.querySelectorAll('[data-abr]').forEach(el => {
-    const key = `${ANSICHT.jahr}-${pad(ANSICHT.monat+1)}`;
-    el.value = (A[key] && A[key][el.dataset.abr] != null) ? A[key][el.dataset.abr] : '';
-    el.addEventListener('change', ev => {
-      A[key] = A[key] || {};
-      const v = ev.target.value;
-      if (v === '') delete A[key][ev.target.dataset.abr];
-      else A[key][ev.target.dataset.abr] = Number(v);
-      saveAbr(key);
+    const f = el.dataset.abr;
+    el.value = zeigeBetrag(A[mk] && A[mk][f]);
+    betrag(el, v => {
+      A[mk] = A[mk] || {};
+      if (v === null) delete A[mk][f];
+      else A[mk][f] = v;
+      saveAbr(mk);
       updateMonat();
     });
+  });
+  const abrK = host.querySelector('details.klapp[data-k="abr"]');
+  if (abrK) abrK.querySelector('summary').addEventListener('click', () => {
+    // Zustand nach dem Tippen merken (nur echte Taps, nicht das automatische Oeffnen)
+    if (abrK.open){ OFFENE_KLAPP.delete('abr'); ABR_ZU.add(mk); }
+    else { OFFENE_KLAPP.add('abr'); ABR_ZU.delete(mk); }
   });
 
   updateMonat();
@@ -541,18 +550,13 @@ function updateMonat(){
     + row('Zeitkonto', sgn(zeitkonto(ANSICHT.jahr, ANSICHT.monat)), '', '', true);
 
   // Abgleich
-  const abr = A[`${ANSICHT.jahr}-${pad(ANSICHT.monat+1)}`] || {};
-  const vals = {abend:[M.abend,std], nacht:[M.nacht,std],
-                soft:[M.soFt,std], brutto:[M.brutto,chf], netto:[M.netto,chf],
-                vor:[M.vorNetto,chf], konto:[zeitkonto(ANSICHT.jahr, ANSICHT.monat),std]};
+  const {vals} = abgleich(M, A[`${ANSICHT.jahr}-${pad(ANSICHT.monat+1)}`]);
   Object.keys(vals).forEach(k => {
-    const [calc, fmt] = vals[k];
+    const {calc, fmt, diff} = vals[k];
     const c = document.getElementById('ac-'+k), dEl = document.getElementById('ad-'+k);
     if (c) c.textContent = fmt(calc);
     if (!dEl) return;
-    const v = abr[k];
-    if (v === undefined || v === '' || isNaN(v)){ dEl.innerHTML = '&nbsp;'; dEl.className = ''; return; }
-    const diff = Number(v) - calc;
+    if (diff === null){ dEl.innerHTML = '&nbsp;'; dEl.className = ''; return; }
     if (Math.abs(diff) < 0.005){
       dEl.textContent = fmt(0);
       dEl.className = 'pos';
@@ -561,6 +565,30 @@ function updateMonat(){
       dEl.className = 'neg';
     }
   });
+}
+
+/** App-Werte gegen die erfassten Abrechnungswerte; diff = true, wenn ein Wert abweicht. */
+function abgleich(M, abr = {}){
+  abr = abr || {};
+  const roh = {abend:[M.abend,std], nacht:[M.nacht,std],
+               soft:[M.soFt,std], brutto:[M.brutto,chf], netto:[M.netto,chf],
+               vor:[M.vorNetto,chf], konto:[zeitkonto(ANSICHT.jahr, ANSICHT.monat),std]};
+  const vals = {};
+  let diff = false;
+  Object.keys(roh).forEach(k => {
+    const [calc, fmt] = roh[k];
+    const v = abr[k];
+    const d = (v === undefined || v === null || v === '' || isNaN(v)) ? null : Number(v) - calc;
+    if (d !== null && Math.abs(d) >= 0.005) diff = true;
+    vals[k] = {calc, fmt, diff: d};
+  });
+  return {vals, diff};
+}
+
+/** Betrag fuer ein Eingabefeld: 2 Stellen, Minus vorne, leer bei fehlendem Wert. */
+function zeigeBetrag(v){
+  if (v == null || v === '' || isNaN(v)) return '';
+  return (v < 0 ? '-' : '') + chf(Math.abs(Number(v)));
 }
 
 function renderJahr(){
@@ -657,6 +685,8 @@ function ferienHtml(Y){
 
 /** Einklappbarer Block; offen-Zustand bleibt beim Neuaufbau erhalten. */
 const OFFENE_KLAPP = new Set();
+/** Monate, in denen «Abrechnung prüfen» von Hand zugeklappt wurde. */
+const ABR_ZU = new Set();
 function klapp(id, titel, innerHtml, offen = false){
   const o = offen || OFFENE_KLAPP.has(id);
   return `<details class="klapp" data-k="${id}"${o ? ' open' : ''}><summary>${titel}</summary>`

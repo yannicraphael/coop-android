@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 16.12.2026 – Abrechnung prüfen (Brief Schritt 10)
+Der Block ist zu, ausser im Monat weicht ein erfasster Abgleichwert ab. Wer ihn von Hand zuklappt, sieht ihn in diesem Monat zu, bis die App neu startet. Das Feld «Zeitsaldo» öffnet die normale Tastatur (dort gibt es das Minus sicher), die anderen Felder die Zahlentastatur. Gespeichert wird weiterhin eine Zahl, das Datenmodell bleibt gleich.
+
 ## 16.12.2026 – Schicht übernehmen (Brief Schritt 9)
 Der ↧-Knopf zeigt die häufigste vollständige Schicht desselben Wochentags aus den 8 Wochen davor, bei Gleichstand die jüngste, sonst wie bisher die letzte Schicht darüber. Nachtschichten über Mitternacht zählen nicht, weil die App sie ohnehin als «Prüfen» markiert. Der Knopf steht 48 px hoch in einer eigenen Zeile unter den Zeitfeldern, damit die Tageszeile bei 360 px nicht überläuft.
 
