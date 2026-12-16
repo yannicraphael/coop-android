@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 16.12.2026 – Schicht übernehmen (Brief Schritt 9)
+Der ↧-Knopf zeigt die häufigste vollständige Schicht desselben Wochentags aus den 8 Wochen davor, bei Gleichstand die jüngste, sonst wie bisher die letzte Schicht darüber. Nachtschichten über Mitternacht zählen nicht, weil die App sie ohnehin als «Prüfen» markiert. Der Knopf steht 48 px hoch in einer eigenen Zeile unter den Zeitfeldern, damit die Tageszeile bei 360 px nicht überläuft.
+
 ## 16.12.2026 – Kacheln im Monat (Brief Schritt 8)
 Die Netto-Kachel zeigt bei Monaten aus der Stundenlohn-Zeit (`historie`) den Nettobetrag der Abrechnung ohne Unterzeile, «–» nur vor dem Anstellungsbeginn. Die Unterzeile «25.: … · 10.: …» erscheint, sobald eine Vorauszahlung gerechnet wird. Ein künftiger Monat ohne Einträge zeigt beim Zeitsaldo «–» ohne Unterzeile.
 

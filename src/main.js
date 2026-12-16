@@ -5,7 +5,7 @@ import { laden, aktiviere, P, pad, iso, kw, hhmm, addDays, feiertage, r5,
   pkAbzug, sozSatz, sonder13, dreizehnter, tagDaten, monatsDaten, zeitkonto,
   vollstaendig, zaehltMonat, jahresDaten, saldoKachel } from './rechnen.js';
 import { DEFAULTS, migriere } from './parameter.js';
-import { ymOf, tagWert, uebernimmMonat } from './tage.js';
+import { ymOf, tagWert, uebernimmMonat, vorschlagSchicht } from './tage.js';
 import { syncWaechter } from './sync.js';
 
 
@@ -252,14 +252,28 @@ function renderMonat(){
   };
   host.querySelectorAll('input.t[data-d]').forEach(el => {
     el.addEventListener('focus', () => el.select());
+    // Beginn fertig -> weiter zum Ende; Ende fertig -> Tastatur zu (Brief 1.3)
+    const weiter = () => {
+      const ende = el.dataset.f === 'v'
+        && host.querySelector(`input.t[data-d="${el.dataset.d}"][data-f="b"]`);
+      if (ende && !ende.disabled) ende.focus(); else el.blur();
+    };
     el.addEventListener('input', () => {
       const f = autoFormat(el.value);
       if (f !== el.value) el.value = f;
-      if (el.value.length === 5) commit(el, true);
+      if (el.value.length === 5){
+        commit(el, true);
+        if (!el.classList.contains('bad')) weiter();
+      }
     });
     el.addEventListener('change', () => commit(el, false));
     el.addEventListener('blur', () => commit(el, false));
-    el.addEventListener('keydown', ev => { if (ev.key === 'Enter') el.blur(); });
+    el.addEventListener('keydown', ev => {
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault();
+      commit(el, false);
+      if (!el.classList.contains('bad')) weiter();
+    });
   });
 
   host.querySelectorAll('select[data-d]').forEach(el => {
@@ -369,6 +383,7 @@ function updateMonat(){
     if (!el) return;
     const ent = E[t.ds] || {};
     let cls = '';
+    el.classList.remove('vs');
 
     if (t.typ === 'frei'){
       // Freier Tag: kein Ist. Das Soll eines Werktags bleibt bestehen (wie bei Coop).
@@ -404,10 +419,13 @@ function updateMonat(){
       cls = 'fehler'; nPruefen++;
     } else {
       if (t.d <= heuteD && !gesperrt){ cls = 'offen'; nOffen++; }
-      el.innerHTML = (letzte && !gesperrt)
-        ? `<button class="copy" data-c="${t.ds}" title="Zeiten des letzten erfassten Tages übernehmen">`
-          + `↧ ${letzte.v}–${letzte.b}</button>`
+      // ↧: übliche Schicht dieses Wochentags, sonst die letzte darüber (Brief 3.2)
+      const vs = gesperrt ? null : (vorschlagSchicht(E, t.ds) || letzte);
+      el.innerHTML = vs
+        ? `<button class="copy" data-c="${t.ds}" title="Schicht übernehmen">`
+          + `↧ ${vs.v}–${vs.b}</button>`
         : '';
+      el.classList.toggle('vs', !!vs);
     }
     if (zl){ zl.classList.toggle('offen', cls === 'offen');
              zl.classList.toggle('fehler', cls === 'fehler'); }

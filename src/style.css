@@ -165,7 +165,8 @@ details.klapp > .body{padding:var(--sp-2) var(--sp-3)}
 
 .daygrid{display:flex;flex-direction:column}
 .day{
-  display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 12px;
+  --dt-w:74px;--day-gap:8px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--day-gap);padding:7px 12px;
   border-bottom:1px solid var(--line)
 }
 .day .tag{flex:0 0 100%;margin:1px 0 1px}
@@ -187,7 +188,7 @@ details.wk .ws i.w{color:var(--warn)} details.wk .ws i.e{color:var(--bad)}
 details.wk .day:last-child{border-bottom:0}
 details.wk[open] > summary{border-bottom:1px solid var(--line)}
 .day.we{background:var(--surface2)}
-.day .dt{flex:0 0 auto;width:74px;font-size:12px;line-height:1.2}
+.day .dt{flex:0 0 auto;width:var(--dt-w);font-size:12px;line-height:1.2}
 .day .dt b{display:block;font-size:13.5px;font-weight:600}
 .day .dt span{color:var(--muted)}
 .day .ctrl{flex:0 0 auto;display:flex;gap:5px;align-items:center}
@@ -203,7 +204,7 @@ details.wk[open] > summary{border-bottom:1px solid var(--line)}
 .day .out .de{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 5px}
 .day .out .de i{font-style:normal;white-space:nowrap}
 .day .out .de i + i::before{content:'·\00a0';color:var(--muted)}
-.day .out .z{color:var(--accent);font-weight:600}
+.day .out .z{color:var(--accent);font-weight:600;white-space:nowrap}
 /* Erfassungsstand und Hinweise */
 .tstat{display:flex;flex-wrap:wrap;gap:2px 14px;padding:9px 12px;
   border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);
@@ -213,9 +214,12 @@ details.wk[open] > summary{border-bottom:1px solid var(--line)}
 .tstat .e{color:var(--bad);font-weight:600}
 .day.offen{box-shadow:inset 3px 0 0 var(--warn)}
 .day.fehler{box-shadow:inset 3px 0 0 var(--bad)}
+/* ↧-Knopf: eigene Zeile unter den Zeitfeldern, 48 px hoch */
+.day .out.vs{box-sizing:border-box;flex:0 0 100%;align-items:flex-start;padding-left:calc(var(--dt-w) + var(--day-gap))}
 .day .out .copy{
   background:transparent;border:1px dashed var(--line);color:var(--muted);
-  border-radius:7px;padding:2px 7px;font-size:11px;line-height:1.5;cursor:pointer;
+  box-sizing:border-box;border-radius:var(--radius-s);min-height:var(--touch);padding:0 var(--sp-4);
+  font-size:var(--fs-m);cursor:pointer;
   font-variant-numeric:tabular-nums;white-space:nowrap}
 .day .out .copy:hover{border-color:var(--accent);color:var(--accent)}
 .badge{display:inline-block;font-size:10.5px;line-height:1.5;padding:0 7px;border-radius:5px;
@@ -228,6 +232,7 @@ input[type=time],input[type=number],input[type=text],select{
 }
 input.inp{background:var(--input);border-color:var(--inputline)}
 input.t{width:74px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.day input.t,.day select{box-sizing:border-box;min-height:var(--touch);font-size:16px}
 input.t.bad{border-color:var(--bad);color:var(--bad)}
 select{padding:6px 6px}
 .day select{width:90px;padding:6px 4px}
@@ -325,12 +330,12 @@ table.yr tfoot td{font-weight:var(--fw-b);border-top:2px solid var(--rule);borde
 @media (max-width:430px){
   .row .p,.row .s,.row .v{padding-left:8px}
   .row .p,.row .s{font-size:11.5px}
-  .day{gap:6px;padding:7px 9px}
-  .day .dt{width:58px;font-size:11px}
+  .day{--dt-w:46px;--day-gap:6px;padding:7px 9px}
+  .day .dt{font-size:11px}
   .day .dt b{font-size:12.5px}
   .day .ctrl{gap:4px}
-  input.t{width:56px;padding:6px 2px;font-size:13px}
-  .day select{width:70px;font-size:12px;padding:6px 2px}
+  .day input.t{width:60px;padding:0 2px;letter-spacing:0}
+  .day select{width:80px;padding:0 2px}
   .day .out{font-size:10.5px}
   .day .out b{font-size:11.5px}
 }

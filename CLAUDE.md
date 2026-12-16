@@ -21,7 +21,7 @@ Geprüft am 16.12.2026 anhand von `package.json` und `.github/workflows/build.ym
 - Android-Projekt aktualisieren: `npx cap sync android`
 - Release-APK (signiert, braucht Keystore aus GitHub Secrets): `cd android && ./gradlew assembleRelease`
 - Test-APK: `cd android && ./gradlew assembleDebug`
-- Unit-Tests: `npm test` (Vitest: `test/rechnen.test.js` prüft `src/rechnen.js`, `test/parameter.test.js` prüft Grundwerte und Migration in `src/parameter.js`, `test/tage.test.js` prüft das Speichern pro Tag (`src/tage.js`, `setzeTag` in `src/firebase.js`), `test/sync.test.js` prüft das Sync-Symbol (`src/sync.js`); läuft in Actions vor dem Build)
+- Unit-Tests: `npm test` (Vitest: `test/rechnen.test.js` prüft `src/rechnen.js`, `test/parameter.test.js` prüft Grundwerte und Migration in `src/parameter.js`, `test/tage.test.js` prüft das Speichern pro Tag (`src/tage.js`, `setzeTag` in `src/firebase.js`), `test/sync.test.js` prüft das Sync-Symbol (`src/sync.js`); `test/vorschlag.test.js` prüft den ↧-Vorschlag (`vorschlagSchicht` in `src/tage.js`); läuft in Actions vor dem Build)
 - Lint: keiner eingerichtet
 - Workflows: `.github/workflows/build.yml`
 
