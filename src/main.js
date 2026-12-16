@@ -232,6 +232,15 @@ let S = Object.assign({}, DEFAULTS);   // Einstellungen
 let E = {};                            // Einträge  "YYYY-MM-DD" -> {v,b,t}
 let A = {};                            // Abrechnung "YYYY-MM" -> {std,abend,nacht,soft,brutto,netto}
 let curMonth = new Date().getMonth();
+// Angezeigtes Jahr: nur auf diesem Geraet, beim Start immer das heutige Jahr.
+// Das in den gemeinsamen Parametern gespeicherte S.jahr wird nicht mehr verwendet,
+// sonst wuerde ein Jahreswechsel auf einem Handy auch das andere umschalten.
+let ansichtJahr = Math.max(DEFAULTS.minJahr, new Date().getFullYear());
+function jahrAnsicht(){ S.jahr = ansichtJahr; }
+function setJahr(y){
+  ansichtJahr = Math.max(S.minJahr || DEFAULTS.minJahr, y);
+  jahrAnsicht();
+}
 const PENDING = new Set(); // Monate mit noch nicht geschriebener Änderung
 
 /* ------------------------------------------------------- Jahresparameter */
@@ -620,8 +629,16 @@ function renderMonat(){
     host.querySelectorAll('[data-d]').forEach(el => { el.disabled = true; });
   }
 
-  document.getElementById('mprev').onclick = () => { curMonth = (curMonth+11)%12; renderMonat(); };
-  document.getElementById('mnext').onclick = () => { curMonth = (curMonth+1)%12; renderMonat(); };
+  // Monatspfeile laufen ueber den Jahreswechsel (Dezember › Januar des Folgejahrs)
+  document.getElementById('mprev').onclick = () => {
+    if (curMonth > 0){ curMonth--; renderMonat(); return; }
+    if (S.jahr <= (S.minJahr || 1900)) return;
+    curMonth = 11; setJahr(S.jahr - 1); renderAll(); applyReadOnly();
+  };
+  document.getElementById('mnext').onclick = () => {
+    if (curMonth < 11){ curMonth++; renderMonat(); return; }
+    curMonth = 0; setJahr(S.jahr + 1); renderAll(); applyReadOnly();
+  };
   document.getElementById('msel').onchange = e => { curMonth = +e.target.value; renderMonat(); };
 
   const commit = (el, live) => { try { commitInner(el, live); }
@@ -1164,7 +1181,7 @@ function renderParam(){
       + `Der bisherige Stand wird vorher gesichert und lässt sich zurückholen. Fortfahren?`)) return;
     const vorher = sichern('vor dem Import');
     const monate = new Set(Object.keys(E).map(ymOf));
-    if (d.S) S = Object.assign({}, DEFAULTS, d.S);
+    if (d.S){ S = Object.assign({}, DEFAULTS, d.S); jahrAnsicht(); }
     if (d.E) E = d.E;
     if (d.A) A = d.A;
     migrate();
@@ -1193,6 +1210,7 @@ function renderParam(){
 }
 
 function renderAll(){
+  jahrAnsicht();
   document.getElementById('ylabel').textContent = S.jahr;
   const yp = document.getElementById('yprev');
   if (yp){ const min = S.jahr <= (S.minJahr || 1900); yp.disabled = min; yp.style.opacity = min ? .3 : 1; }
@@ -1217,9 +1235,9 @@ document.querySelectorAll('nav.tabs button').forEach(b => {
 });
 document.getElementById('yprev').onclick = () => {
   if (S.jahr <= (S.minJahr || 1900)) return;
-  S.jahr--; saveSettings(); renderAll(); applyReadOnly();
+  setJahr(S.jahr - 1); renderAll(); applyReadOnly();
 };
-document.getElementById('ynext').onclick = () => { S.jahr++; saveSettings(); renderAll(); applyReadOnly(); };
+document.getElementById('ynext').onclick = () => { setJahr(S.jahr + 1); renderAll(); applyReadOnly(); };
 
 /* ---------------------------------------------------------------- Speichern */
 /* Gemeinsamer Datenbereich: alle Berechtigten sehen dieselben Daten.
@@ -1325,7 +1343,7 @@ function zurueckholen(){
   const quelle = BACKUP;                 // zuerst festhalten: sichern() setzt BACKUP neu
   const vorher = sichern('vor dem Wiederherstellen');
   const monate = new Set(Object.keys(vorher.E).map(ymOf));
-  S = Object.assign({}, DEFAULTS, JSON.parse(JSON.stringify(quelle.S || {})));
+  S = Object.assign({}, DEFAULTS, JSON.parse(JSON.stringify(quelle.S || {}))); jahrAnsicht();
   E = JSON.parse(JSON.stringify(quelle.E || {}));
   A = JSON.parse(JSON.stringify(quelle.A || {}));
   // BACKUP zeigt nach dem Zurueckholen auf den eben gesicherten Stand davor
@@ -1345,7 +1363,7 @@ function localLoad(){
   try {
     const d = JSON.parse(localStorage.getItem(LSKEY) || 'null');
     if (!d) return false;
-    if (d.S) S = Object.assign({}, DEFAULTS, d.S);
+    if (d.S){ S = Object.assign({}, DEFAULTS, d.S); jahrAnsicht(); }
     if (d.E) E = d.E;
     if (d.A) A = d.A;
     return true;
@@ -1427,7 +1445,7 @@ function startSync(db){
   subs.push(db.doc('settings/main').onSnapshot(snap => {
     const d = snap.exists ? snap.data() : null;
     if (d && d.S){
-      S = Object.assign({}, DEFAULTS, JSON.parse(JSON.stringify(d.S)));
+      S = Object.assign({}, DEFAULTS, JSON.parse(JSON.stringify(d.S))); jahrAnsicht();
       if (migrate() && CANWRITE) db.doc('settings/main').set({S}).catch(()=>{});
       localSave(); refresh();
     }
