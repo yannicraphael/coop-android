@@ -2,6 +2,15 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 16.12.2026 – Navigation und Kacheln (Audit, Entscheidung 3)
+Navigationsleiste unten mit drei Zielen: Monat, Jahr, Einstellungen. Der Tab «Ferien» entfällt, sein Inhalt kommt in «Jahr». Kacheln im Monat: Netto mit Auszahlung am 25. und am 10., dazu Zeitsaldo «bis heute» statt mit dem Soll des ganzen Monats.
+
+## 16.12.2026 – Persönliche Werte nur aus dem aktuellen Code entfernen (Audit, Entscheidung 2)
+Die persönlichen Lohnwerte werden aus `src/main.js` entfernt und liegen danach nur noch in Firestore. Die Git-Historie wird nicht umgeschrieben (nicht umkehrbar, Repo ist privat).
+
+## 16.12.2026 – Alle Empfehlungen aus dem Audit übernommen
+Yannic hat alle offenen Entscheide aus Abschnitt 5 von `docs/audit-2026-12.md` gemäss Empfehlung entschieden.
+
 ## 16.12.2026 – Web-App behalten, nach Audit umbauen
 Payday bleibt eine Web-App mit Vite und Capacitor. Kein Neubau in Kotlin/Compose: Er würde Wochen dauern und die geprüfte Lohnberechnung gefährden. Die Vorlagen (`docs/ui-standards.md`, `docs/vorlagen/`) gelten sinngemäss; Compose-spezifische Teile (Kotlin-Signaturen, `ColorScheme`) werden in CSS-Variablen und JavaScript-Funktionen übersetzt.
 
