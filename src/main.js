@@ -14,22 +14,22 @@ import { parameterSicherungFaellig, GRUND_PARAMETER } from './sicherung.js';
 /* ------------------------------------------------------------ Darstellung */
 const THEMES = {
   standard: {n:'Standard',
-    l:{navy:'#1f3a5f',mid:'#35618f',accent:'#4a7fb5',bg:'#f4f6f9',surface:'#ffffff',surface2:'#eef2f7',text:'#17212e',muted:'#6b7a8c',line:'#d7dfe8',ok:'#1e8449',warn:'#b9770e',bad:'#b03a2e',cool:'#1f618d',rule:'#1f3a5f',edge:'rgba(0,0,0,.16)'},
+    l:{navy:'#1f3a5f',mid:'#35618f',accent:'#4a7fb5',bg:'#f4f6f9',surface:'#ffffff',surface2:'#eef2f7',text:'#17212e',muted:'#606e7e',line:'#d7dfe8',ok:'#1e8449',warn:'#94600b',bad:'#b03a2e',cool:'#1f618d',rule:'#1f3a5f',edge:'rgba(0,0,0,.16)'},
     d:{navy:'#0f1b2a',mid:'#2b4f74',accent:'#6fa3d6',bg:'#0d131b',surface:'#161f2b',surface2:'#1d2836',text:'#e6edf5',muted:'#93a3b5',line:'#2a3747',ok:'#4cc38a',warn:'#e0a84a',bad:'#e8705f',cool:'#6fa3d6',rule:'#4a7294',edge:'rgba(255,255,255,.16)'}},
   graphit: {n:'Graphit',
-    l:{navy:'#333c4c',mid:'#505b72',accent:'#66748e',bg:'#f4f4f6',surface:'#ffffff',surface2:'#f1f2f4',text:'#1d2025',muted:'#70737b',line:'#dddfe4',ok:'#1e8449',warn:'#b9770e',bad:'#b03a2e',cool:'#1f618d',rule:'#333c4c',edge:'rgba(0,0,0,.16)'},
+    l:{navy:'#333c4c',mid:'#505b72',accent:'#66748e',bg:'#f4f4f6',surface:'#ffffff',surface2:'#f1f2f4',text:'#1d2025',muted:'#6a6d75',line:'#dddfe4',ok:'#1e8449',warn:'#94600b',bad:'#b03a2e',cool:'#1f618d',rule:'#333c4c',edge:'rgba(0,0,0,.16)'},
     d:{navy:'#171a21',mid:'#414a5d',accent:'#909db6',bg:'#121317',surface:'#1d2025',surface2:'#24272e',text:'#eaecf0',muted:'#9da1a9',line:'#33363e',ok:'#4cc38a',warn:'#e0a84a',bad:'#e8705f',cool:'#6fa3d6',rule:'#626c7e',edge:'rgba(255,255,255,.16)'}},
   indigo: {n:'Indigo',
-    l:{navy:'#2c1f60',mid:'#46348d',accent:'#5f49b6',bg:'#f3f2f8',surface:'#ffffff',surface2:'#efeef7',text:'#1b162c',muted:'#716a8a',line:'#dbd8e9',ok:'#1e8449',warn:'#b9770e',bad:'#b03a2e',cool:'#1f618d',rule:'#2c1f60',edge:'rgba(0,0,0,.16)'},
+    l:{navy:'#2c1f60',mid:'#46348d',accent:'#5f49b6',bg:'#f3f2f8',surface:'#ffffff',surface2:'#efeef7',text:'#1b162c',muted:'#6e6786',line:'#dbd8e9',ok:'#1e8449',warn:'#94600b',bad:'#b03a2e',cool:'#1f618d',rule:'#2c1f60',edge:'rgba(0,0,0,.16)'},
     d:{navy:'#140f29',mid:'#392b73',accent:'#8875d7',bg:'#100d1c',surface:'#1b162c',surface2:'#211c35',text:'#e8e5f6',muted:'#9993b4',line:'#2f2a47',ok:'#4cc38a',warn:'#e0a84a',bad:'#e8705f',cool:'#6fa3d6',rule:'#5a4b95',edge:'rgba(255,255,255,.16)'}},
   salbei: {n:'Salbei',
-    l:{navy:'#265947',mid:'#3c8067',accent:'#3f7e67',bg:'#f2f7f5',surface:'#ffffff',surface2:'#eff6f3',text:'#192a23',muted:'#637971',line:'#dae7e2',ok:'#1e8449',warn:'#b9770e',bad:'#b03a2e',cool:'#1f618d',rule:'#265947',edge:'rgba(0,0,0,.16)'},
+    l:{navy:'#265947',mid:'#3c8067',accent:'#3f7e67',bg:'#f2f7f5',surface:'#ffffff',surface2:'#eff6f3',text:'#192a23',muted:'#5e736b',line:'#dae7e2',ok:'#1e8449',warn:'#94600b',bad:'#b03a2e',cool:'#1f618d',rule:'#265947',edge:'rgba(0,0,0,.16)'},
     d:{navy:'#12261f',mid:'#336b57',accent:'#7ccbae',bg:'#0f1a16',surface:'#192a23',surface2:'#1f332b',text:'#e7f4ef',muted:'#96b0a7',line:'#2d433b',ok:'#4cc38a',warn:'#e0a84a',bad:'#e8705f',cool:'#6fa3d6',rule:'#538d78',edge:'rgba(255,255,255,.16)'}},
   terra: {n:'Terrakotta',
-    l:{navy:'#5e3222',mid:'#8a4e38',accent:'#a76248',bg:'#f8f4f2',surface:'#ffffff',surface2:'#f6f0ee',text:'#2b1c17',muted:'#836f67',line:'#e8ddd9',ok:'#1e8449',warn:'#b9770e',bad:'#8d1b35',cool:'#1f618d',rule:'#5e3222',edge:'rgba(0,0,0,.16)'},
+    l:{navy:'#5e3222',mid:'#8a4e38',accent:'#a76248',bg:'#f8f4f2',surface:'#ffffff',surface2:'#f6f0ee',text:'#2b1c17',muted:'#7b6861',line:'#e8ddd9',ok:'#1e8449',warn:'#94600b',bad:'#8d1b35',cool:'#1f618d',rule:'#5e3222',edge:'rgba(0,0,0,.16)'},
     d:{navy:'#281610',mid:'#713f2e',accent:'#d28e75',bg:'#1b110e',surface:'#2b1c17',surface2:'#34231d',text:'#f5eae5',muted:'#b29c94',line:'#46322b',ok:'#4cc38a',warn:'#e0a84a',bad:'#ff7a93',cool:'#6fa3d6',rule:'#92604e',edge:'rgba(255,255,255,.16)'}},
   ozean: {n:'Ozean',
-    l:{navy:'#1f5560',mid:'#337b8a',accent:'#377d8b',bg:'#f2f7f8',surface:'#ffffff',surface2:'#eef5f7',text:'#16282c',muted:'#5f777c',line:'#d8e6e9',ok:'#1e8449',warn:'#b9770e',bad:'#b03a2e',cool:'#1f618d',rule:'#1f5560',edge:'rgba(0,0,0,.16)'},
+    l:{navy:'#1f5560',mid:'#337b8a',accent:'#377d8b',bg:'#f2f7f8',surface:'#ffffff',surface2:'#eef5f7',text:'#16282c',muted:'#5b7277',line:'#d8e6e9',ok:'#1e8449',warn:'#94600b',bad:'#b03a2e',cool:'#1f618d',rule:'#1f5560',edge:'rgba(0,0,0,.16)'},
     d:{navy:'#0f2529',mid:'#2b6773',accent:'#71c5d6',bg:'#0d191c',surface:'#16282c',surface2:'#1c3135',text:'#e5f3f6',muted:'#93aeb4',line:'#2a4247',ok:'#4cc38a',warn:'#e0a84a',bad:'#e8705f',cool:'#6fa3d6',rule:'#4b8995',edge:'rgba(255,255,255,.16)'}},
 };
 
@@ -94,7 +94,8 @@ const MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','Se
 const MK = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const WD  = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 const chf = n => (n==null||isNaN(n)) ? '–' : n.toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
-const std = n => (n==null||isNaN(n)) ? '–' : n.toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
+// Anzeige mit echtem Minuszeichen «−» wie bei den Abzügen (Audit S4)
+const std = n => (n==null||isNaN(n)) ? '–' : n.toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2}).replace('-', '−');
 const pct = n => (n*100).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2}) + '%';
 const sgn = n => (n>0?'+':'') + std(n);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -686,7 +687,7 @@ function ferienHtml(Y){
   const restT = anspruchT - bezogenT;
   const quote = Math.min(100, anspruchT ? bezogenT/anspruchT*100 : 0);
 
-  const tage = n => n.toLocaleString('de-CH')+' Tage';
+  const tage = n => n.toLocaleString('de-CH').replace('-', '−')+' Tage';
   let h = `<div class="card"><h2>Ferien ${Y}</h2><div class="body"><div class="rows">
     ${row('Anspruch', tage(anspruchT), std(anspruchH)+' h')}
     ${row('Bezogen', tage(bezogenT), std(bezogenH)+' h')}
