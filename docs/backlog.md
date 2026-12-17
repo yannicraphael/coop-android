@@ -10,12 +10,12 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, 
 - [ ] Debug-Build mit eigener App-ID `ch.payday.app.debug` (Vorlage Phase 0).
 
 ## Low
-- [ ] Alle Eingabefelder neutral, gelb weg (L7, entschieden 16.12.2026).
 - [ ] Schriftgrössen auf 5 Stufen (L8).
 - [ ] Grosse Systemschrift im Wochenkopf (L9, nach Gerätetest).
 - [ ] Einstellungen: Daten-Knöpfe als Liste, Reihenfolge der Karten (L10).
 
 ## Erledigt
+- [x] Alle Eingabefelder neutral (Kartenfarbe mit Rand), gelber Hintergrund in Lohnparametern, Abs.Entsch. und Abgleich entfernt; Fokus mit 2-px-Rand in der Akzentfarbe; `.bad` bleibt rot; Farben `--input`/`--inputline` aus CSS und allen 12 Paletten gestrichen (L7, Design-Brief Schritt 7).
 - [x] Kartentitel als Text (15 px fett, normale Schreibweise) statt farbiger Balken in Monat, Jahr und Einstellungen; Jahrwahl ‹ › in Lohnparameter in Textfarbe, Pfeile 48 px; Klasse `dark` entfernt (D5, L3, Design-Brief Schritt 6).
 - [x] «Abrechnung prüfen» als Tabelle Posten | App | Abrechnung | Status: ✓ grün bei Gleichheit, sonst Differenz rot mit Vorzeichen; Feld 88 px, Block bei 360 px rund ein Drittel niedriger (831 → 539 px); Speichern unverändert (L4, Design-Brief Schritt 5).
 - [x] Tageszeile: «Unvollständig» rot statt orange, Feiertag-Badge und Sonntag in «Nächste Einsätze» gedämpft, Schrift mind. 12 px (Datum und Stunden 13.5 px), nur noch Stunden und Zuschlag ohne N/Ab/Na; Orange bleibt für «offen», Sync-Punkt und Balken über 100 % im Jahr (L5, L6, Design-Brief Schritt 4).
