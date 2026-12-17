@@ -335,6 +335,12 @@ export function zeitkonto(jahr, mi){
   return sum;
 }
 
+/** Zeitkonto bis und mit heute im laufenden Monat: Konto Ende Vormonat + Saldo bis heute (Design-Brief 3.2). */
+export function kontoBis(jahr, mi, bisIso){
+  const konto = zeitkonto(jahr, mi);
+  return konto - monatsDaten(jahr, mi).saldo + saldoBis(jahr, mi, bisIso);
+}
+
 export function istZukunft(jahr, mi){
   const h = new Date();
   return jahr > h.getFullYear() || (jahr === h.getFullYear() && mi > h.getMonth());

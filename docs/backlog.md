@@ -4,7 +4,6 @@ Nach Priorität sortiert. Details und Begründungen: `docs/audit-2026-12.md` (Be
 Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, erledigt). Design-Audit: `docs/audit-design-2026-12.md` (L-Nummern), Umsetzung nach `docs/brief-design.md` (Schritte 1–10).
 
 ## High
-- [ ] Nur ein Zeitsaldo im laufenden Monat («bis heute» auch in der Karte Arbeitszeit) (L2).
 
 ## Medium
 - [ ] «Abrechnung prüfen» als Tabelle Posten | App | Abrechnung | ✓/± (L4).
@@ -21,6 +20,7 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, 
 - [ ] Kartenköpfe: Titel als Text ohne Farbbalken (D5/L3, entschieden 16.12.2026).
 
 ## Erledigt
+- [x] Nur ein Zeitsaldo im laufenden Monat: Karte Arbeitszeit zeigt «Zeitsaldo bis heute» (gleich wie die Kachel) und «Zeitkonto bis heute»; vergangene und vollständige Monate sowie der Abgleich unverändert (L2, Design-Brief Schritt 3).
 - [x] ↧-Vorschlag in der rechten Spalte statt auf eigener Zeile, leere Tage eine Zeile hoch (63 statt 115 px); bis 430 px Breite Knopf zweizeilig, Zeitfelder 56 px, Art 72 px mit 14 px Schrift, damit «Unbez.» ganz sichtbar ist (L1, Design-Brief Schritt 2).
 - [x] Design-Tokens für Schrift (5 Stufen), Kartentitel und Eingabefelder angelegt, noch nicht verwendet, keine sichtbare Änderung (L3, L7, L8 Vorbereitung, Design-Brief Schritt 1).
 - [x] Feinschliff: offene Wochen und Scrollposition bleiben beim Neuaufbau erhalten; «Nächste Einsätze» höchstens 3 und nur, wenn die nächste Schicht nicht in einer offenen Woche liegt; Screenreader-Labels für Zeitfelder, Art, ↧ und Abgleichfelder, Navigationsleiste als Tabs (F2, D7, Brief Schritt 12).

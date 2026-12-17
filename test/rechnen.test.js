@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   laden, feiertage, ostern, steuersatz, splitStunden, tagStunden,
-  monatsDaten, saldoBis, saldoKachel, zeitkonto, dreizehnter, paramsFuer,
+  monatsDaten, saldoBis, saldoKachel, zeitkonto, kontoBis, dreizehnter, paramsFuer,
 } from '../src/rechnen.js';
 
 // Erfundene Parameter: Vollzeit 5'000.00, Pensum 80 %, Tagessoll 46.25 / 5 x 0.8 = 7.40 h
@@ -225,6 +225,27 @@ describe('Kachel Zeitsaldo', () => {
   it('vor dem Datenbeginn: «–»', () => {
     S.datenAb = '2026-05-01'; setze();
     expect(saldoKachel(2026, 2, '2026-06-01')).toEqual({wert: null, notiz: ''});
+  });
+});
+
+describe('kontoBis', () => {
+  it('Konto Ende Vormonat plus Saldo bis heute', () => {
+    E = {'2026-05-05': {v: '06:00', b: '14:30'}, '2026-06-02': {v: '14:00', b: '22:30'}};
+    setze();
+    const vormonat = zeitkonto(2026, 4);
+    expect(kontoBis(2026, 5, '2026-06-10')).toBeCloseTo(vormonat + saldoBis(2026, 5, '2026-06-10'), 9);
+  });
+  it('im Januar mit Vormonat im Vorjahr', () => {
+    S.zeitkontoAb = '2026-11'; S.datenAb = '2026-01-01';
+    E = {'2026-12-01': {v: '06:00', b: '14:30'}, '2027-01-05': {v: '06:00', b: '14:30'}};
+    setze();
+    const vormonat = zeitkonto(2026, 11);
+    expect(kontoBis(2027, 0, '2027-01-08')).toBeCloseTo(vormonat + saldoBis(2027, 0, '2027-01-08'), 9);
+  });
+  it('am Monatsletzten gleich wie das Zeitkonto', () => {
+    E = {'2026-03-03': {v: '14:00', b: '22:30'}};
+    setze();
+    expect(kontoBis(2026, 2, '2026-03-31')).toBeCloseTo(zeitkonto(2026, 2), 9);
   });
 });
 
