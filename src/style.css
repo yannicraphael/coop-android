@@ -268,11 +268,13 @@ table.yr tfoot td{font-weight:var(--fw-b);border-top:2px solid var(--rule);borde
 
 .btn{background:var(--navy);color:var(--on-navy);border:0;border-radius:var(--radius-s);padding:9px 14px;font-weight:600;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
-.actions{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-1)}
+.actions{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-1)}
 .btn.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
 .btn:disabled{opacity:.4;cursor:default}
 /* Knöpfe in den Einstellungen 48 px (Audit D1); «Jahr leeren» zuunterst, abgesetzt */
 #tab-einst .btn{min-height:var(--touch)}
+/* Daten-Knöpfe als Liste: je eine Zeile, volle Breite, Text links (Design-Brief 3.6) */
+.actions .btn{width:100%;text-align:left}
 #rst{display:block;width:100%;margin-top:var(--sp-6)}
 .iconbtn.syncpunkt{color:var(--warn);font-size:var(--t3);line-height:1}
 .iconbtn[hidden]{display:none}
