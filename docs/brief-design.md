@@ -259,7 +259,7 @@ Reihenfolge nach Nutzen pro Aufwand, wie im Audit (Abschnitt 4). Jeder Schritt i
 | 7 | Eingabefelder neutral | L7 | entschieden |
 | 8 | Schriftgrössen auf 5 Stufen | L8 | nein |
 | 9 | Einstellungen aufräumen | L10 | entschieden (a) |
-| 10 | Grosse Systemschrift | L9 | erst nach Gerätetest |
+| 10 | Grosse Systemschrift | L9 | übersprungen (17.12.2026) |
 
 ### Schritt 1 – Tokens einführen
 - **Ziel:** Tokens aus Abschnitt 2 (`--t1`–`--t5`, `--titel-*`, `--feld-*`) in `:root` von `src/style.css`, noch nirgends verwendet. Keine sichtbare Änderung.
@@ -315,6 +315,7 @@ Reihenfolge nach Nutzen pro Aufwand, wie im Audit (Abschnitt 4). Jeder Schritt i
 - **Risiko:** Navigation innerhalb des Screens ändert sich. Darum Entscheid nötig.
 
 ### Schritt 10 – Grosse Systemschrift (L9)
+- **Übersprungen am 17.12.2026:** grosse Systemschrift wird nicht genutzt. Der Brief ist damit abgeschlossen.
 - Erst nach Test auf dem Handy (Einstellungen › Anzeige › Schriftgrösse maximal). Dann eigener `[FIX]`.
 
 ### Nicht in diesem Brief
