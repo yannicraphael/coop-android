@@ -22,6 +22,7 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, 
 - [ ] Kartenköpfe: Titel als Text ohne Farbbalken (D5/L3, entschieden 16.12.2026).
 
 ## Erledigt
+- [x] Design-Tokens für Schrift (5 Stufen), Kartentitel und Eingabefelder angelegt, noch nicht verwendet, keine sichtbare Änderung (L3, L7, L8 Vorbereitung, Design-Brief Schritt 1).
 - [x] Feinschliff: offene Wochen und Scrollposition bleiben beim Neuaufbau erhalten; «Nächste Einsätze» höchstens 3 und nur, wenn die nächste Schicht nicht in einer offenen Woche liegt; Screenreader-Labels für Zeitfelder, Art, ↧ und Abgleichfelder, Navigationsleiste als Tabs (F2, D7, Brief Schritt 12).
 - [x] Einstellungen › Daten: Sicherung vor Parameteränderungen (höchstens alle 10 Minuten), «Sicherung zurückholen» immer sichtbar (ohne Sicherung deaktiviert), «Jahr leeren» rot und zuunterst, Bestätigungen im Sheet statt `confirm()`, Knöpfe 48 px. Export bleibt Textfeld, siehe `docs/entscheidungen.md` (F3, F4, D1 Einstellungen, Brief Schritt 11).
 - [x] «Abrechnung prüfen» als einklappbarer Block mit Abs.Entsch. und Abgleich, Felder 48 px; Beträge verstehen «12.60-» und «-12.60», ±-Knopf entfernt; Eingaben nach Verlassen mit 2 Stellen (D2, C4, D6, D1 Abgleich, Brief Schritt 10).
