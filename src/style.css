@@ -2,7 +2,6 @@
   --navy:#1f3a5f; --mid:#35618f; --accent:#4a7fb5;
   --bg:#f4f6f9; --surface:#ffffff; --surface2:#eef2f7;
   --text:#17212e; --muted:#6b7a8c; --line:#d7dfe8;
-  --input:#fff8e1; --inputline:#e3cd8e;
   --ok:#1e8449; --warn:#b9770e; --bad:#b03a2e; --cool:#1f618d;
   --rule:#1f3a5f; --edge:rgba(0,0,0,.16);
   --radius:14px;
@@ -13,7 +12,6 @@
     --navy:#0f1b2a; --mid:#2b4f74; --accent:#6fa3d6;
     --bg:#0d131b; --surface:#161f2b; --surface2:#1d2836;
     --text:#e6edf5; --muted:#93a3b5; --line:#2a3747;
-    --input:#2a2718; --inputline:#5c5030;
     --ok:#4cc38a; --warn:#e0a84a; --bad:#e8705f; --cool:#6fa3d6;
     --rule:#4a7294; --edge:rgba(255,255,255,.16);
   }
@@ -22,7 +20,6 @@
   --navy:#0f1b2a; --mid:#2b4f74; --accent:#6fa3d6;
   --bg:#0d131b; --surface:#161f2b; --surface2:#1d2836;
   --text:#e6edf5; --muted:#93a3b5; --line:#2a3747;
-  --input:#2a2718; --inputline:#5c5030;
   --ok:#4cc38a; --warn:#e0a84a; --bad:#e8705f; --cool:#6fa3d6;
   --rule:#4a7294; --edge:rgba(255,255,255,.16);
 }
@@ -230,9 +227,9 @@ details.wk[open] > summary{border-bottom:1px solid var(--line)}
 
 input,select,button{font-family:inherit;font-size:var(--fs-m);color:var(--text)}
 input[type=time],input[type=number],input[type=text],select{
-  background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0
+  background:var(--feld-bg);border:1px solid var(--feld-line);border-radius:8px;padding:6px 8px;min-width:0
 }
-input.inp{background:var(--input);border-color:var(--inputline)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--feld-fokus);outline-offset:1px}
 input.t{width:74px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.5px}
 .day input.t,.day select{box-sizing:border-box;min-height:var(--touch);font-size:16px}
 input.t.bad,input.inp.bad{border-color:var(--bad);color:var(--bad)}
@@ -359,7 +356,7 @@ table.yr tfoot td{font-weight:var(--fw-b);border-top:2px solid var(--rule);borde
 .loginbox h2{margin:0 0 var(--sp-1);font-size:var(--fs-xl)}
 .lf{display:block;margin-bottom:var(--sp-3);font-size:13px;color:var(--muted)}
 .lf input{display:block;width:100%;margin-top:var(--sp-1);min-height:var(--touch);font-size:var(--fs-l);
-  background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--text)}
+  background:var(--feld-bg);border:1px solid var(--feld-line);border-radius:8px;padding:8px 10px;color:var(--text)}
 .loginbox .btn{width:100%;min-height:var(--touch);font-size:var(--fs-l)}
 .loginfehler{color:var(--bad);font-size:13px;min-height:18px;margin-bottom:8px}
 /* Abrechnung pruefen: Tabelle Posten | App | Abrechnung | Status */
