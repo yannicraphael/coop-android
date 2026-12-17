@@ -3,7 +3,7 @@ import { startFirebase, signIn, signOutUser, onUser } from './firebase.js';
 import { laden, aktiviere, P, pad, iso, kw, hhmm, addDays, feiertage, r5,
   tagStunden, stundenansatz, satzAbend, satzNacht, satzSonntag, jahreslohn, versicherterLohn,
   pkAbzug, sozSatz, sonder13, dreizehnter, tagDaten, monatsDaten, zeitkonto,
-  vollstaendig, zaehltMonat, jahresDaten, saldoKachel } from './rechnen.js';
+  vollstaendig, zaehltMonat, jahresDaten, saldoKachel, kontoBis } from './rechnen.js';
 import { DEFAULTS, migriere } from './parameter.js';
 import { ymOf, tagWert, uebernimmMonat, vorschlagSchicht } from './tage.js';
 import { syncWaechter } from './sync.js';
@@ -383,6 +383,17 @@ function kachelSaldo(jahr, mi, heuteIso){
   return kpi('Zeitsaldo', k.wert == null ? '–' : sgn(k.wert)+' h', k.notiz);
 }
 
+/* Karte Arbeitszeit: im laufenden, unvollstaendigen Monat derselbe Saldo wie die Kachel (Design-Brief 3.2) */
+function zeitRows(jahr, mi, M){
+  const heuteIso = iso(new Date());
+  const k = saldoKachel(jahr, mi, heuteIso);
+  if (k.notiz === 'bis heute')
+    return row('Zeitsaldo bis heute', sgn(k.wert), '', '', true)
+      + row('Zeitkonto bis heute', sgn(kontoBis(jahr, mi, heuteIso)), '', '', true);
+  return row('Zeitsaldo Monat', sgn(M.saldo), '', '', true)
+    + row('Zeitkonto', sgn(zeitkonto(jahr, mi)), '', '', true);
+}
+
 /* Rechnet neu und schreibt nur die berechneten Teile — Eingabefelder bleiben stehen */
 function updateMonat(){
   laden(S, E);
@@ -533,8 +544,7 @@ function updateMonat(){
     + (M.absenzen ? row('Ferien / Krankheit', std(M.absenzen)) : '')
     + (M.feiertagStd ? row('Feiertage', std(M.feiertagStd), String(M.ftRed)) : '')
     + (M.zeitNacht ? row('Zeitgutschrift Nacht', '+'+std(M.zeitNacht)) : '')
-    + row('Zeitsaldo Monat', sgn(M.saldo), '', '', true)
-    + row('Zeitkonto', sgn(zeitkonto(ANSICHT.jahr, ANSICHT.monat)), '', '', true);
+    + zeitRows(ANSICHT.jahr, ANSICHT.monat, M);
 
   // Abgleich
   const {vals} = abgleich(M, A[`${ANSICHT.jahr}-${pad(ANSICHT.monat+1)}`]);
