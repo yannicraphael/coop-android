@@ -221,18 +221,19 @@ function renderMonat(){
   const F = [['abend','Abendstunden'],['nacht','Nachtstunden'],
              ['soft','Sonntagsstunden'],['brutto','Bruttolohn'],['netto','Nettolohn'],
              ['vor','Vorauszahlung'],['konto','Zeitsaldo']];
-  let ab = `<label class="f"><span>Abs.Entsch. Ferien / Feiertage</span>
-      <span class="in"><input class="inp" type="text" inputmode="decimal" id="fent" placeholder="0.00"><span class="u"></span></span></label>
-    <div class="rows">`;
+  // Tabelle: Posten | App | Abrechnung (Feld) | Status (✓ oder Differenz)
+  let ab = `<table class="abr"><thead><tr><th scope="col">Posten</th><th scope="col">App</th>
+      <th scope="col">Abrechnung</th><th scope="col"><span class="sr">Differenz</span></th></tr></thead><tbody>
+    <tr><th scope="row">Abs.Entsch. Ferien / Feiertage</th><td class="app">–</td>
+      <td class="feld"><input class="inp" type="text" inputmode="decimal" id="fent" aria-label="Abs.Entsch. Ferien / Feiertage" placeholder="0.00"></td><td class="st"></td></tr>`;
   F.forEach(([k,l]) => {
     // Zeitsaldo als Text: Coop schreibt das Minus hinten («12.60-»), die Zahlentastatur hat oft keins
     const im = k === 'konto' ? 'text' : 'decimal';
-    ab += `<div class="row"><div class="l">${l}<br><small class="muted">App: <span id="ac-${k}">–</span></small></div>
-      <div class="p"></div><div class="s"></div>
-      <div class="v"><input class="inp" type="text" inputmode="${im}" autocomplete="off" data-abr="${k}" aria-label="${l} laut Abrechnung" style="width:104px;text-align:right" placeholder="–">
-      <div id="ad-${k}" style="margin-top:3px">&nbsp;</div></div></div>`;
+    ab += `<tr><th scope="row">${l}</th><td class="app"><span id="ac-${k}">–</span></td>
+      <td class="feld"><input class="inp" type="text" inputmode="${im}" autocomplete="off" data-abr="${k}" aria-label="${l} laut Abrechnung" placeholder="–"></td>
+      <td class="st"><span id="ad-${k}"></span></td></tr>`;
   });
-  ab += `</div>`;
+  ab += `</tbody></table>`;
   const abrZu = ABR_ZU.has(mk);
   h += klapp('abr', 'Abrechnung prüfen', ab, !abrZu && abgleich(M, A[mk]).diff);
 
@@ -495,7 +496,7 @@ function updateMonat(){
         row('Sollstunden', '–') + row('Ist-Stunden', '–') + row('Zeitsaldo', '–', '', '', true);
     ['abend','nacht','soft','brutto','netto','vor','konto'].forEach(k => {
       const c = document.getElementById('ac-'+k), dd = document.getElementById('ad-'+k);
-      if (c) c.textContent = '–'; if (dd){ dd.innerHTML = '&nbsp;'; dd.className = ''; }
+      if (c) c.textContent = '–'; if (dd){ dd.textContent = ''; dd.className = ''; }
     });
     return;
   }
@@ -510,7 +511,7 @@ function updateMonat(){
         row('Sollstunden', '–') + row('Ist-Stunden', '–') + row('Zeitsaldo', '–', '', '', true);
     Object.keys({abend:0,nacht:0,soft:0,brutto:0,netto:0,vor:0,konto:0}).forEach(k => {
       const c = document.getElementById('ac-'+k), dd = document.getElementById('ad-'+k);
-      if (c) c.textContent = '–'; if (dd){ dd.innerHTML = '&nbsp;'; dd.className = ''; }
+      if (c) c.textContent = '–'; if (dd){ dd.textContent = ''; dd.className = ''; }
     });
     return;
   }
@@ -546,9 +547,9 @@ function updateMonat(){
     const c = document.getElementById('ac-'+k), dEl = document.getElementById('ad-'+k);
     if (c) c.textContent = fmt(calc);
     if (!dEl) return;
-    if (diff === null){ dEl.innerHTML = '&nbsp;'; dEl.className = ''; return; }
+    if (diff === null){ dEl.textContent = ''; dEl.className = ''; return; }
     if (Math.abs(diff) < 0.005){
-      dEl.textContent = fmt(0);
+      dEl.textContent = '\u2713';
       dEl.className = 'pos';
     } else {
       dEl.textContent = (diff > 0 ? '+' : '\u2212') + fmt(Math.abs(diff));
