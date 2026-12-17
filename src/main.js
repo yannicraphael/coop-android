@@ -434,21 +434,14 @@ function updateMonat(){
         el.innerHTML = `<b class="neg">Prüfen</b><span class="neg">Endzeit zu früh</span>`;
         cls = 'fehler'; nPruefen++;
       } else {
-        const p = [];
-        if (t.istSoFt){ p.push(`${std(t.soFtStd)}${nb}So/FT`); }
-        else {
-          if (t.sp.n)  p.push(`${std(t.sp.n)}${nb}N`);
-          if (t.abendStd) p.push(`${std(t.abendStd)}${nb}Ab`);
-          if (t.nachtStd) p.push(`${std(t.nachtStd)}${nb}Na`);
-        }
+        // Nur Stunden und Zuschlag; die Aufteilung steht in der Lohnberechnung (Brief-Design [OFFEN 2] a)
         el.innerHTML = `<b>${std(t.total)}${nb}h</b>`
-          + `<span class="de">${p.map(x => `<i>${x}</i>`).join('')}</span>`
           + (t.zuschlag>0 ? `<span class="z">+ ${chf(t.zuschlag)}</span>` : '');
         nErfasst++; letzte = {v: ent.v, b: ent.b};
       }
     } else if (ent.v || ent.b){
-      el.innerHTML = `<b class="warnc">Unvollständig</b>`
-        + `<span class="warnc">${ent.v ? 'Ende fehlt' : 'Beginn fehlt'}</span>`;
+      el.innerHTML = `<b class="neg">Unvollständig</b>`
+        + `<span class="neg">${ent.v ? 'Ende fehlt' : 'Beginn fehlt'}</span>`;
       cls = 'fehler'; nPruefen++;
     } else {
       if (t.d <= heuteD && !gesperrt){ cls = 'offen'; nOffen++; }
@@ -594,7 +587,7 @@ function renderNaechste(){
       }
       nx += row(`${WD[d.getDay()].slice(0,2)} ${d.getDate()}.${pad(d.getMonth()+1)}.`
                 + (t.feiertag?` <span class="badge ft">${esc(t.feiertag)}</span>`:''),
-                `${en.v}–${en.b}`, `${std(t.total)} h`, t.istSoFt?'warnc':'');
+                `${en.v}–${en.b}`, `${std(t.total)} h`);
       cnt++;
     }
   }
