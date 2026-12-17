@@ -7,15 +7,14 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, 
 - [ ] Lohnparameter 2027 vor dem 1. Januar prüfen (N2). Quellensteuer Januar 2027 mit der ersten Abrechnung 2027 abgleichen.
 
 ## Medium
-- [ ] Lesbarkeit im hellen Modus: `--muted` und `--warn` dunkler (Kontrast ≥ 4.5); Nebenknöpfe in Textfarbe statt grau (S1, S2).
 - [ ] Prüfen: 75 % für die ersten 6 Sonn-/Feiertage und 35 % bar bis 24 Nächte; Parameter `grenzeNaechte`/`grenzeSonntage` werden nicht gerechnet (F5).
 - [ ] Debug-Build mit eigener App-ID `ch.payday.app.debug` (Vorlage Phase 0).
 
 ## Low
-- [ ] Eingabefelder Lohnparameter und Hell/Dunkel-Schalter 48 px hoch; Saldi mit echtem Minus «−» (S3, S4).
 - [ ] Samstag-Feiertag 26.12.2026 mit Monatsjournal Dezember bestätigen (R3).
 
 ## Erledigt
+- [x] Feinschliff Schlussprüfung: `--muted` in den 6 hellen Paletten und `--warn` (#94600b) dunkler, Kontrast ≥ 4.6 auf Weiss, Hintergrund und grauen Kopfzeilen; Nebenknöpfe in Textfarbe, nur deaktivierte grau; Lohnparameter-Felder und Schalter System/Hell/Dunkel 48 px; Stunden, Saldi und Ferienrest mit echtem Minus «−» (S1–S4).
 - [x] Quellensteuer-Tabelle pro Jahr, Bern 2026 und 2027, je bis 10'000 Brutto (N1).
 - [x] Grosse Systemschrift (L9, Design-Brief Schritt 10): bewusst verzichtet, siehe `docs/entscheidungen.md`.
 - [x] Einstellungen in der Reihenfolge Lohnparameter, Daten, Darstellung, Konto; Daten-Knöpfe als Liste (je eine Zeile, volle Breite, 48 px, Text links); Zeile «Eigene Werte» entfernt (L10, Design-Brief Schritt 9).
