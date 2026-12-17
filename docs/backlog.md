@@ -4,7 +4,7 @@ Nach Priorität sortiert. Details und Begründungen: `docs/audit-2026-12.md` (Be
 Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, erledigt). Design-Audit: `docs/audit-design-2026-12.md` (L-Nummern), Umsetzung nach `docs/brief-design.md` (Schritte 1–9 erledigt, Schritt 10 übersprungen). Schlussprüfung: `docs/audit-2026-12-final.md` (S-, R- und N-Nummern).
 
 ## High
-- [ ] Quellensteuer-Tarif pro Jahr, Tabelle Bern 2027 ergänzen (`docs/audit-2026-12-final.md`, N1).
+- [ ] Lohnparameter 2027 vor dem 1. Januar prüfen (N2). Quellensteuer Januar 2027 mit der ersten Abrechnung 2027 abgleichen.
 
 ## Medium
 - [ ] Lesbarkeit im hellen Modus: `--muted` und `--warn` dunkler (Kontrast ≥ 4.5); Nebenknöpfe in Textfarbe statt grau (S1, S2).
@@ -16,6 +16,7 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, 
 - [ ] Samstag-Feiertag 26.12.2026 mit Monatsjournal Dezember bestätigen (R3).
 
 ## Erledigt
+- [x] Quellensteuer-Tabelle pro Jahr, Bern 2026 und 2027, je bis 10'000 Brutto (N1).
 - [x] Grosse Systemschrift (L9, Design-Brief Schritt 10): bewusst verzichtet, siehe `docs/entscheidungen.md`.
 - [x] Einstellungen in der Reihenfolge Lohnparameter, Daten, Darstellung, Konto; Daten-Knöpfe als Liste (je eine Zeile, volle Breite, 48 px, Text links); Zeile «Eigene Werte» entfernt (L10, Design-Brief Schritt 9).
 - [x] Schrift überall in 5 Stufen (12 / 13.5 / 15 / 16 / 22 px), alte Tokens `--fs-*` und alle festen Werte ausser den Symbolen ‹ › ✕ entfernt; kleinste Schrift 12 px statt 10.5 px; Kachelwert auch unter 400 px Breite 22 px; Eingabefelder 16 px, Art-Auswahl in der Tageszeile bis 430 px 13.5 px (L8, Design-Brief Schritt 8).

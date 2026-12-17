@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 17.12.2026 – Quellensteuer-Tabelle pro Jahr
+Die Quellensteuer rechnet mit der Berner Tabelle des jeweiligen Jahres (2026 und 2027, aus den offiziellen Excel-Dateien, gleiche Tarifspalte wie bisher). Ein Jahr ohne eigene Tabelle nimmt die letzte frühere. Neue Jahrestabellen kommen jeweils im Dezember als kleiner PR dazu; kein Eingabefeld in der App.
+
 ## 17.12.2026 – Design-Brief abgeschlossen, Schritt 10 übersprungen
 Schritt 10 (grosse Systemschrift, L9) wird nicht gebaut, weil auf beiden Handys keine grosse Systemschrift genutzt wird. Damit ist `docs/brief-design.md` nach Schritt 9 abgeschlossen; einen Schritt 11 gibt es nicht.
 

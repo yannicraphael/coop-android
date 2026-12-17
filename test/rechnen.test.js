@@ -145,9 +145,33 @@ describe('Auszahlung', () => {
     expect(M.vorNetto + M.restNetto).toBeCloseTo(M.netto, 9);
   });
   it('Quellensteuer nach Stufen von 50.00', () => {
-    expect(steuersatz(1650)).toBe(0);
-    expect(steuersatz(3000)).toBeCloseTo(0.0562, 9);
-    expect(steuersatz(1e9)).toBeCloseTo(0.1353, 9);
+    expect(steuersatz(1650, 2026)).toBe(0);
+    expect(steuersatz(3000, 2026)).toBeCloseTo(0.0562, 9);
+    expect(steuersatz(3000.05, 2026)).toBeCloseTo(0.0582, 9);
+    expect(steuersatz(1e9, 2026)).toBeCloseTo(0.1659, 9);
+  });
+  it('Quellensteuer: Tabelle pro Jahr', () => {
+    // Stichproben aus den Tabellen der Steuerverwaltung Bern 2026 und 2027
+    expect(steuersatz(1800, 2026)).toBeCloseTo(0.0044, 9);
+    expect(steuersatz(1800, 2027)).toBe(0);
+    expect(steuersatz(3000, 2027)).toBeCloseTo(0.0504, 9);
+    expect(steuersatz(4500, 2026)).toBeCloseTo(0.0996, 9);
+    expect(steuersatz(4500, 2027)).toBeCloseTo(0.0947, 9);
+    expect(steuersatz(7000, 2026)).toBeCloseTo(0.1353, 9);
+    expect(steuersatz(7000.05, 2026)).toBeCloseTo(0.1358, 9);
+    expect(steuersatz(10000, 2027)).toBeCloseTo(0.1645, 9);
+    // Jahr ohne eigene Tabelle: letzte fruehere, vor der ersten: die erste
+    expect(steuersatz(3000, 2028)).toBe(steuersatz(3000, 2027));
+    expect(steuersatz(3000, 2025)).toBe(steuersatz(3000, 2026));
+  });
+  it('Monat rechnet mit der Tabelle seines Jahres', () => {
+    S.jahre = {'2027': {}};
+    setze();
+    const dez = monatsDaten(2026, 11), jan = monatsDaten(2027, 0);
+    expect(dez.brutto).toBe(jan.brutto);
+    expect(dez.steuersatz).toBeCloseTo(steuersatz(dez.brutto, 2026), 9);
+    expect(jan.steuersatz).toBeCloseTo(steuersatz(jan.brutto, 2027), 9);
+    expect(jan.steuersatz).toBeLessThan(dez.steuersatz);
   });
 });
 
