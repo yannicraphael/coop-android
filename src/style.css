@@ -43,7 +43,7 @@
   --nav-h:64px;
   --z-kopf:20; --z-nav:30; --z-snack:40; --z-sheet:50;
   /* Design-Brief Schritt 1 (docs/brief-design.md, Abschnitt 2): neue Tokens,
-     noch nirgends verwendet. --fs-* bleiben bis Schritt 8. */
+     --titel-* seit Schritt 6 in Gebrauch. --fs-* bleiben bis Schritt 8. */
   --t1:12px; --t2:13.5px; --t3:15px; --t4:16px; --t5:22px;
   --titel-farbe:var(--text); --titel-fs:var(--t3);
   --feld-bg:var(--surface); --feld-line:var(--line); --feld-fokus:var(--accent);
@@ -89,7 +89,7 @@ header.top.mitnav{padding-left:var(--sp-2)}
 .kopfnav button:disabled{opacity:.3;cursor:default}
 .kopfnav .y{flex:1 1 auto;min-width:0;text-align:center;font-size:var(--fs-l);font-weight:var(--fw-b);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.card > h2 .yearpick{margin:-14px -10px -14px 0;color:var(--on-navy)}
+.card > h2 .yearpick{margin:calc(-1 * var(--sp-3)) -10px calc(-1 * var(--sp-3)) 0;color:var(--text)}
 .card > h2.kopf{display:flex;align-items:center;justify-content:space-between}
 
 /* Navigationsleiste unten (Brief 2.4): Icon + Text, aktiv mit Farbe und Fettschrift */
@@ -124,10 +124,10 @@ details.klapp > .body{padding:var(--sp-2) var(--sp-3)}
 
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
 .card > h2{
-  margin:0;padding:10px 14px;font-size:12px;font-weight:var(--fw-b);letter-spacing:.8px;
-  text-transform:uppercase;background:var(--mid);color:var(--on-navy)
+  margin:0;padding:var(--sp-3) 14px 0;font-size:var(--titel-fs);font-weight:var(--fw-b);
+  line-height:1.35;color:var(--titel-farbe)
 }
-.card > h2.dark{background:var(--navy)}
+.card > h2 + .scrollx{margin-top:var(--sp-3)}
 .card .body{padding:var(--sp-3) 14px}
 
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
