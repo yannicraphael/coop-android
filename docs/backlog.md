@@ -6,7 +6,6 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, 
 ## High
 
 ## Medium
-- [ ] «Abrechnung prüfen» als Tabelle Posten | App | Abrechnung | ✓/± (L4).
 - [ ] Prüfen: 75 % für die ersten 6 Sonn-/Feiertage und 35 % bar bis 24 Nächte; Parameter `grenzeNaechte`/`grenzeSonntage` werden nicht gerechnet (F5).
 - [ ] Debug-Build mit eigener App-ID `ch.payday.app.debug` (Vorlage Phase 0).
 
@@ -18,6 +17,7 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, 
 - [ ] Kartenköpfe: Titel als Text ohne Farbbalken (D5/L3, entschieden 16.12.2026).
 
 ## Erledigt
+- [x] «Abrechnung prüfen» als Tabelle Posten | App | Abrechnung | Status: ✓ grün bei Gleichheit, sonst Differenz rot mit Vorzeichen; Feld 88 px, Block bei 360 px rund ein Drittel niedriger (831 → 539 px); Speichern unverändert (L4, Design-Brief Schritt 5).
 - [x] Tageszeile: «Unvollständig» rot statt orange, Feiertag-Badge und Sonntag in «Nächste Einsätze» gedämpft, Schrift mind. 12 px (Datum und Stunden 13.5 px), nur noch Stunden und Zuschlag ohne N/Ab/Na; Orange bleibt für «offen», Sync-Punkt und Balken über 100 % im Jahr (L5, L6, Design-Brief Schritt 4).
 - [x] Nur ein Zeitsaldo im laufenden Monat: Karte Arbeitszeit zeigt «Zeitsaldo bis heute» (gleich wie die Kachel) und «Zeitkonto bis heute»; vergangene und vollständige Monate sowie der Abgleich unverändert (L2, Design-Brief Schritt 3).
 - [x] ↧-Vorschlag in der rechten Spalte statt auf eigener Zeile, leere Tage eine Zeile hoch (63 statt 115 px); bis 430 px Breite Knopf zweizeilig, Zeitfelder 56 px, Art 72 px mit 14 px Schrift, damit «Unbez.» ganz sichtbar ist (L1, Design-Brief Schritt 2).
