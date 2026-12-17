@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 17.12.2026 – Schrift in 5 Stufen (Design-Brief Schritt 8)
+Jede Schriftgrösse kommt aus `--t1` bis `--t5`, nur die Symbole ‹ › und ✕ bleiben feste Werte. Auf schmalen Handys wird die Schrift nicht mehr unter 12 px verkleinert; dafür bleibt die Art-Auswahl in der Tageszeile bis 430 px auf 13.5 px, damit «Unbez.» ganz sichtbar bleibt.
+
 ## 16.12.2026 – Brief Design-Feinschliff
 Die Befunde L1–L10 aus dem Design-Audit werden in 10 kleinen Schritten nach `docs/brief-design.md` umgesetzt, Reihenfolge wie im Audit. Keine Änderung an Datenmodell und Rechenregeln. Die drei offenen Punkte sind nach Empfehlung entschieden: Im laufenden Monat zeigt die Karte Arbeitszeit «Zeitsaldo bis heute» und «Zeitkonto bis heute» wie die Kachel; die Tageszeile zeigt nur Stunden und Zuschlag (ohne N/Ab/Na); Einstellungen in der Reihenfolge Lohnparameter, Daten, Darstellung, Konto, ohne Zeile «Eigene Werte».
 
