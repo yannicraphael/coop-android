@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 17.12.2026 – Design-Brief abgeschlossen, Schritt 10 übersprungen
+Schritt 10 (grosse Systemschrift, L9) wird nicht gebaut, weil auf beiden Handys keine grosse Systemschrift genutzt wird. Damit ist `docs/brief-design.md` nach Schritt 9 abgeschlossen; einen Schritt 11 gibt es nicht.
+
 ## 17.12.2026 – Schrift in 5 Stufen (Design-Brief Schritt 8)
 Jede Schriftgrösse kommt aus `--t1` bis `--t5`, nur die Symbole ‹ › und ✕ bleiben feste Werte. Auf schmalen Handys wird die Schrift nicht mehr unter 12 px verkleinert; dafür bleibt die Art-Auswahl in der Tageszeile bis 430 px auf 13.5 px, damit «Unbez.» ganz sichtbar bleibt.
 

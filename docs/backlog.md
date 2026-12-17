@@ -1,7 +1,7 @@
 # Backlog
 
 Nach Priorität sortiert. Details und Begründungen: `docs/audit-2026-12.md` (Befund-Nummer in Klammern).
-Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, erledigt). Design-Audit: `docs/audit-design-2026-12.md` (L-Nummern), Umsetzung nach `docs/brief-design.md` (Schritte 1–10).
+Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, erledigt). Design-Audit: `docs/audit-design-2026-12.md` (L-Nummern), Umsetzung nach `docs/brief-design.md` (Schritte 1–9 erledigt, Schritt 10 übersprungen).
 
 ## High
 
@@ -10,9 +10,9 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, 
 - [ ] Debug-Build mit eigener App-ID `ch.payday.app.debug` (Vorlage Phase 0).
 
 ## Low
-- [ ] Grosse Systemschrift im Wochenkopf (L9, nach Gerätetest).
 
 ## Erledigt
+- [x] Grosse Systemschrift (L9, Design-Brief Schritt 10): bewusst verzichtet, siehe `docs/entscheidungen.md`.
 - [x] Einstellungen in der Reihenfolge Lohnparameter, Daten, Darstellung, Konto; Daten-Knöpfe als Liste (je eine Zeile, volle Breite, 48 px, Text links); Zeile «Eigene Werte» entfernt (L10, Design-Brief Schritt 9).
 - [x] Schrift überall in 5 Stufen (12 / 13.5 / 15 / 16 / 22 px), alte Tokens `--fs-*` und alle festen Werte ausser den Symbolen ‹ › ✕ entfernt; kleinste Schrift 12 px statt 10.5 px; Kachelwert auch unter 400 px Breite 22 px; Eingabefelder 16 px, Art-Auswahl in der Tageszeile bis 430 px 13.5 px (L8, Design-Brief Schritt 8).
 - [x] Alle Eingabefelder neutral (Kartenfarbe mit Rand), gelber Hintergrund in Lohnparametern, Abs.Entsch. und Abgleich entfernt; Fokus mit 2-px-Rand in der Akzentfarbe; `.bad` bleibt rot; Farben `--input`/`--inputline` aus CSS und allen 12 Paletten gestrichen (L7, Design-Brief Schritt 7).
