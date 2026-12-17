@@ -7,6 +7,7 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, 
 - [ ] Lohnparameter 2027 vor dem 1. Januar prüfen (N2). Quellensteuer Januar 2027 mit der ersten Abrechnung 2027 abgleichen.
 
 ## Medium
+- [ ] Feature-Audit `docs/audit-features-2026-12.md`: Auswahl offen (Empfehlung X1 mehrere Tage auf einmal, dann X2 ✓ im Jahr); Fragen zu Dienstplan (X3/X4) und Pause bei kurzen Schichten (P1).
 - [ ] Prüfen: 75 % für die ersten 6 Sonn-/Feiertage und 35 % bar bis 24 Nächte; Parameter `grenzeNaechte`/`grenzeSonntage` werden nicht gerechnet (F5).
 - [ ] Debug-Build mit eigener App-ID `ch.payday.app.debug` (Vorlage Phase 0).
 
