@@ -1,15 +1,19 @@
 # Backlog
 
 Nach Priorität sortiert. Details und Begründungen: `docs/audit-2026-12.md` (Befund-Nummer in Klammern).
-Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, erledigt). Design-Audit: `docs/audit-design-2026-12.md` (L-Nummern), Umsetzung nach `docs/brief-design.md` (Schritte 1–9 erledigt, Schritt 10 übersprungen).
+Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, erledigt). Design-Audit: `docs/audit-design-2026-12.md` (L-Nummern), Umsetzung nach `docs/brief-design.md` (Schritte 1–9 erledigt, Schritt 10 übersprungen). Schlussprüfung: `docs/audit-2026-12-final.md` (S-, R- und N-Nummern).
 
 ## High
+- [ ] Quellensteuer-Tarif pro Jahr, Tabelle Bern 2027 ergänzen (`docs/audit-2026-12-final.md`, N1).
 
 ## Medium
+- [ ] Lesbarkeit im hellen Modus: `--muted` und `--warn` dunkler (Kontrast ≥ 4.5); Nebenknöpfe in Textfarbe statt grau (S1, S2).
 - [ ] Prüfen: 75 % für die ersten 6 Sonn-/Feiertage und 35 % bar bis 24 Nächte; Parameter `grenzeNaechte`/`grenzeSonntage` werden nicht gerechnet (F5).
 - [ ] Debug-Build mit eigener App-ID `ch.payday.app.debug` (Vorlage Phase 0).
 
 ## Low
+- [ ] Eingabefelder Lohnparameter und Hell/Dunkel-Schalter 48 px hoch; Saldi mit echtem Minus «−» (S3, S4).
+- [ ] Samstag-Feiertag 26.12.2026 mit Monatsjournal Dezember bestätigen (R3).
 
 ## Erledigt
 - [x] Grosse Systemschrift (L9, Design-Brief Schritt 10): bewusst verzichtet, siehe `docs/entscheidungen.md`.
