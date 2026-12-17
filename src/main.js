@@ -810,7 +810,7 @@ function renderParam(){
     ${BACKUP ? `<div class="rows" style="margin-top:10px">
       ${row('Letzte Sicherung', bkDatum())}</div>` : ''}
     <textarea id="io" style="width:100%;height:110px;margin-top:10px;display:none;border-radius:8px;
-      border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px;font-size:12px"></textarea>
+      border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px;font-size:var(--t1)"></textarea>
     <button class="btn danger" id="rst">Jahr ${Y} leeren</button>
   </div></div>`;
 
