@@ -4,7 +4,6 @@ Nach Priorität sortiert. Details und Begründungen: `docs/audit-2026-12.md` (Be
 Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, erledigt). Design-Audit: `docs/audit-design-2026-12.md` (L-Nummern), Umsetzung nach `docs/brief-design.md` (Schritte 1–10).
 
 ## High
-- [ ] ↧-Vorschlag in die rechte Spalte statt eigene Zeile (L1, entschieden 16.12.2026).
 - [ ] Nur ein Zeitsaldo im laufenden Monat («bis heute» auch in der Karte Arbeitszeit) (L2).
 
 ## Medium
@@ -22,6 +21,7 @@ Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, 
 - [ ] Kartenköpfe: Titel als Text ohne Farbbalken (D5/L3, entschieden 16.12.2026).
 
 ## Erledigt
+- [x] ↧-Vorschlag in der rechten Spalte statt auf eigener Zeile, leere Tage eine Zeile hoch (63 statt 115 px); bis 430 px Breite Knopf zweizeilig, Zeitfelder 56 px, Art 72 px mit 14 px Schrift, damit «Unbez.» ganz sichtbar ist (L1, Design-Brief Schritt 2).
 - [x] Design-Tokens für Schrift (5 Stufen), Kartentitel und Eingabefelder angelegt, noch nicht verwendet, keine sichtbare Änderung (L3, L7, L8 Vorbereitung, Design-Brief Schritt 1).
 - [x] Feinschliff: offene Wochen und Scrollposition bleiben beim Neuaufbau erhalten; «Nächste Einsätze» höchstens 3 und nur, wenn die nächste Schicht nicht in einer offenen Woche liegt; Screenreader-Labels für Zeitfelder, Art, ↧ und Abgleichfelder, Navigationsleiste als Tabs (F2, D7, Brief Schritt 12).
 - [x] Einstellungen › Daten: Sicherung vor Parameteränderungen (höchstens alle 10 Minuten), «Sicherung zurückholen» immer sichtbar (ohne Sicherung deaktiviert), «Jahr leeren» rot und zuunterst, Bestätigungen im Sheet statt `confirm()`, Knöpfe 48 px. Export bleibt Textfeld, siehe `docs/entscheidungen.md` (F3, F4, D1 Einstellungen, Brief Schritt 11).
