@@ -136,11 +136,6 @@ function jahrAnsicht(){ S.jahr = ANSICHT.jahr; }
 const PENDING = new Set(); // Monate mit noch nicht geschriebener Änderung (ganzer Monat)
 const OFFEN = new Set();   // Tage, deren Änderung noch auf das Schreiben wartet
 
-function jahreMitWerten(){
-  return Object.keys(S.jahre || {}).filter(y => Object.keys(S.jahre[y] || {}).length)
-    .sort();
-}
-
 
 /* ---------------------------------------------------------------- Rendering */
 function kpi(label, value, note, cls){
@@ -736,15 +731,12 @@ function renderParam(){
   laden(S, E);
   aktiviere(Y);
   const vl = versicherterLohn();
-  const eigene = jahreMitWerten();
   const minJ = Y <= minJahr();
   let h = `<div class="card"><h2 class="kopf">Lohnparameter
     <span class="yearpick"><button id="pyprev" aria-label="Vorjahr"${minJ ? ' disabled' : ''}>&lsaquo;</button>
       <span class="y">${Y}</span>
       <button id="pynext" aria-label="Folgejahr">&rsaquo;</button></span></h2><div class="body">
-    <div class="note" style="margin:0">Änderungen gelten ab ${Y}.</div>
-    ${eigene.length ? `<div class="rows" style="margin-top:10px">
-      ${row('Eigene Werte', eigene.join(' · '))}</div>` : ''}`;
+    <div class="note" style="margin:0">Änderungen gelten ab ${Y}.</div>`;
 
   h += klapp('lohn', 'Lohn und Pensum', `
     ${fld('vollzeitlohn','Vollzeitlohn (100%)','','0.05')}
