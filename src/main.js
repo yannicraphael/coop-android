@@ -170,7 +170,7 @@ function renderMonat(){
 
   let h = `<div class="kpis" id="mkpis"></div>
   <div id="mnextjobs"></div>
-  <div class="card"><h2 class="dark">Zeiterfassung ${MON[ANSICHT.monat]}</h2>
+  <div class="card"><h2>Zeiterfassung ${MON[ANSICHT.monat]}</h2>
     <div class="tstat" id="mstat" hidden></div><div class="daygrid" id="mdays">`;
 
   const heuteIso = iso(new Date());
@@ -640,7 +640,7 @@ function renderJahr(){
     ${konto != null ? kpi('Zeitkonto', sgn(konto)+' h', 'Ende '+MK[kmi]) : ''}
   </div>`;
 
-  h += `<div class="card"><h2 class="dark">Monate ${Y}</h2><div class="scrollx">
+  h += `<div class="card"><h2>Monate ${Y}</h2><div class="scrollx">
   <table class="yr"><thead><tr>
     <th>Monat</th><th>Brutto</th><th>Netto</th><th>Zeitsaldo</th>
   </tr></thead><tbody>`;
@@ -692,7 +692,7 @@ function ferienHtml(Y){
   const quote = Math.min(100, anspruchT ? bezogenT/anspruchT*100 : 0);
 
   const tage = n => n.toLocaleString('de-CH')+' Tage';
-  let h = `<div class="card"><h2 class="dark">Ferien ${Y}</h2><div class="body"><div class="rows">
+  let h = `<div class="card"><h2>Ferien ${Y}</h2><div class="body"><div class="rows">
     ${row('Anspruch', tage(anspruchT), std(anspruchH)+' h')}
     ${row('Bezogen', tage(bezogenT), std(bezogenH)+' h')}
     ${row('Rest', tage(restT), std(restT*tag)+' h', restT<0?'neg':'', true)}
@@ -738,7 +738,7 @@ function renderParam(){
   const vl = versicherterLohn();
   const eigene = jahreMitWerten();
   const minJ = Y <= minJahr();
-  let h = `<div class="card"><h2 class="dark kopf">Lohnparameter
+  let h = `<div class="card"><h2 class="kopf">Lohnparameter
     <span class="yearpick"><button id="pyprev" aria-label="Vorjahr"${minJ ? ' disabled' : ''}>&lsaquo;</button>
       <span class="y">${Y}</span>
       <button id="pynext" aria-label="Folgejahr">&rsaquo;</button></span></h2><div class="body">
