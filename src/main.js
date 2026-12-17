@@ -307,13 +307,13 @@ function renderMonat(){
     const b = ev.target.closest('button[data-c]');
     if (!b || !CANWRITE) return;
     const ds = b.dataset.c;
-    const m = /↧ (\d\d:\d\d)–(\d\d:\d\d)/.exec(b.textContent);
-    if (!m) return;
-    E[ds] = Object.assign({}, E[ds], {v: m[1], b: m[2]});
+    const v = b.dataset.v, bis = b.dataset.b;
+    if (!v || !bis) return;
+    E[ds] = Object.assign({}, E[ds], {v, b: bis});
     const fv = host.querySelector(`input.t[data-d="${ds}"][data-f="v"]`);
     const fb = host.querySelector(`input.t[data-d="${ds}"][data-f="b"]`);
-    if (fv) fv.value = m[1];
-    if (fb) fb.value = m[2];
+    if (fv) fv.value = v;
+    if (fb) fb.value = bis;
     saveTag(ds);
     updateMonat();
   });
@@ -406,7 +406,6 @@ function updateMonat(){
     if (!el) return;
     const ent = E[t.ds] || {};
     let cls = '';
-    el.classList.remove('vs');
 
     if (t.typ === 'frei'){
       // Freier Tag: kein Ist. Das Soll eines Werktags bleibt bestehen (wie bei Coop).
@@ -445,10 +444,10 @@ function updateMonat(){
       // ↧: übliche Schicht dieses Wochentags, sonst die letzte darüber (Brief 3.2)
       const vs = gesperrt ? null : (vorschlagSchicht(E, t.ds) || letzte);
       el.innerHTML = vs
-        ? `<button class="copy" data-c="${t.ds}" aria-label="Schicht ${vs.v} bis ${vs.b} übernehmen">`
-          + `↧ ${vs.v}–${vs.b}</button>`
+        ? `<button class="copy" data-c="${t.ds}" data-v="${vs.v}" data-b="${vs.b}"`
+          + ` aria-label="Schicht ${vs.v} bis ${vs.b} übernehmen">`
+          + `<span>↧ ${vs.v}</span><span><i>–</i>${vs.b}</span></button>`
         : '';
-      el.classList.toggle('vs', !!vs);
     }
     if (zl){ zl.classList.toggle('offen', cls === 'offen');
              zl.classList.toggle('fehler', cls === 'fehler'); }
