@@ -2,7 +2,7 @@
 
 Nach Priorität sortiert. Details und Begründungen: `docs/audit-2026-12.md` (Befund-Nummer in Klammern).
 Reihenfolge der Umsetzung: `docs/brief-umbau.md`, Abschnitt 5 (Schritte 1–12, erledigt). Design-Audit: `docs/audit-design-2026-12.md` (L-Nummern), Umsetzung nach `docs/brief-design.md` (Schritte 1–9 erledigt, Schritt 10 übersprungen). Schlussprüfung: `docs/audit-2026-12-final.md` (S-, R- und N-Nummern).
-Gesamtaudit 23.12.2026: `docs/audit-2026-12-gesamt.md` (G- und F-Nummern); Aufnahme in den Backlog nach Yannics Entscheid zu Abschnitt 8.
+Gesamtaudit 23.12.2026: `docs/audit-2026-12-gesamt.md` (G- und F-Nummern); Entscheid 23.12.2026: nichts umsetzen, darum keine neuen Backlog-Einträge.
 
 ## High
 - [ ] Lohnparameter 2027 vor dem 1. Januar prüfen (N2). Quellensteuer Januar 2027 mit der ersten Abrechnung 2027 abgleichen.

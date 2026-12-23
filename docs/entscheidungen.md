@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 23.12.2026 – Gesamtaudit: keine Umsetzung
+Yannic hat entschieden, keinen der Punkte aus `docs/audit-2026-12-gesamt.md` umzusetzen (Datensicherheit G1–G3, freie Tage G4, Anzeige-Bereinigung G5–G9). Die App bleibt, wie sie ist; es gibt keinen Brief dazu. Die Befunde bleiben im Audit dokumentiert.
+
 ## 17.12.2026 – Quellensteuer-Tabelle pro Jahr
 Die Quellensteuer rechnet mit der Berner Tabelle des jeweiligen Jahres (2026 und 2027, aus den offiziellen Excel-Dateien, gleiche Tarifspalte wie bisher). Ein Jahr ohne eigene Tabelle nimmt die letzte frühere. Neue Jahrestabellen kommen jeweils im Dezember als kleiner PR dazu; kein Eingabefeld in der App.
 
