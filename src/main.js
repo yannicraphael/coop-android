@@ -668,77 +668,62 @@ function renderJahr(){
     ${konto != null ? kpi('Zeitkonto', sgn(konto)+' h', 'Ende '+MK[kmi]) : ''}
   </div>`;
 
-  h += `<div class="card"><h2>Monate ${Y}</h2><div class="scrollx">
-  <table class="yr"><thead><tr>
-    <th>Monat</th><th>Brutto</th><th>Netto</th><th>Zeitsaldo</th>
+  // Monate zum Antippen (T5); Zeitsaldo erst fuer abgeschlossene Monate,
+  // sonst steht dort das volle Soll ohne Ist
+  h += `<div class="card"><h2>Monate ${Y}</h2>
+  <table class="yr mon"><thead><tr>
+    <th>Monat</th><th>Netto</th><th>Zeitsaldo</th><th><span class="sr">Öffnen</span></th>
   </tr></thead><tbody>`;
-  let saldoSum = 0;
   J.monate.forEach((m,i) => {
     if (m.leer) return;
-    if (!zaehltMonat(Y, i)){
-      h += `<tr class="muted"><td>${MK[i]}</td><td>–</td><td>–</td><td>–</td></tr>`;
-      return;
-    }
-    // Zeitsaldo erst fuer abgeschlossene Monate, sonst steht dort das volle Soll ohne Ist
-    const zeig = !m.historisch && i <= kmi;
-    if (zeig) saldoSum += m.saldo;
-    h += `<tr><td>${MK[i]}</td><td>${chf(m.brutto)}</td><td>${chf(m.netto)}</td>
-      <td>${zeig?sgn(m.saldo):'–'}</td></tr>`;
+    const da = zaehltMonat(Y, i), zeig = da && !m.historisch && i <= kmi;
+    h += `<tr data-m="${i}"${da ? '' : ' class="muted"'}>
+      <td><button aria-label="${MON[i]} ${Y} öffnen">${MK[i]}</button></td>
+      <td>${da ? chf(m.netto) : '–'}</td><td>${zeig ? sgn(m.saldo) : '–'}</td><td class="pf"></td></tr>`;
   });
-  h += `</tbody><tfoot><tr><td>Total</td><td>${chf(J.brutto)}</td><td>${chf(J.netto)}</td>
-    <td>${sgn(saldoSum)}</td></tr>
-  </tfoot></table></div></div>`;
+  h += `</tbody></table></div>`;
 
-  h += ferienHtml(Y);
+  h += ferienHtml(Y, J);
 
-  h += `<div class="card"><h2>Jahreswerte — Hochrechnung</h2><div class="body"><div class="rows">
+  h += klapp('jahrabzug', 'Brutto und Abzüge (Hochrechnung)', `<div class="rows">
     ${row('Bruttolohn', chf(J.bruttoVoll), '', '', true)}
-    ${row('Zuschläge total', chf(J.zuschlagVoll))}
-    ${row('Sozialabzüge', chf(J.sozVoll))}
-    ${row('Pensionskasse', chf(J.pkVoll))}
-    ${row('Quellensteuer', chf(J.steuerVoll))}
+    ${row('davon Zuschläge', chf(J.zuschlagVoll))}
+    ${row('davon 13. Monatslohn', chf(sonder13(Y) + r5(dreizehnter(Y))))}
+    ${row('Sozialabzüge', '−'+chf(J.sozVoll))}
+    ${row('Pensionskasse', '−'+chf(J.pkVoll))}
+    ${row('Quellensteuer', '−'+chf(J.steuerVoll))}
     ${row('Nettolohn', chf(J.nettoVoll), '', '', true)}
-    ${(() => {
-      const bez = sonder13(Y), off = r5(dreizehnter(Y));
-      return row('13. Monatslohn', chf(bez + off));
-    })()}
-  </div></div></div>`;
+  </div>`);
 
-  document.getElementById('tab-jahr').innerHTML = h;
+  const host = document.getElementById('tab-jahr');
+  host.innerHTML = h;
+  host.querySelector('table.mon tbody').onclick = ev => {
+    const tr = ev.target.closest('tr[data-m]');
+    if (!tr) return;
+    ANSICHT.jahr = Y; ANSICHT.monat = +tr.dataset.m; ANSICHT.tag = null;
+    zeigeTab('monat');
+  };
+  host.querySelector('details.klapp').addEventListener('toggle', ev => {
+    if (ev.target.open) OFFENE_KLAPP.add('jahrabzug'); else OFFENE_KLAPP.delete('jahrabzug');
+  });
 }
 
-/* Ferien als Block in «Jahr» (Brief 3.2): Zeilen statt Kacheln, gleiche Werte. */
-function ferienHtml(Y){
-  const J = jahresDaten(Y);
+/* Ferien als Block in «Jahr»: bezogen, Rest und Balken; Krankheit nur, wenn es Tage gibt (T5). */
+function ferienHtml(Y, J){
   const tag = tagStunden();
   const perJahr = S.ferienJahr && S.ferienJahr[String(Y)];
   const anspruchT = (perJahr != null) ? perJahr : P.ferienTage;
-  const anspruchH = anspruchT * tag;
-  const bezogenH  = J.ferienStd;
-  const bezogenT  = J.ferienTage;
-  const restT = anspruchT - bezogenT;
-  const quote = Math.min(100, anspruchT ? bezogenT/anspruchT*100 : 0);
-
-  const tage = n => n.toLocaleString('de-CH').replace('-', '−')+' Tage';
-  let h = `<div class="card"><h2>Ferien ${Y}</h2><div class="body"><div class="rows">
-    ${row('Anspruch', tage(anspruchT), std(anspruchH)+' h')}
-    ${row('Bezogen', tage(bezogenT), std(bezogenH)+' h')}
+  const restT = anspruchT - J.ferienTage;
+  const quote = Math.min(100, anspruchT ? J.ferienTage/anspruchT*100 : 0);
+  const zahl = n => n.toLocaleString('de-CH').replace('-', '−');
+  const tage = n => zahl(n) + (n === 1 ? ' Tag' : ' Tage');
+  return `<div class="card"><h2>Ferien ${Y}</h2><div class="body"><div class="rows">
+    ${row('Bezogen', `${zahl(J.ferienTage)} von ${zahl(anspruchT)} Tagen`)}
     ${row('Rest', tage(restT), std(restT*tag)+' h', restT<0?'neg':'', true)}
   </div>
-    <div class="bar"><i class="${quote>100?'hi':''}" style="width:${quote}%"></i></div>
+    <div class="bar"><i style="width:${quote}%"></i></div>
+    ${J.krankTage ? `<div class="rows">${row('Krankheit', tage(J.krankTage))}</div>` : ''}
   </div></div>`;
-
-  h += `<div class="card"><h2>Bezug nach Monat</h2><div class="scrollx">
-    <table class="yr"><thead><tr><th>Monat</th><th>Ferien</th><th>Stunden</th><th>Krank</th></tr></thead><tbody>`;
-  J.monate.forEach((m,i) => {
-    if (m.leer || m.historisch) return;
-    h += `<tr><td>${MK[i]}</td><td>${m.ferienTage||'–'}</td>
-      <td>${m.ferienTage?std(m.ferienStd):'–'}</td><td>${m.krankTage||'–'}</td></tr>`;
-  });
-  h += `</tbody><tfoot><tr><td>Total</td><td>${bezogenT}</td>
-    <td>${std(bezogenH)}</td><td>${J.krankTage}</td></tr></tfoot></table></div></div>`;
-
-  return h;
 }
 
 /** Einklappbarer Block; offen-Zustand bleibt beim Neuaufbau erhalten. */
@@ -1069,12 +1054,12 @@ document.getElementById('kprev').onclick = () => schritt(-1);
 document.getElementById('knext').onclick = () => schritt(1);
 
 /* Wischen links/rechts wechselt Monat bzw. Jahr (Brief 3.1): mehr als 60 px und mehr
-   waagrecht als senkrecht, nicht in Feldern, nicht über waagrecht scrollbaren Tabellen. */
+   waagrecht als senkrecht, nicht in Feldern. */
 let wisch = null;
 document.addEventListener('touchstart', ev => {
   wisch = null;
   if (ev.touches.length !== 1 || ANSICHT.tab === 'einst') return;
-  if (ev.target.closest('.scrollx, input, select, textarea, header.top, nav.bnav, .snack, .login')) return;
+  if (ev.target.closest('input, select, textarea, header.top, nav.bnav, .snack, .login')) return;
   const a = document.activeElement;
   if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return;
   wisch = {x: ev.touches[0].clientX, y: ev.touches[0].clientY};

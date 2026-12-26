@@ -8,7 +8,6 @@ Status: **offen** = Yannic entscheidet, **gewählt** = wird gebaut, **nein** = k
 | Nr. | Was sich ändert | Nutzen | Aufwand | Empfehlung | Status |
 |---|---|---|---|---|---|
 | **Jahr und Einstellungen** | | | | | |
-| 6 | Jahr ohne doppelte Zahlen; Monat antippen öffnet ihn (T5) | mittel | mittel | Ja | gewählt |
 | 7 | Einstellungen auf einem Bildschirm; Abmelden fragt nach (T6, G10) | mittel | klein | Ja | gewählt |
 | **Daten** | | | | | |
 | 9 | Mehrere Sicherungen statt nur der letzten (G3) | gross, aber selten | mittel | Später | offen |
