@@ -10,7 +10,7 @@ import { DEFAULTS, migriere, leseParameter } from './parameter.js';
 import { gleich, ymOf, tagWert, uebernimmMonat, letzteSchicht } from './tage.js';
 import { syncWaechter } from './sync.js';
 import { leseBetrag } from './betrag.js';
-import { parameterSicherungFaellig, GRUND_PARAMETER } from './sicherung.js';
+import { parameterSicherungFaellig, GRUND_PARAMETER, abrechnungsMonate } from './sicherung.js';
 
 
 /* ------------------------------------------------------------ Darstellung */
@@ -883,12 +883,14 @@ function renderParam(){
       + `Der bisherige Stand wird vorher gesichert.`, 'Importieren', true)) return;
     const vorher = sichern('vor dem Import');
     const monate = new Set(Object.keys(E).map(ymOf));
+    const altA = A;
     if (d.S){ S = Object.assign({}, DEFAULTS, d.S); jahrAnsicht(); }
     if (d.E) E = d.E;
     if (d.A) A = d.A;
     migrate();
     Object.keys(E).forEach(k => monate.add(ymOf(k)));
     saveSettings(); monate.forEach(ym => saveMonth(ym));
+    abrechnungsMonate(altA, A).forEach(ym => saveAbr(ym));
     renderAll(); applyReadOnly(); setStatus('Import erfolgreich — Stand vom ' + bkDatum() + ' gesichert.');
   };
   const bkr = document.getElementById('bkr');
@@ -907,8 +909,10 @@ function renderParam(){
       'Leeren', true)) return;
     sichern(`vor dem Leeren von ${Y}`);
     Object.keys(E).forEach(k => { if (k.startsWith(Y+'-')) delete E[k]; });
-    Object.keys(A).forEach(k => { if (k.startsWith(Y+'-')) delete A[k]; });
+    const altA = A;
+    A = Object.fromEntries(Object.entries(A).filter(([ym]) => !ym.startsWith(Y+'-')));
     for (let i=1;i<=12;i++) saveMonth(`${Y}-${pad(i)}`);
+    abrechnungsMonate(altA, A).forEach(ym => saveAbr(ym));
     renderAll(); applyReadOnly(); setStatus('Jahr geleert — Stand vom ' + bkDatum() + ' gesichert.');
   };
 }
@@ -1144,7 +1148,7 @@ async function zurueckholen(){
   Object.keys(E).forEach(k => monate.add(ymOf(k)));
   saveSettings();
   monate.forEach(ym => saveMonth(ym));
-  Object.keys(A).forEach(ym => saveAbr(ym));
+  abrechnungsMonate(vorher.A, A).forEach(ym => saveAbr(ym));
   renderAll(); applyReadOnly();
   setStatus('Stand wiederhergestellt.');
 }

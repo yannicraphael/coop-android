@@ -8,16 +8,15 @@ Status: **offen** = Yannic entscheidet, **gewählt** = wird gebaut, **nein** = k
 | Nr. | Was sich ändert | Nutzen | Aufwand | Empfehlung | Status |
 |---|---|---|---|---|---|
 | **Monat** | | | | | |
-| 1 | Erfasste Tage als ruhige Textzeile; leere Tage mit Knöpfen «Vortag», «Frei», «⋯» (T2, T3) | gross | mittel | Ja | offen |
-| 2 | Heute markiert und beim Öffnen sichtbar; frühere Wochen in einer Zeile (T1) | gross | klein | Ja | offen |
-| 3 | Lohnberechnung und Arbeitszeit zugeklappt, Zeitkonto in der Kachel (T4) | mittel | klein | Ja | offen |
-| 4 | Arbeitszeit geht beim Nachrechnen auf; keine Minuszahlen in künftigen Monaten (T7) | mittel | klein | Ja | offen |
-| 5 | Tippen auf «Monat» springt zu heute; «Nächste Einsätze» nur im laufenden Monat (T8, T9) | mittel | klein | Ja | offen |
+| 1 | Erfasste Tage als ruhige Textzeile; leere Tage mit Knöpfen «Vortag», «Frei», «⋯» (T2, T3) | gross | mittel | Ja | gewählt |
+| 2 | Heute markiert und beim Öffnen sichtbar; frühere Wochen in einer Zeile (T1) | gross | klein | Ja | gewählt |
+| 3 | Lohnberechnung und Arbeitszeit zugeklappt, Zeitkonto in der Kachel (T4) | mittel | klein | Ja | gewählt |
+| 4 | Arbeitszeit geht beim Nachrechnen auf; keine Minuszahlen in künftigen Monaten (T7) | mittel | klein | Ja | gewählt |
+| 5 | Tippen auf «Monat» springt zu heute; «Nächste Einsätze» nur im laufenden Monat (T8, T9) | mittel | klein | Ja | gewählt |
 | **Jahr und Einstellungen** | | | | | |
-| 6 | Jahr ohne doppelte Zahlen; Monat antippen öffnet ihn (T5) | mittel | mittel | Ja | offen |
-| 7 | Einstellungen auf einem Bildschirm; Abmelden fragt nach (T6, G10) | mittel | klein | Ja | offen |
+| 6 | Jahr ohne doppelte Zahlen; Monat antippen öffnet ihn (T5) | mittel | mittel | Ja | gewählt |
+| 7 | Einstellungen auf einem Bildschirm; Abmelden fragt nach (T6, G10) | mittel | klein | Ja | gewählt |
 | **Daten** | | | | | |
-| 8 | Import, «Sicherung zurückholen» und «Jahr leeren» erfassen auch die Abrechnungswerte (G2, Fehler) | gross, aber selten | klein | Ja | offen |
 | 9 | Mehrere Sicherungen statt nur der letzten (G3) | gross, aber selten | mittel | Später | offen |
 | **Feinschliff** | | | | | |
 | 10 | Schnellerer Start (O5); zuerst auf dem Handy messen | klein | klein | Später | offen |

@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 26.12.2026 – Alltagstauglichkeit: Punkte 1 bis 8 gewählt
+Yannic hat anhand der Entwürfe die Punkte 1 bis 8 aus `docs/backlog.md` gewählt (T1–T9 aus `docs/audit-2026-12-alltag.md` und G2). Das hebt für G2 und G4–G10 den Entscheid vom 23.12.2026 auf. Als Brief dienen Audit und Entwürfe, gebaut wird ein PR pro Schritt. Datenmodell und Rechenregeln bleiben unverändert. Punkte 9 bis 12 sind nicht gewählt und bleiben im Backlog.
+
 ## 26.12.2026 – Neuer Name «Pesito»
 Die App heisst neu «Pesito» statt «Payday». Die App-ID `ch.payday.app` und der Keystore bleiben gleich, sonst liesse sich das Update nicht über die bestehende App installieren. Ältere Dokumente behalten den alten Namen.
 

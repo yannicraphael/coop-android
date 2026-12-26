@@ -13,3 +13,10 @@ export function parameterSicherungFaellig(backup, jetztMs, abstandMs = ABSTAND_M
   const alter = jetztMs - t;
   return alter < 0 || alter >= abstandMs;
 }
+
+/** Monate, deren Abrechnungswerte nach Import, Zurückholen oder «Jahr leeren» zu schreiben
+    sind: alle, die es vorher oder nachher gibt. Entfernte Monate werden so auch in der
+    gemeinsamen Ablage geleert und kommen nicht vom anderen Handy zurück. */
+export function abrechnungsMonate(vorher, nachher){
+  return [...new Set([...Object.keys(vorher || {}), ...Object.keys(nachher || {})])].sort();
+}

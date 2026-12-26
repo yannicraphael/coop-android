@@ -2,6 +2,7 @@
 
 Neueste oben. Offene Punkte: `docs/backlog.md`.
 
+- [x] Import, «Sicherung zurückholen» und «Jahr leeren» schreiben auch die Abrechnungswerte in die gemeinsame Ablage, entfernte Monate werden dort geleert (G2, Punkt 8).
 - [x] Neuer App-Name «Pesito» (PR 46) und neues Icon Portemonnaie (PR 45).
 - [x] ↧ schlägt die Schicht vom Vortag vor statt der häufigsten des Wochentags (PR 40).
 - [x] Leeres oder ungültiges Lohnparameter-Feld wird nicht gespeichert (O3/G1, PR 41).
