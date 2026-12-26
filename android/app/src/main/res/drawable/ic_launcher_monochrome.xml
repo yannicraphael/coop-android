@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Einfarbige Form für «Themen-Icons» ab Android 13. Vorlage: docs/icon.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.92" android:scaleY="0.92">
+        <path android:fillColor="#FFFFFF" android:pathData="M49,38.5a12,12 0,0 1,22 0z"/>
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+            android:pathData="M37,42h34a8,8 0,0 1,8 8v2.5H67a8,8 0,0 0,0 16h12v0.5a8,8 0,0 1,-8 8H37a8,8 0,0 1,-8 -8V50a8,8 0,0 1,8 -8z"/>
+        <path android:fillColor="#FFFFFF" android:pathData="M68.5,60.5m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0"/>
+    </group>
+</vector>
