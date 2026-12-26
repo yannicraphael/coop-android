@@ -290,3 +290,14 @@ const ERWARTET_MAERZ = {
   vorNetto: 3188.9, restNetto: 17.35,
 };
 const ERWARTET_KONTO = -442.466667;
+
+describe('Karte Arbeitszeit bis heute (T7)', () => {
+  it('Ist + Feiertage + Absenzen + Nacht − Soll ergibt den Saldo bis heute', () => {
+    E = {'2026-12-22': {v: '14:00', b: '23:45'}, '2026-12-23': {t: 'ferien'}, '2026-12-28': {v: '08:00', b: '16:30'}};
+    setze();
+    const Z = monatsDaten(2026, 11, '2026-12-26');
+    expect(Z.ftRed).toBe(2);
+    expect(Z.soll).toBeCloseTo(19 * 7.4, 9);
+    expect(Z.ist + Z.absenzen + Z.feiertagStd + Z.zeitNacht - Z.soll).toBeCloseTo(saldoBis(2026, 11, '2026-12-26'), 9);
+  });
+});

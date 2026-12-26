@@ -2,6 +2,12 @@
 
 Neueste oben. Offene Punkte: `docs/backlog.md`.
 
+- [x] Einstellungen auf einem Bildschirm: Darstellung und Daten zugeklappt, Export als normaler Knopf, «Datei wählen» erst beim Import, Abmelden fragt nach (T6, G10, Punkt 7).
+- [x] «Jahr» ohne doppelte Zahlen: Tippen auf einen Monat öffnet ihn, Ferien in zwei Zeilen, Krankheit nur wenn vorhanden, Brutto und Abzüge zugeklappt; «Bezug nach Monat» entfällt (T5, Punkt 6).
+- [x] Heute ist markiert und beim Öffnen sichtbar, frühere Wochen des laufenden Monats stehen in einer Zeile, Titel und Zählzeile entfallen (T1, Punkt 2). Lohnberechnung und Arbeitszeit zugeklappt, Zeitkonto in der Kachel Zeitsaldo (T4, Punkt 3).
+- [x] Erfasste Tage als ruhige Textzeile, leere Tage mit ↧ Vortag, «Frei» und «⋯», Felder und Art nur für den angetippten Tag, «Rückgängig» nach ↧, Frei und Artwechsel; ein Feiertag ohne Schicht ist nicht mehr «offen» (T2, T3, Punkt 1).
+- [x] Karte Arbeitszeit: im laufenden Monat gelten alle Zeilen bis heute, künftige Monate ohne Einträge zeigen «–» (T7, Punkt 4). «Nächste Einsätze» nur im laufenden Monat und über den Jahreswechsel; Tippen auf «Monat» springt zu heute, wenn «Monat» schon offen ist (T8, T9, Punkt 5).
+- [x] Import, «Sicherung zurückholen» und «Jahr leeren» schreiben auch die Abrechnungswerte in die gemeinsame Ablage, entfernte Monate werden dort geleert (G2, Punkt 8).
 - [x] Neuer App-Name «Pesito» (PR 46) und neues Icon Portemonnaie (PR 45).
 - [x] ↧ schlägt die Schicht vom Vortag vor statt der häufigsten des Wochentags (PR 40).
 - [x] Leeres oder ungültiges Lohnparameter-Feld wird nicht gespeichert (O3/G1, PR 41).
