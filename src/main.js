@@ -382,15 +382,23 @@ function kachelSaldo(jahr, mi, heuteIso){
   return kpi('Zeitsaldo', k.wert == null ? '–' : sgn(k.wert)+' h', k.notiz);
 }
 
-/* Karte Arbeitszeit: im laufenden, unvollstaendigen Monat derselbe Saldo wie die Kachel (Design-Brief 3.2) */
-function zeitRows(jahr, mi, M){
+/* Karte Arbeitszeit: alle Zeilen gelten für denselben Zeitraum wie der Saldo darunter.
+   Laufender, unvollständiger Monat: bis heute. Künftiger Monat ohne Einträge: nur das Soll (T7). */
+function zeitKarte(jahr, mi, M){
   const heuteIso = iso(new Date());
   const k = saldoKachel(jahr, mi, heuteIso);
-  if (k.notiz === 'bis heute')
-    return row('Zeitsaldo bis heute', sgn(k.wert), '', '', true)
-      + row('Zeitkonto bis heute', sgn(kontoBis(jahr, mi, heuteIso)), '', '', true);
-  return row('Zeitsaldo Monat', sgn(M.saldo), '', '', true)
-    + row('Zeitkonto', sgn(zeitkonto(jahr, mi)), '', '', true);
+  if (k.wert == null)
+    return row('Sollstunden', std(M.soll)) + row('Ist-Stunden', '–') + row('Zeitsaldo Monat', '–', '', '', true);
+  const heute = k.notiz === 'bis heute';
+  const Z = heute ? monatsDaten(jahr, mi, heuteIso) : M;
+  return row(heute ? 'Soll bis heute' : 'Sollstunden', std(Z.soll))
+    + row(heute ? 'Ist bis heute' : 'Ist-Stunden', std(Z.ist))
+    + (Z.absenzen ? row('Ferien / Krankheit', std(Z.absenzen)) : '')
+    + (Z.feiertagStd ? row('Feiertage', std(Z.feiertagStd), String(Z.ftRed)) : '')
+    + (Z.zeitNacht ? row('Zeitgutschrift Nacht', '+'+std(Z.zeitNacht)) : '')
+    + row(heute ? 'Zeitsaldo bis heute' : 'Zeitsaldo Monat', sgn(k.wert), '', '', true)
+    + row(heute ? 'Zeitkonto bis heute' : 'Zeitkonto',
+          sgn(heute ? kontoBis(jahr, mi, heuteIso) : zeitkonto(jahr, mi)), '', '', true);
 }
 
 /* Rechnet neu und schreibt nur die berechneten Teile — Eingabefelder bleiben stehen */
@@ -529,13 +537,7 @@ function updateMonat(){
   document.getElementById('mtax').textContent = '';
 
   // Arbeitszeit
-  document.getElementById('mtime').innerHTML =
-      row('Sollstunden', std(M.soll))
-    + row('Ist-Stunden', std(M.ist))
-    + (M.absenzen ? row('Ferien / Krankheit', std(M.absenzen)) : '')
-    + (M.feiertagStd ? row('Feiertage', std(M.feiertagStd), String(M.ftRed)) : '')
-    + (M.zeitNacht ? row('Zeitgutschrift Nacht', '+'+std(M.zeitNacht)) : '')
-    + zeitRows(ANSICHT.jahr, ANSICHT.monat, M);
+  document.getElementById('mtime').innerHTML = zeitKarte(ANSICHT.jahr, ANSICHT.monat, M);
 
   // Abgleich
   const {vals} = abgleich(M, A[`${ANSICHT.jahr}-${pad(ANSICHT.monat+1)}`]);
@@ -555,24 +557,23 @@ function updateMonat(){
   });
 }
 
-/* «Nächste Einsätze»: höchstens 3, und nur, wenn die nächste Schicht nicht schon
-   in einer offenen Woche des angezeigten Monats sichtbar ist (Brief Schritt 12). */
+/* «Nächste Einsätze»: nur im laufenden Monat (T8), höchstens 3, und nur, wenn die nächste
+   Schicht nicht schon in einer offenen Woche sichtbar ist (Brief Schritt 12). */
 function renderNaechste(){
   const ziel = document.getElementById('mnextjobs');
   if (!ziel) return;
   laden(S, E);
   const M = monatsDaten(ANSICHT.jahr, ANSICHT.monat);
-  if (M.leer || M.historisch){ ziel.innerHTML = ''; return; }
   const jetzt = new Date();
+  if (M.leer || M.historisch || !istHeuteMonat()){ ziel.innerHTML = ''; return; }
   const nowMin = jetzt.getHours()*60 + jetzt.getMinutes();
   const heute = new Date(jetzt); heute.setHours(0,0,0,0);
-  const ftAll = feiertage(ANSICHT.jahr);
   let nx = '';
   let cnt = 0;
   for (let off=0; off<21 && cnt<3; off++){
     const d = addDays(heute, off);
-    if (d.getFullYear() !== ANSICHT.jahr) continue;
-    const ds = iso(d), t = tagDaten(ds, ftAll), en = E[ds] || {};
+    const ds = iso(d), t = tagDaten(ds, feiertage(d.getFullYear())), en = E[ds] || {};
+    aktiviere(ANSICHT.jahr);             // tagDaten kann auf das Folgejahr umgeschaltet haben
     // Heutige Schicht nur solange anzeigen, wie sie noch nicht beendet ist
     if (off === 0 && t.typ === 'arbeit' && hhmm(en.b) !== null && hhmm(en.b)*60 <= nowMin) continue;
     // Nur als Arbeit erfasste Tage — Ferien, Krankheit, Frei und Unbezahlt
@@ -599,13 +600,15 @@ function abgleich(M, abr = {}){
   abr = abr || {};
   const roh = {abend:[M.abend,std], nacht:[M.nacht,std],
                soft:[M.soFt,std], brutto:[M.brutto,chf], netto:[M.netto,chf],
-               vor:[M.vorNetto,chf], konto:[zeitkonto(ANSICHT.jahr, ANSICHT.monat),std]};
+               vor:[M.vorNetto,chf],
+               konto:[saldoKachel(ANSICHT.jahr, ANSICHT.monat, iso(new Date())).wert == null
+                 ? null : zeitkonto(ANSICHT.jahr, ANSICHT.monat), std]};
   const vals = {};
   let diff = false;
   Object.keys(roh).forEach(k => {
     const [calc, fmt] = roh[k];
     const v = abr[k];
-    const d = (v === undefined || v === null || v === '' || isNaN(v)) ? null : Number(v) - calc;
+    const d = (calc == null || v === undefined || v === null || v === '' || isNaN(v)) ? null : Number(v) - calc;
     if (d !== null && Math.abs(d) >= 0.005) diff = true;
     vals[k] = {calc, fmt, diff: d};
   });
@@ -949,6 +952,17 @@ function neuAufbauen(){
 }
 document.addEventListener('focusout', () => { if (nachholen) neuAufbauen(); });
 
+function istHeuteMonat(){
+  const h = new Date();
+  return ANSICHT.jahr === h.getFullYear() && ANSICHT.monat === h.getMonth();
+}
+/** Tippen auf «Monat», wenn «Monat» schon offen ist: zum heutigen Monat und Tag (T9). */
+function zuHeute(){
+  const h = new Date();
+  ANSICHT.jahr = Math.max(minJahr(), h.getFullYear()); ANSICHT.monat = h.getMonth();
+  delete ANSICHT.wochen[`${ANSICHT.jahr}-${pad(ANSICHT.monat+1)}`];   // Woche von heute wieder offen
+  zeigeTab('monat');
+}
 /** Monat-Screen: ein Monat vor oder zurück, über den Jahreswechsel. */
 function monatSchritt(d){
   let m = ANSICHT.monat + d, y = ANSICHT.jahr;
@@ -1003,7 +1017,7 @@ function zeigeTab(tab){
   window.scrollTo({top:0});
 }
 document.querySelectorAll('nav.bnav button').forEach(b => {
-  b.onclick = () => zeigeTab(b.dataset.tab);
+  b.onclick = () => (b.dataset.tab === 'monat' && ANSICHT.tab === 'monat') ? zuHeute() : zeigeTab(b.dataset.tab);
 });
 document.getElementById('kprev').onclick = () => schritt(-1);
 document.getElementById('knext').onclick = () => schritt(1);
