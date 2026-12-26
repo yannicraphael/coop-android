@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 26.12.2026 – Neues Icon
+Portemonnaie mit Münze auf Dunkelgrau (Entwurf 8), Vorlage in `docs/icon.svg`. Ersetzt das Icon vom 23.10.2026 (Uhr und Balken), weil es Yannic nicht mehr gefiel. Der Startbildschirm zeigt neu dasselbe Bild statt des Capacitor-Logos.
+
 ## 26.12.2026 – Auswahl aus dem Optimierungsbericht
 Aus `docs/optimierung-2026-12-25.md` umgesetzt: O1 Zurück-Taste mit dem offiziellen Paket `@capacitor/app`, O2 und O4 weniger Neuaufbau, O3 leeres Lohnparameter-Feld nicht als 0 speichern (hebt für G1 den Entscheid vom 23.12.2026 auf). O5–O7 sind nicht gewählt und bleiben im Backlog. Keine neuen Funktionen: Widget (N1) wäre aufwendig und zeigt den Lohn auf dem Startbildschirm, eine Erinnerung (N2) würde auch an freien Tagen kommen.
 
