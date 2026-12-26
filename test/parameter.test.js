@@ -1,7 +1,7 @@
 // Tests für Grundwerte und Migration der Parameter. Alle Werte sind ERFUNDEN.
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
-import { DEFAULTS, migriere } from '../src/parameter.js';
+import { DEFAULTS, migriere, leseParameter } from '../src/parameter.js';
 
 // Gespeicherter Stand wie in settings/main auf beiden Handys (v 8), mit erfundenen Werten
 const gespeichert = () => ({
@@ -67,5 +67,26 @@ describe('Migration', () => {
     migriere(s);
     expect(s.ferienJahr).toEqual({'2026': 9});
     expect(s.zNachtZeit).toBe(0.10);
+  });
+});
+
+describe('leseParameter', () => {
+  it('speichert ein leeres oder ungültiges Feld nicht als 0', () => {
+    ['', '  ', null, undefined, 'abc', '-5'].forEach(x => expect(leseParameter('vollzeitlohn', x)).toBeNull());
+    expect(leseParameter('ahv', '', true)).toBeNull();
+  });
+  it('verbietet 0 nur dort, wo damit alles 0 würde', () => {
+    expect(leseParameter('vollzeitlohn', '0')).toBeNull();
+    expect(leseParameter('pensum', '0', true)).toBeNull();
+    expect(leseParameter('pkSpar', '0', true)).toBe(0);
+    expect(leseParameter('pause', '0')).toBe(0);
+  });
+  it('liest Zahlen und Prozente innerhalb der Grenzen', () => {
+    expect(leseParameter('vollzeitlohn', '5000.05')).toBe(5000.05);
+    expect(leseParameter('pensum', '80', true)).toBe(0.8);
+    expect(leseParameter('pensum', '100', true)).toBe(1);
+    expect(leseParameter('pensum', '101', true)).toBeNull();
+    expect(leseParameter('dreizehnterMonat', '11')).toBe(11);
+    expect(leseParameter('dreizehnterMonat', '13')).toBeNull();
   });
 });

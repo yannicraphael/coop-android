@@ -4,7 +4,7 @@ import { laden, aktiviere, P, pad, iso, kw, hhmm, addDays, feiertage, r5,
   tagStunden, stundenansatz, satzAbend, satzNacht, satzSonntag, jahreslohn, versicherterLohn,
   pkAbzug, sozSatz, sonder13, dreizehnter, tagDaten, monatsDaten, zeitkonto,
   vollstaendig, zaehltMonat, jahresDaten, saldoKachel, kontoBis } from './rechnen.js';
-import { DEFAULTS, migriere } from './parameter.js';
+import { DEFAULTS, migriere, leseParameter } from './parameter.js';
 import { ymOf, tagWert, uebernimmMonat, vorschlagSchicht } from './tage.js';
 import { syncWaechter } from './sync.js';
 import { leseBetrag } from './betrag.js';
@@ -819,9 +819,16 @@ function renderParam(){
   document.querySelectorAll('#einst-param [data-p]').forEach(el => {
     el.addEventListener('change', ev => {
       const k = ev.target.dataset.p;
-      let v = Number(ev.target.value);
-      if (isNaN(v)) return;
-      if (ev.target.dataset.suffix === '%') v = v/100;
+      const v = leseParameter(k, ev.target.value, ev.target.dataset.suffix === '%');
+      if (v === null){
+        // Leer oder ungültig: nichts speichern, bisherigen Wert wieder zeigen
+        ev.target.value = ev.target.defaultValue;
+        ev.target.classList.add('bad');
+        setStatus('Ungültiger Wert, nicht gespeichert.');
+        return;
+      }
+      ev.target.classList.remove('bad');
+      ev.target.defaultValue = ev.target.value;
       if (parameterSicherungFaellig(BACKUP, Date.now())) sichern(GRUND_PARAMETER);
       // Der Wert wird dem angezeigten Jahr zugeordnet; fruehere Jahre bleiben unberuehrt.
       const neu = {[k]: v};
