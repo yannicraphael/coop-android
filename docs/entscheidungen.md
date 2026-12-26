@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 26.12.2026 – ↧ schlägt die Schicht vom Vortag vor
+Der ↧-Knopf zeigt die Schicht vom Vortag; war der Vortag frei oder leer, die letzte Schicht davor (auch über den Monatswechsel, höchstens 8 Wochen zurück). Ersetzt die «häufigste Schicht des Wochentags» vom 16.12.2026 (Brief Schritt 9), weil deren Vorschläge im Alltag nicht nachvollziehbar waren.
+
 ## 23.12.2026 – Gesamtaudit: keine Umsetzung
 Yannic hat entschieden, keinen der Punkte aus `docs/audit-2026-12-gesamt.md` umzusetzen (Datensicherheit G1–G3, freie Tage G4, Anzeige-Bereinigung G5–G9). Die App bleibt, wie sie ist; es gibt keinen Brief dazu. Die Befunde bleiben im Audit dokumentiert.
 

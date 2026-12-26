@@ -5,7 +5,7 @@ import { laden, aktiviere, P, pad, iso, kw, hhmm, addDays, feiertage, r5,
   pkAbzug, sozSatz, sonder13, dreizehnter, tagDaten, monatsDaten, zeitkonto,
   vollstaendig, zaehltMonat, jahresDaten, saldoKachel, kontoBis } from './rechnen.js';
 import { DEFAULTS, migriere, leseParameter } from './parameter.js';
-import { ymOf, tagWert, uebernimmMonat, vorschlagSchicht } from './tage.js';
+import { ymOf, tagWert, uebernimmMonat, letzteSchicht } from './tage.js';
 import { syncWaechter } from './sync.js';
 import { leseBetrag } from './betrag.js';
 import { parameterSicherungFaellig, GRUND_PARAMETER } from './sicherung.js';
@@ -405,7 +405,6 @@ function updateMonat(){
   const gesperrt = M.leer || M.historisch || !CANWRITE;
   const heuteD = new Date(); heuteD.setHours(0,0,0,0);
   let nErfasst = 0, nOffen = 0, nPruefen = 0;
-  let letzte = null;                     // letzte vollstaendige Schicht weiter oben
   const wsum = {};                       // Kalenderwoche -> {h, fehler}
 
   M.tage.forEach(t => {
@@ -434,7 +433,7 @@ function updateMonat(){
         // Nur Stunden und Zuschlag; die Aufteilung steht in der Lohnberechnung (Brief-Design [OFFEN 2] a)
         el.innerHTML = `<b>${std(t.total)}${nb}h</b>`
           + (t.zuschlag>0 ? `<span class="z">+ ${chf(t.zuschlag)}</span>` : '');
-        nErfasst++; letzte = {v: ent.v, b: ent.b};
+        nErfasst++;
       }
     } else if (ent.v || ent.b){
       el.innerHTML = `<b class="neg">Unvollständig</b>`
@@ -442,8 +441,8 @@ function updateMonat(){
       cls = 'fehler'; nPruefen++;
     } else {
       if (t.d <= heuteD && !gesperrt){ cls = 'offen'; nOffen++; }
-      // ↧: übliche Schicht dieses Wochentags, sonst die letzte darüber (Brief 3.2)
-      const vs = gesperrt ? null : (vorschlagSchicht(E, t.ds) || letzte);
+      // ↧: Schicht vom Vortag, sonst die letzte davor (Entscheid 26.12.2026)
+      const vs = gesperrt ? null : letzteSchicht(E, t.ds);
       el.innerHTML = vs
         ? `<button class="copy" data-c="${t.ds}" data-v="${vs.v}" data-b="${vs.b}"`
           + ` aria-label="Schicht ${vs.v} bis ${vs.b} übernehmen">`
