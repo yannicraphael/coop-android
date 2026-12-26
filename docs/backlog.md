@@ -8,7 +8,6 @@ Status: **offen** = Yannic entscheidet, **gewählt** = wird gebaut, **nein** = k
 | Nr. | Was sich ändert | Nutzen | Aufwand | Empfehlung | Status |
 |---|---|---|---|---|---|
 | **Monat** | | | | | |
-| 1 | Erfasste Tage als ruhige Textzeile; leere Tage mit Knöpfen «Vortag», «Frei», «⋯» (T2, T3) | gross | mittel | Ja | gewählt |
 | 2 | Heute markiert und beim Öffnen sichtbar; frühere Wochen in einer Zeile (T1) | gross | klein | Ja | gewählt |
 | 3 | Lohnberechnung und Arbeitszeit zugeklappt, Zeitkonto in der Kachel (T4) | mittel | klein | Ja | gewählt |
 | **Jahr und Einstellungen** | | | | | |

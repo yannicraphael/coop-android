@@ -2,6 +2,7 @@
 
 Neueste oben. Offene Punkte: `docs/backlog.md`.
 
+- [x] Erfasste Tage als ruhige Textzeile, leere Tage mit ↧ Vortag, «Frei» und «⋯», Felder und Art nur für den angetippten Tag, «Rückgängig» nach ↧, Frei und Artwechsel; ein Feiertag ohne Schicht ist nicht mehr «offen» (T2, T3, Punkt 1).
 - [x] Karte Arbeitszeit: im laufenden Monat gelten alle Zeilen bis heute, künftige Monate ohne Einträge zeigen «–» (T7, Punkt 4). «Nächste Einsätze» nur im laufenden Monat und über den Jahreswechsel; Tippen auf «Monat» springt zu heute, wenn «Monat» schon offen ist (T8, T9, Punkt 5).
 - [x] Import, «Sicherung zurückholen» und «Jahr leeren» schreiben auch die Abrechnungswerte in die gemeinsame Ablage, entfernte Monate werden dort geleert (G2, Punkt 8).
 - [x] Neuer App-Name «Pesito» (PR 46) und neues Icon Portemonnaie (PR 45).

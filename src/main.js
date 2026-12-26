@@ -133,6 +133,7 @@ const HEUTE0 = new Date();
 const ANSICHT = { tab: 'monat', monat: HEUTE0.getMonth(),
   jahr: Math.max(DEFAULTS.minJahr, HEUTE0.getFullYear()),
   jahrTab: Math.max(DEFAULTS.minJahr, HEUTE0.getFullYear()),
+  tag: null,     // Tag, dessen Felder gerade offen sind (höchstens einer)
   wochen: {} };   // "JJJJ-MM" -> Kalenderwochen, die von Hand auf- oder zugeklappt wurden (F2)
 function minJahr(){ return S.minJahr || DEFAULTS.minJahr || 1900; }
 function jahrAnsicht(){ S.jahr = ANSICHT.jahr; }
@@ -186,28 +187,7 @@ function renderMonat(){
     h += `<details class="wk" data-w="${wo.w}"${offen ? ' open' : ''}><summary>`
       + `<span class="wn">KW ${wo.w}</span><span class="wd">${a.getDate() === z.getDate() ? '' : a.getDate()+'.–'}${z.getDate()}.${pad(ANSICHT.monat+1)}.</span>`
       + `<span class="ws" id="ws-${wo.w}"></span></summary>`;
-    wo.tage.forEach(t => {
-    const ent = E[t.ds] || {};
-    const tl = `${t.d.getDate()}.${pad(ANSICHT.monat+1)}.`;
-    h += `<div class="day${t.istSoFt?' we':''}" id="d-${t.ds}">
-      <div class="dt"><b>${t.d.getDate()}.${pad(ANSICHT.monat+1)}.</b><span>${WD[t.d.getDay()].slice(0,2)}</span></div>
-      <div class="ctrl">
-        <input class="t" type="text" inputmode="numeric" maxlength="5" placeholder="--:--"
-               aria-label="Beginn ${tl}" data-f="v" data-d="${t.ds}" value="${ent.v||''}" ${t.typ!=='arbeit'?'disabled':''}>
-        <input class="t" type="text" inputmode="numeric" maxlength="5" placeholder="--:--"
-               aria-label="Ende ${tl}" data-f="b" data-d="${t.ds}" value="${ent.b||''}" ${t.typ!=='arbeit'?'disabled':''}>
-        <select aria-label="Art ${tl}" data-f="t" data-d="${t.ds}">
-          <option value="arbeit"${t.typ==='arbeit'?' selected':''}>Arbeit</option>
-          <option value="ferien"${t.typ==='ferien'?' selected':''}>Ferien</option>
-          <option value="krankheit"${t.typ==='krankheit'?' selected':''}>Krank</option>
-          <option value="frei"${t.typ==='frei'?' selected':''}>Frei</option>
-          <option value="unbezahlt"${t.typ==='unbezahlt'?' selected':''}>Unbez.</option>
-        </select>
-      </div>
-      <div class="out" id="o-${t.ds}"></div>
-      ${t.feiertag?`<div class="tag"><span class="badge ft">${esc(t.feiertag)}</span></div>`:''}
-    </div>`;
-    });
+    wo.tage.forEach(t => { h += `<div class="day" id="d-${t.ds}"></div>`; });
     h += `</details>`;
   });
   h += `</div></div>
@@ -237,85 +217,8 @@ function renderMonat(){
 
   const host = document.getElementById('tab-monat');
   host.innerHTML = h;
-  if (M.historisch || M.leer){
-    host.querySelectorAll('[data-d]').forEach(el => { el.disabled = true; });
-  }
 
-  const commit = (el, live) => { try { commitInner(el, live); }
-    catch(err){ setStatus('Eingabe konnte nicht verarbeitet werden: ' + err.message); } };
-  const commitInner = (el, live) => {
-    const ds = el.dataset.d, fld = el.dataset.f;
-    if (fld === 'v' || fld === 'b'){
-      const z = parseZeit(el.value);
-      if (z === null){ el.classList.add('bad'); return; }
-      el.classList.remove('bad');
-      if (!live) el.value = z;
-      const cur = Object.assign({}, E[ds]);
-      cur[fld] = z;
-      E[ds] = cur;
-      if (!E[ds].v && !E[ds].b && (E[ds].t||'arbeit') === 'arbeit') delete E[ds];
-      saveTag(ds);
-      updateMonat();
-    }
-  };
-  host.querySelectorAll('input.t[data-d]').forEach(el => {
-    el.addEventListener('focus', () => el.select());
-    // Beginn fertig -> weiter zum Ende; Ende fertig -> Tastatur zu (Brief 1.3)
-    const weiter = () => {
-      const ende = el.dataset.f === 'v'
-        && host.querySelector(`input.t[data-d="${el.dataset.d}"][data-f="b"]`);
-      if (ende && !ende.disabled) ende.focus(); else el.blur();
-    };
-    el.addEventListener('input', () => {
-      const f = autoFormat(el.value);
-      if (f !== el.value) el.value = f;
-      if (el.value.length === 5){
-        commit(el, true);
-        if (!el.classList.contains('bad')) weiter();
-      }
-    });
-    el.addEventListener('change', () => commit(el, false));
-    el.addEventListener('blur', () => commit(el, false));
-    el.addEventListener('keydown', ev => {
-      if (ev.key !== 'Enter') return;
-      ev.preventDefault();
-      commit(el, false);
-      if (!el.classList.contains('bad')) weiter();
-    });
-  });
-
-  host.querySelectorAll('select[data-d]').forEach(el => {
-    el.addEventListener('change', ev => {
-      const ds = ev.target.dataset.d, fld = ev.target.dataset.f;
-      const cur = Object.assign({}, E[ds]);
-      cur[fld] = ev.target.value;
-      E[ds] = cur;
-      if (fld === 't'){
-        const arbeit = ev.target.value === 'arbeit';
-        if (!arbeit){ E[ds].v = ''; E[ds].b = ''; }
-        host.querySelectorAll(`[data-d="${ds}"][data-f="v"],[data-d="${ds}"][data-f="b"]`)
-            .forEach(i => { i.disabled = !arbeit; if (!arbeit) i.value = ''; });
-      }
-      if (!E[ds].v && !E[ds].b && (E[ds].t||'arbeit') === 'arbeit') delete E[ds];
-      saveTag(ds);
-      updateMonat();
-    });
-  });
-
-  document.getElementById('mdays').addEventListener('click', ev => {
-    const b = ev.target.closest('button[data-c]');
-    if (!b || !CANWRITE) return;
-    const ds = b.dataset.c;
-    const v = b.dataset.v, bis = b.dataset.b;
-    if (!v || !bis) return;
-    E[ds] = Object.assign({}, E[ds], {v, b: bis});
-    const fv = host.querySelector(`input.t[data-d="${ds}"][data-f="v"]`);
-    const fb = host.querySelector(`input.t[data-d="${ds}"][data-f="b"]`);
-    if (fv) fv.value = v;
-    if (fb) fb.value = bis;
-    saveTag(ds);
-    updateMonat();
-  });
+  document.getElementById('mdays').addEventListener('click', tagKlick);
 
   // Betraege: «12.60-» und «-12.60» sind negativ; nach Verlassen auf 2 Stellen
   const betrag = (el, speichern) => {
@@ -369,6 +272,168 @@ function renderMonat(){
   updateMonat();
 }
 
+/* ---------------------------------------------------------------- Tageszeilen
+   Erfasster Tag = ruhige Textzeile, leerer Tag = drei Knöpfe, Felder nur für den
+   angetippten Tag (Audit T2, T3). Gespeichert wird derselbe Eintrag wie bisher. */
+const ARTEN = [['arbeit','Arbeit'],['frei','Frei'],['ferien','Ferien'],['krankheit','Krank'],['unbezahlt','Unbez.']];
+const ARTNAME = {frei:'Frei', ferien:'Ferien', krankheit:'Krankheit', unbezahlt:'Unbezahlt'};
+
+/** Stunden, die ein Tag ohne Schicht gutgeschrieben bekommt (Feiertag, Ferien, Krankheit). */
+function gutschrift(t){
+  const wd = t.d.getDay();
+  if (t.feiertag) return wd !== 0 ? tagStunden() : 0;
+  return (t.typ === 'ferien' || t.typ === 'krankheit') && wd >= 1 && wd <= 5 ? tagStunden() : 0;
+}
+/** art: erfasst | fehler | offen | leer; text/std für die geschlossene Zeile. */
+function tagZustand(t, gesperrt, heuteD){
+  const ent = E[t.ds] || {};
+  const wd = t.d.getDay();
+  if (t.typ !== 'arbeit'){
+    const h = t.feiertag || t.typ === 'frei' ? gutschrift(t) : (wd >= 1 && wd <= 5 ? tagStunden() : 0);
+    return {art: 'erfasst', ruhig: true, text: ARTNAME[t.typ] || t.typ, std: h};
+  }
+  if (ent.v && ent.b){
+    const hv = hhmm(ent.v), hb = hhmm(ent.b);
+    // Stille Null verhindern: unplausible Zeiten werden sichtbar gemacht.
+    if (hv == null || hb == null || hb <= hv)
+      return {art: 'fehler', text: `${ent.v}–${ent.b}`, fehler: 'Endzeit zu früh'};
+    return {art: 'erfasst', text: `${ent.v}–${ent.b}`, std: t.total, zuschlag: t.zuschlag};
+  }
+  if (ent.v || ent.b)
+    return {art: 'fehler', text: `${ent.v || '--:--'}–${ent.b || '--:--'}`, fehler: ent.v ? 'Ende fehlt' : 'Beginn fehlt'};
+  // Ein Feiertag ohne Schicht ist nicht «offen», er zählt von selbst
+  if (t.feiertag) return {art: 'leer', ruhig: true, text: t.feiertag, std: gutschrift(t)};
+  return {art: t.d <= heuteD && !gesperrt ? 'offen' : 'leer', knoepfe: !gesperrt, text: '–', ruhig: true};
+}
+function tagStd(z){
+  if (z.fehler) return `<b class="neg">${z.fehler}</b>`;
+  return z.std ? `<b>${std(z.std)}\u00a0h</b>` : '';
+}
+/** Schreibt eine Tageszeile. Unveränderte Zeilen bleiben stehen, damit kein Tippen verloren geht. */
+function tagZeichnen(zl, t, z, gesperrt){
+  const wt = WD[t.d.getDay()].slice(0,2), dat = `${t.d.getDate()}.${pad(t.d.getMonth()+1)}.`;
+  const auf = !gesperrt && ANSICHT.tag === t.ds;
+  let h;
+  if (auf){
+    const out = tagStd(z) + (z.zuschlag > 0 ? `<span class="z">+ ${chf(z.zuschlag)}</span>` : '');
+    if (zl.dataset.auf){                 // Felder stehen schon: nur Ergebnis und Art nachführen
+      zl.querySelector('.out').innerHTML = out;
+      zl.querySelectorAll('[data-t]').forEach(b =>
+        b.setAttribute('aria-pressed', b.dataset.t === t.typ ? 'true' : 'false'));
+      zl.querySelectorAll('input.t').forEach(i => { i.disabled = t.typ !== 'arbeit'; });
+      return;
+    }
+    const ent = E[t.ds] || {}, zu = t.typ !== 'arbeit' ? ' disabled' : '';
+    const feld = (f, l) => `<input class="t" type="text" inputmode="numeric" maxlength="5" placeholder="--:--"
+      autocomplete="off" aria-label="${l} ${dat}" data-f="${f}" data-d="${t.ds}" value="${ent[f]||''}"${zu}>`;
+    zl.dataset.auf = '1'; zl._h = null;
+    zl.innerHTML = `<button class="kopfz" data-zu aria-expanded="true"><span class="dt"><b>${wt}</b> ${dat}</span>`
+      + `<span class="mi">${t.feiertag ? `<small>${esc(t.feiertag)}</small>` : ''}</span><span class="out">${out}</span></button>
+      <div class="zeiten">${feld('v','Beginn')}<span>–</span>${feld('b','Ende')}</div>
+      <div class="arten" role="group" aria-label="Art ${dat}">${ARTEN.map(([k,l]) =>
+        `<button data-t="${k}" aria-pressed="${k === t.typ}">${l}</button>`).join('')}</div>`;
+    felderVerbinden(zl);
+    return;
+  }
+  const dt = `<span class="dt"><b>${wt}</b> ${t.d.getDate()}.</span>`;
+  if (z.knoepfe){
+    // ↧: Schicht vom Vortag, sonst die letzte davor (Entscheid 26.12.2026)
+    const vs = letzteSchicht(E, t.ds);
+    h = `<div class="zeile">${dt}<span class="knoepfe">`
+      + (vs ? `<button class="vor" data-c data-v="${vs.v}" data-b="${vs.b}" aria-label="${dat} Schicht ${vs.v} bis ${vs.b} übernehmen">↧ ${vs.v}–${vs.b}</button>` : '')
+      + `<button data-frei aria-label="${dat} Frei">Frei</button>`
+      + `<button data-auf aria-label="${dat} andere Zeiten oder Art">⋯</button></span></div>`;
+  } else {
+    const inhalt = `${dt}<span class="mi${z.ruhig ? ' muted' : ''}">${esc(z.text)}`
+      + (t.feiertag && z.text !== t.feiertag ? `<small>${esc(t.feiertag)}</small>` : '')
+      + `</span><span class="out">${tagStd(z)}</span>`;
+    h = gesperrt ? `<div class="zeile">${inhalt}</div>` : `<button class="zeile" data-auf>${inhalt}</button>`;
+  }
+  if (zl._h === h && !zl.dataset.auf) return;
+  delete zl.dataset.auf;
+  zl._h = h; zl.innerHTML = h;
+}
+/** Felder eines Tages öffnen (null = alle zu). */
+function tagOeffnen(ds, fokus){
+  const a = document.activeElement;
+  if (a && a.matches && a.matches('#mdays input')) a.blur();      // Eingabe zuerst übernehmen
+  ANSICHT.tag = ds;
+  updateMonat();
+  const f = ds && fokus && document.querySelector(`#d-${CSS.escape(ds)} input.t[data-f="v"]:not(:disabled)`);
+  if (f) f.focus();
+}
+/** Eintrag eines Tages ersetzen, mit «Rückgängig» in der Kurzmeldung. */
+function tagSetzen(ds, neu, meldung){
+  const alt = tagWert(E, ds);
+  const schreibe = w => {
+    if (w && (w.v || w.b || (w.t || 'arbeit') !== 'arbeit')) E[ds] = w; else delete E[ds];
+    saveTag(ds); updateMonat();
+  };
+  schreibe(neu);
+  if (meldung) snackbar(meldung, {label: 'Rückgängig', fn: () => { if (CANWRITE){
+    if (ANSICHT.tag === ds) tagOeffnen(null);
+    schreibe(alt);
+  }}});
+}
+function tagKlick(ev){
+  const b = ev.target.closest('button'), zl = ev.target.closest('.day');
+  if (!b || !zl || !CANWRITE) return;
+  const ds = zl.id.slice(2), dat = `${+ds.slice(8)}.${ds.slice(5,7)}.`;
+  const ent = E[ds] || {};
+  if ('auf' in b.dataset) return tagOeffnen(ds, true);
+  if ('zu' in b.dataset) return tagOeffnen(null);
+  if ('c' in b.dataset) return tagSetzen(ds, Object.assign({}, ent, {v: b.dataset.v, b: b.dataset.b}), `${dat} ${b.dataset.v}–${b.dataset.b}`);
+  if ('frei' in b.dataset) return tagSetzen(ds, Object.assign({}, ent, {t: 'frei', v: '', b: ''}), `${dat} Frei`);
+  if (b.dataset.t){
+    const art = b.dataset.t;
+    if (art === (ent.t || 'arbeit')) return;
+    if (art === 'arbeit'){
+      tagSetzen(ds, Object.assign({}, ent, {t: 'arbeit', v: '', b: ''}));
+      const f = zl.querySelector('input.t[data-f="v"]');
+      if (f) f.focus();
+      return;
+    }
+    tagOeffnen(null);                     // Ferien, Krank, Frei, Unbez.: fertig, Zeile schliessen
+    tagSetzen(ds, Object.assign({}, ent, {t: art, v: '', b: ''}), `${dat} ${ARTNAME[art]}`);
+  }
+}
+/** Zeitfelder des offenen Tages: speichern beim Tippen und beim Verlassen. */
+function felderVerbinden(zl){
+  const commit = (el, live) => {
+    const ds = el.dataset.d, fld = el.dataset.f;
+    const z = parseZeit(el.value);
+    if (z === null){ el.classList.add('bad'); return; }
+    el.classList.remove('bad');
+    if (!live) el.value = z;
+    if (((E[ds] || {})[fld] || '') === z) return;
+    tagSetzen(ds, Object.assign({}, E[ds], {[fld]: z}));
+  };
+  zl.querySelectorAll('input.t').forEach(el => {
+    // Beginn fertig -> weiter zum Ende; Ende fertig -> Tastatur zu (Brief 1.3)
+    const weiter = () => {
+      const ende = el.dataset.f === 'v' && zl.querySelector('input.t[data-f="b"]');
+      if (ende && !ende.disabled) ende.focus(); else el.blur();
+    };
+    el.addEventListener('focus', () => el.select());
+    el.addEventListener('input', () => {
+      const f = autoFormat(el.value);
+      if (f !== el.value) el.value = f;
+      if (el.value.length === 5){
+        commit(el, true);
+        if (!el.classList.contains('bad')) weiter();
+      }
+    });
+    el.addEventListener('change', () => commit(el, false));
+    el.addEventListener('blur', () => commit(el, false));
+    el.addEventListener('keydown', ev => {
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault();
+      commit(el, false);
+      if (!el.classList.contains('bad')) weiter();
+    });
+  });
+}
+
 /* Kachel Netto mit Auszahlung am 25. (Vorauszahlung) und am 10. (Rest) */
 function kachelNetto(M){
   if (M.leer) return kpi('Netto', '–');
@@ -418,57 +483,20 @@ function updateMonat(){
   const wsum = {};                       // Kalenderwoche -> {h, fehler}
 
   M.tage.forEach(t => {
-    const el = document.getElementById('o-'+t.ds);
     const zl = document.getElementById('d-'+t.ds);
-    if (!el) return;
-    const ent = E[t.ds] || {};
-    let cls = '';
-
-    if (t.typ === 'frei'){
-      // Freier Tag: kein Ist. Das Soll eines Werktags bleibt bestehen (wie bei Coop).
-      el.innerHTML = `<b class="frei">Frei</b>`;
-      nErfasst++;
-    } else if (t.typ !== 'arbeit'){
-      const werktag = t.d.getDay() >= 1 && t.d.getDay() <= 5 && !t.feiertag;
-      el.innerHTML = `<b>${t.typ==='ferien'?'Ferien':t.typ==='krankheit'?'Krankheit':'Unbezahlt'}</b>`
-        + (werktag ? `<span>${std(tagStunden())}${nb}h</span>` : '');
-      nErfasst++;
-    } else if (ent.v && ent.b){
-      const hv = hhmm(ent.v), hb = hhmm(ent.b);
-      if (hv == null || hb == null || hb <= hv){
-        // Stille Null verhindern: unplausible Zeiten werden sichtbar gemacht.
-        el.innerHTML = `<b class="neg">Prüfen</b><span class="neg">Endzeit zu früh</span>`;
-        cls = 'fehler'; nPruefen++;
-      } else {
-        // Nur Stunden und Zuschlag; die Aufteilung steht in der Lohnberechnung (Brief-Design [OFFEN 2] a)
-        el.innerHTML = `<b>${std(t.total)}${nb}h</b>`
-          + (t.zuschlag>0 ? `<span class="z">+ ${chf(t.zuschlag)}</span>` : '');
-        nErfasst++;
-      }
-    } else if (ent.v || ent.b){
-      el.innerHTML = `<b class="neg">Unvollständig</b>`
-        + `<span class="neg">${ent.v ? 'Ende fehlt' : 'Beginn fehlt'}</span>`;
-      cls = 'fehler'; nPruefen++;
-    } else {
-      if (t.d <= heuteD && !gesperrt){ cls = 'offen'; nOffen++; }
-      // ↧: Schicht vom Vortag, sonst die letzte davor (Entscheid 26.12.2026)
-      const vs = gesperrt ? null : letzteSchicht(E, t.ds);
-      el.innerHTML = vs
-        ? `<button class="copy" data-c="${t.ds}" data-v="${vs.v}" data-b="${vs.b}"`
-          + ` aria-label="Schicht ${vs.v} bis ${vs.b} übernehmen">`
-          + `<span>↧ ${vs.v}</span><span><i>–</i>${vs.b}</span></button>`
-        : '';
-    }
-    if (zl){ zl.classList.toggle('offen', cls === 'offen');
-             zl.classList.toggle('fehler', cls === 'fehler'); }
+    if (!zl) return;
+    const z = tagZustand(t, gesperrt, heuteD);
+    tagZeichnen(zl, t, z, gesperrt);
+    zl.classList.toggle('offen', z.art === 'offen');
+    zl.classList.toggle('fehler', z.art === 'fehler');
+    if (z.art === 'erfasst') nErfasst++;
+    if (z.art === 'fehler') nPruefen++;
+    if (z.art === 'offen') nOffen++;
     const w = kw(t.d);
     wsum[w] = wsum[w] || {h:0, f:0, o:0};
-    const wdx = t.d.getDay();
-    const gut = (t.feiertag && wdx >= 1 && wdx <= 6) ? tagStunden()
-      : ((t.typ === 'ferien' || t.typ === 'krankheit') && wdx >= 1 && wdx <= 5) ? tagStunden() : 0;
-    wsum[w].h += t.total + gut;
-    if (cls === 'fehler') wsum[w].f++;
-    if (cls === 'offen') wsum[w].o++;
+    wsum[w].h += t.total + gutschrift(t);
+    if (z.art === 'fehler') wsum[w].f++;
+    if (z.art === 'offen') wsum[w].o++;
   });
   Object.keys(wsum).forEach(w => {
     const el = document.getElementById('ws-'+w);
@@ -959,7 +987,7 @@ function istHeuteMonat(){
 /** Tippen auf «Monat», wenn «Monat» schon offen ist: zum heutigen Monat und Tag (T9). */
 function zuHeute(){
   const h = new Date();
-  ANSICHT.jahr = Math.max(minJahr(), h.getFullYear()); ANSICHT.monat = h.getMonth();
+  ANSICHT.jahr = Math.max(minJahr(), h.getFullYear()); ANSICHT.monat = h.getMonth(); ANSICHT.tag = null;
   delete ANSICHT.wochen[`${ANSICHT.jahr}-${pad(ANSICHT.monat+1)}`];   // Woche von heute wieder offen
   zeigeTab('monat');
 }
@@ -968,7 +996,7 @@ function monatSchritt(d){
   let m = ANSICHT.monat + d, y = ANSICHT.jahr;
   if (m < 0){ m = 11; y--; } else if (m > 11){ m = 0; y++; }
   if (y < minJahr()) return;
-  ANSICHT.monat = m; ANSICHT.jahr = y;
+  ANSICHT.monat = m; ANSICHT.jahr = y; ANSICHT.tag = null;
   renderMonat(); kopfSetzen(); applyReadOnly();
 }
 /** Jahr-Screen und Lohnparameter: eigenes Jahr, der Monat-Screen bleibt stehen. */
