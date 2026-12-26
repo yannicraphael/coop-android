@@ -26,24 +26,16 @@ const ZEIT = /^([01]\d|2[0-3]):[0-5]\d$/;
 const tagIso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 
 /**
- * Häufigste vollständige Schicht (Beginn–Ende) am selben Wochentag in den 8 Wochen vor `ds`.
- * Bei Gleichstand gewinnt die jüngste. Ohne Treffer: null (Brief 3.2, ↧-Knopf).
+ * Letzte vollständige Schicht (Beginn–Ende) vor `ds`: die vom Vortag, sonst die vom
+ * nächstfrüheren Arbeitstag. Sucht höchstens 8 Wochen zurück, ohne Treffer null (↧-Knopf).
  */
-export function vorschlagSchicht(E, ds){
+export function letzteSchicht(E, ds){
   const [y, m, d] = ds.split('-').map(Number);
-  const zaehler = new Map();                    // "v–b" -> {v, b, n, juengste}
-  for (let w = 1; w <= 8; w++){
-    const e = E[tagIso(new Date(y, m - 1, d - 7 * w))];
+  for (let n = 1; n <= 56; n++){
+    const e = E[tagIso(new Date(y, m - 1, d - n))];
     if (!e || (e.t && e.t !== 'arbeit')) continue;
     if (!ZEIT.test(e.v || '') || !ZEIT.test(e.b || '') || e.b <= e.v) continue;
-    const k = e.v + '–' + e.b;
-    const z = zaehler.get(k) || {v: e.v, b: e.b, n: 0, juengste: w};
-    z.n++;
-    zaehler.set(k, z);
+    return {v: e.v, b: e.b};
   }
-  let best = null;
-  zaehler.forEach(z => {
-    if (!best || z.n > best.n || (z.n === best.n && z.juengste < best.juengste)) best = z;
-  });
-  return best ? {v: best.v, b: best.b} : null;
+  return null;
 }
