@@ -19,7 +19,7 @@ vi.mock('firebase/firestore', () => {
 });
 
 const { wrap } = await import('../src/firebase.js');
-const { ymOf, tagWert, uebernimmMonat } = await import('../src/tage.js');
+const { gleich, ymOf, tagWert, uebernimmMonat } = await import('../src/tage.js');
 
 beforeEach(() => { aufrufe.length = 0; });
 
@@ -93,5 +93,18 @@ describe('Abgleich mit dem Serverstand (tage.js)', () => {
     const server = {'2031-03-04': {v: '06:00', b: '14:30', t: 'arbeit'}};
     const E = uebernimmMonat({}, '2031-03', server, new Set());
     expect(tagWert(E, '2031-03-04')).toEqual(server['2031-03-04']);
+  });
+});
+
+describe('gleich', () => {
+  it('vergleicht den Inhalt unabhängig von der Reihenfolge', () => {
+    expect(gleich({a: 1, b: {c: [1, 2]}}, {b: {c: [1, 2]}, a: 1})).toBe(true);
+    expect(gleich({v: '08:00', b: undefined}, {v: '08:00'})).toBe(true);
+  });
+  it('erkennt geänderte, neue und entfernte Werte', () => {
+    expect(gleich({v: '08:00'}, {v: '09:00'})).toBe(false);
+    expect(gleich({}, {x: ''})).toBe(false);
+    expect(gleich({x: 0}, {})).toBe(false);
+    expect(gleich({a: {}}, {a: null})).toBe(false);
   });
 });

@@ -47,3 +47,11 @@ export function vorschlagSchicht(E, ds){
   });
   return best ? {v: best.v, b: best.b} : null;
 }
+
+/** Gleicher Inhalt? Reihenfolge der Felder egal, undefined zählt wie nicht vorhanden. */
+export function gleich(a, b){
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].every(k => gleich(a[k], b[k]));
+}
