@@ -139,7 +139,7 @@ export function sollstundenWoche(){ return P.wochenstunden * P.pensum; }
 // Tagessoll wie im Coop-Monatsjournal: Wochensoll / 5, auf zwei Stellen (7.40 h)
 export function tagStunden(){ return r2(P.wochenstunden / 5 * P.pensum); }
 // Coop rechnet den Zuschlags-Stundenansatz auf dem Vollzeitlohn:
-// 4'400.00 / (41 h x 365.25/7/12) = 24.68
+// Vollzeitlohn / (Wochenstunden x 365.25/7/12)
 export function stundenansatz(){ return r2(P.vollzeitlohn / (P.wochenstunden * 365.25 / 7 / 12)); }
 export function satzAbend(){   return r2(stundenansatz() * P.zAbend); }
 export function satzNacht(){   return r2(stundenansatz() * P.zNacht); }
