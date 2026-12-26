@@ -2,6 +2,9 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 26.12.2026 – Neuer Name «Pesito»
+Die App heisst neu «Pesito» statt «Payday». Die App-ID `ch.payday.app` und der Keystore bleiben gleich, sonst liesse sich das Update nicht über die bestehende App installieren. Ältere Dokumente behalten den alten Namen.
+
 ## 26.12.2026 – Neues Icon
 Portemonnaie mit Münze auf Dunkelgrau (Entwurf 8), Vorlage in `docs/icon.svg`. Ersetzt das Icon vom 23.10.2026 (Uhr und Balken), weil es Yannic nicht mehr gefiel. Der Startbildschirm zeigt neu dasselbe Bild statt des Capacitor-Logos.
 
