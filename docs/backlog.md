@@ -7,8 +7,6 @@ Status: **offen** = Yannic entscheidet, **gewählt** = wird gebaut, **nein** = k
 
 | Nr. | Was sich ändert | Nutzen | Aufwand | Empfehlung | Status |
 |---|---|---|---|---|---|
-| **Jahr und Einstellungen** | | | | | |
-| 7 | Einstellungen auf einem Bildschirm; Abmelden fragt nach (T6, G10) | mittel | klein | Ja | gewählt |
 | **Daten** | | | | | |
 | 9 | Mehrere Sicherungen statt nur der letzten (G3) | gross, aber selten | mittel | Später | offen |
 | **Feinschliff** | | | | | |
@@ -16,7 +14,7 @@ Status: **offen** = Yannic entscheidet, **gewählt** = wird gebaut, **nein** = k
 | 11 | Programmpakete aktualisieren (O6) | klein | klein | Später | offen |
 | 12 | Kurze Bewegung beim Monatswechsel (O7, Geschmack) | klein | klein | Nein | offen |
 
-Punkte 8 und 9 sowie Teile von 1, 4, 5, 6 und 7 wurden am 23.12.2026 abgelehnt (G-Nummern) und stehen auf Wunsch vom 26.12. wieder zur Wahl.
+Punkte 1 bis 8 sind am 26.12.2026 gebaut worden. Punkt 9 wurde am 23.12.2026 schon einmal abgelehnt (G3).
 
 ## B. Zu erledigen, keine Entscheidung nötig
 

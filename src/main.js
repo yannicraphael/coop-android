@@ -61,6 +61,8 @@ function renderDarstellung(){
   const dunkel = istDunkel();
   document.querySelectorAll('#modus button').forEach(b =>
     b.classList.toggle('on', b.dataset.m === UI.modus));
+  document.getElementById('darstwahl').textContent =
+    `${{auto:'System', light:'Hell', dark:'Dunkel'}[UI.modus] || 'System'} · ${themeAkt().n}`;
   document.getElementById('themes').innerHTML = Object.keys(THEMES).map(k => {
     const t = THEMES[k], p = dunkel ? t.d : t.l;
     return `<button class="th${k === UI.theme ? ' on' : ''}" data-t="${k}">
@@ -750,11 +752,10 @@ function renderParam(){
   aktiviere(Y);
   const vl = versicherterLohn();
   const minJ = Y <= minJahr();
-  let h = `<div class="card"><h2 class="kopf">Lohnparameter
+  let h = `<div class="card liste"><h2 class="kopf">Lohnparameter
     <span class="yearpick"><button id="pyprev" aria-label="Vorjahr"${minJ ? ' disabled' : ''}>&lsaquo;</button>
       <span class="y">${Y}</span>
-      <button id="pynext" aria-label="Folgejahr">&rsaquo;</button></span></h2><div class="body">
-    <div class="note" style="margin:0">Änderungen gelten ab ${Y}.</div>`;
+      <button id="pynext" aria-label="Folgejahr">&rsaquo;</button></span></h2>`;
 
   h += klapp('lohn', 'Lohn und Pensum', `
     ${fld('vollzeitlohn','Vollzeitlohn (100%)','','0.05')}
@@ -805,13 +806,13 @@ function renderParam(){
     <div class="rows" style="margin-top:10px">
       ${row('Anspruch '+Y, ((S.ferienJahr&&S.ferienJahr[String(Y)]!=null)?S.ferienJahr[String(Y)]:P.ferienTage).toLocaleString('de-CH')+' Tage')}
     </div>`);
-  h += `</div></div>`;
+  h += `</div>`;
+  document.getElementById('einst-param').innerHTML = h;
 
-  h += `<div class="card"><h2>Daten</h2><div class="body">
-    <div class="actions">
-      <button class="btn" id="exp">Daten exportieren</button>
+  document.getElementById('einst-daten').innerHTML = `<div class="actions">
+      <button class="btn ghost" id="exp">Daten exportieren</button>
       <button class="btn ghost" id="imp">Daten importieren</button>
-      <button class="btn ghost" id="impf">Datei wählen</button>
+      <button class="btn ghost" id="impf" hidden>Datei wählen</button>
       <input type="file" id="impfile" accept=".json,application/json,text/plain" hidden>
       <button class="btn ghost" id="bkr"${BACKUP && CANWRITE ? '' : ' disabled'}>Sicherung zurückholen</button>
       ${(S.jahre && S.jahre[String(Y)] && Object.keys(S.jahre[String(Y)]).length)
@@ -821,10 +822,8 @@ function renderParam(){
       ${row('Letzte Sicherung', bkDatum())}</div>` : ''}
     <textarea id="io" style="width:100%;height:110px;margin-top:10px;display:none;border-radius:8px;
       border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px;font-size:var(--t1)"></textarea>
-    <button class="btn danger" id="rst">Jahr ${Y} leeren</button>
-  </div></div>`;
+    <button class="btn danger" id="rst">Jahr ${Y} leeren</button>`;
 
-  document.getElementById('einst-param').innerHTML = h;
   document.getElementById('pyprev').onclick = () => jahrTabSchritt(-1);
   document.getElementById('pynext').onclick = () => jahrTabSchritt(1);
   document.querySelectorAll('#einst-param details.klapp').forEach(d => {
@@ -865,7 +864,9 @@ function renderParam(){
   });
 
   const io = document.getElementById('io');
+  let imImport = false;                  // Textfeld zeigt den Import, nicht den eigenen Export
   document.getElementById('exp').onclick = () => {
+    document.getElementById('impf').hidden = true; imImport = false;
     io.style.display='block';
     io.value = JSON.stringify({S, E, A}, null, 1);
     io.select();
@@ -885,7 +886,10 @@ function renderParam(){
     ev.target.value = '';
   };
   document.getElementById('imp').onclick = async () => {
-    if (io.style.display === 'none'){ io.style.display='block'; io.value=''; io.focus(); setStatus('JSON einfügen und erneut auf Importieren tippen.'); return; }
+    if (!imImport){
+      imImport = true; document.getElementById('impf').hidden = false;
+      io.style.display='block'; io.value=''; setStatus('Datei wählen oder JSON einfügen, dann erneut auf Importieren tippen.'); return;
+    }
     let d;
     try { d = JSON.parse(io.value); }
     catch(e){ setStatus('Import fehlgeschlagen: kein gültiges JSON.'); return; }
@@ -1361,7 +1365,9 @@ function initLogin(){
     btn.disabled = false;
   });
   const out = document.getElementById('logout');
-  if (out) out.onclick = () => signOutUser();
+  if (out) out.onclick = async () => {
+    if (await bestaetigen('Abmelden', 'Für die nächste Anmeldung brauchst du E-Mail, Passwort und Internet.', 'Abmelden')) signOutUser();
+  };
 }
 
 initLogin();
