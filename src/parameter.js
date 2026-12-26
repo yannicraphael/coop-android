@@ -1,4 +1,4 @@
-/* Parameter von Payday: Grundwerte und Migration der gespeicherten Parameter.
+/* Parameter von Pesito: Grundwerte und Migration der gespeicherten Parameter.
    Ohne Abhängigkeit von Oberfläche oder Firebase, darum mit Vitest prüfbar. */
 
 export const DEFAULTS = {

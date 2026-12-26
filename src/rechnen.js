@@ -1,4 +1,4 @@
-/* Rechenkern von Payday: Feiertage, Soll, Zuschlaege, Abzuege, Monat, Jahr.
+/* Rechenkern von Pesito: Feiertage, Soll, Zuschlaege, Abzuege, Monat, Jahr.
    Keine Abhaengigkeit von Oberflaeche oder Firebase, darum mit Vitest pruefbar.
    Vor jeder Berechnung laden(S, E) aufrufen (S = Parameter, E = Eintraege). */
 

@@ -8,7 +8,7 @@ Diese Datei gilt für jede Sitzung in diesem Repository. Für ein neues Projekt 
 
 ## 1. Projekt-Steckbrief (pro App anpassen)
 
-- **App:** Payday (`ch.payday.app`), Lohn- und Zeiterfassung für eine Stelle bei Coop (Monatslohn, Kanton Bern)
+- **App:** Pesito (bis 26.12.2026 «Payday»; App-ID bleibt `ch.payday.app`), Lohn- und Zeiterfassung für eine Stelle bei Coop (Monatslohn, Kanton Bern)
 - **Stack:** Web-App (HTML, CSS, JavaScript ohne Framework) mit Vite 8, als Android-App verpackt mit Capacitor 8. Firebase 13 für Anmeldung und Datenbank. Entscheid 16.12.2026: kein Neubau in Kotlin/Compose (siehe `docs/entscheidungen.md`)
 - **Zielgruppe:** Zwei Personen (Hauptnutzerin und Yannic), beide lesen und schreiben. Aufgeräumte Oberfläche, schnelle Erfassung von Schichten, Abgleich mit der Coop-Lohnabrechnung
 - **Sprache:** Deutsch mit Schweizer Rechtschreibung («ss», nie «ß»); Beträge im Format `5'294.05`, in Kacheln mit vorangestelltem `CHF`

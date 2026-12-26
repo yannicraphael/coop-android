@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Payday</string>
-    <string name="title_activity_main">Payday</string>
+    <string name="app_name">Pesito</string>
+    <string name="title_activity_main">Pesito</string>
     <string name="package_name">ch.payday.app</string>
     <string name="custom_url_scheme">ch.payday.app</string>
 </resources>

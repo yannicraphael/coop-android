@@ -75,7 +75,7 @@ jobs:
         run: |
           gh release create "build-${{ github.run_number }}" \
             android/app/build/outputs/apk/release/*.apk \
-            --title "Payday Build ${{ github.run_number }}" \
+            --title "Pesito Build ${{ github.run_number }}" \
             --notes "Signierte APK, Commit ${{ github.sha }}" \
             --target "${{ github.sha }}"
 
