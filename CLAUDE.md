@@ -105,7 +105,7 @@ Bei `[FIX]` und reinen Doku- oder Tippfehler-Änderungen genügen 2–3 Sätze: 
 Neue Chats kennen frühere Chats nicht. Deshalb steht alles Wichtige im Repo:
 
 - **`docs/entscheidungen.md`:** Was wurde entschieden und warum (ein Eintrag pro Entscheid, mit Datum, 1–3 Sätze).
-- **`docs/backlog.md`:** Ideen, offene Punkte und bekannte Probleme, nach Priorität sortiert.
+- **`docs/backlog.md`:** Ideen, offene Punkte und bekannte Probleme, nach Priorität sortiert. Erledigtes wandert nach `docs/backlog-erledigt.md`.
 - Fehlen die Dateien, lege sie im ersten PR an.
 - Hat eine Iteration einen Entscheid ausgelöst oder einen Punkt erledigt, aktualisierst du beide Dateien im selben PR.
 - Frage mich nichts, was dort schon steht.
