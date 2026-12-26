@@ -1,4 +1,6 @@
 import './style.css';
+import { App } from '@capacitor/app';
+import { zurueckZiel } from './zurueck.js';
 import { startFirebase, signIn, signOutUser, onUser } from './firebase.js';
 import { laden, aktiviere, P, pad, iso, kw, hhmm, addDays, feiertage, r5,
   tagStunden, stundenansatz, satzAbend, satzNacht, satzSonntag, jahreslohn, versicherterLohn,
@@ -1041,6 +1043,15 @@ function bestaetigen(titel, text, okLabel, gefaehrlich = false){
     sheet.onkeydown = ev => { if (ev.key === 'Escape') sheetFertig(false); };
   });
 }
+
+/* Zurück-Taste und Zurück-Geste von Android (nur dort, im Browser passiert nichts) */
+App.addListener('backButton', () => {
+  const ziel = zurueckZiel({fensterOffen: !!sheetFertig,
+    login: !document.getElementById('login').hidden, tab: ANSICHT.tab});
+  if (ziel === 'fenster') sheetFertig(false);
+  else if (ziel === 'monat') zeigeTab('monat');
+  else App.minimizeApp();
+});
 
 /* Sync-Symbol in der Kopfzeile: nur solange etwas nicht beim Server angekommen ist. */
 const SYNCTEXT = 'Nicht synchronisiert – lokal gesichert.';
