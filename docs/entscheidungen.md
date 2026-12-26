@@ -2,6 +2,12 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 26.12.2026 – Auswahl aus dem Optimierungsbericht
+Aus `docs/optimierung-2026-12-25.md` umgesetzt: O1 Zurück-Taste mit dem offiziellen Paket `@capacitor/app`, O2 und O4 weniger Neuaufbau, O3 leeres Lohnparameter-Feld nicht als 0 speichern (hebt für G1 den Entscheid vom 23.12.2026 auf). O5–O7 sind nicht gewählt und bleiben im Backlog. Keine neuen Funktionen: Widget (N1) wäre aufwendig und zeigt den Lohn auf dem Startbildschirm, eine Erinnerung (N2) würde auch an freien Tagen kommen.
+
+## 26.12.2026 – Repo vorübergehend öffentlich
+Yannic hat das Repo öffentlich gestellt, damit GitHub Actions trotz Zahlungsproblem baut, und stellt es danach wieder auf privat.
+
 ## 26.12.2026 – ↧ schlägt die Schicht vom Vortag vor
 Der ↧-Knopf zeigt die Schicht vom Vortag; war der Vortag frei oder leer, die letzte Schicht davor (auch über den Monatswechsel, höchstens 8 Wochen zurück). Ersetzt die «häufigste Schicht des Wochentags» vom 16.12.2026 (Brief Schritt 9), weil deren Vorschläge im Alltag nicht nachvollziehbar waren.
 

@@ -13,8 +13,15 @@ Gesamtaudit 23.12.2026: `docs/audit-2026-12-gesamt.md` (G- und F-Nummern); Entsc
 
 ## Low
 - [ ] Samstag-Feiertag 26.12.2026 mit Monatsjournal Dezember bestätigen (R3).
+- [ ] Schnellerer Start: Firebase erst nach dem ersten Bild laden (O5, `docs/optimierung-2026-12-25.md`), zuerst Startzeit auf dem Handy messen.
+- [ ] Kleine Updates von Firebase, Capacitor 8 und Vite (O6).
+- [ ] Kurze Bewegung beim Monatswechsel (O7, Geschmack).
 
 ## Erledigt
+- [x] ↧ schlägt die Schicht vom Vortag vor statt der häufigsten des Wochentags (PR 40).
+- [x] Leeres oder ungültiges Lohnparameter-Feld wird nicht gespeichert (O3/G1, PR 41).
+- [x] Nur der sichtbare Screen wird neu aufgebaut, ein aktives Feld bleibt aktiv (O2, O4, PR 42).
+- [x] Zurück-Taste und -Geste: Fenster schliessen, zu «Monat», dann App verlassen (O1, PR 43).
 - [x] Feinschliff Schlussprüfung: `--muted` in den 6 hellen Paletten und `--warn` (#94600b) dunkler, Kontrast ≥ 4.6 auf Weiss, Hintergrund und grauen Kopfzeilen; Nebenknöpfe in Textfarbe, nur deaktivierte grau; Lohnparameter-Felder und Schalter System/Hell/Dunkel 48 px; Stunden, Saldi und Ferienrest mit echtem Minus «−» (S1–S4).
 - [x] Quellensteuer-Tabelle pro Jahr, Bern 2026 und 2027, je bis 10'000 Brutto (N1).
 - [x] Grosse Systemschrift (L9, Design-Brief Schritt 10): bewusst verzichtet, siehe `docs/entscheidungen.md`.
