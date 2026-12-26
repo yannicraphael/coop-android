@@ -80,3 +80,19 @@ export function migriere(S){
   }
   return geaendert;
 }
+
+/* Diese Werte dürfen nicht 0 sein, sonst rechnet die App das ganze Jahr mit 0. */
+const NIE_NULL = new Set(['vollzeitlohn', 'pensum', 'wochenstunden', 'lohnzahlungen', 'dreizehnterMonat']);
+
+/** Eingabe eines Lohnparameters lesen. Leer, keine Zahl, negativ, über 100 % oder
+    unerlaubt 0: null (= nicht speichern). Prozentwerte kommen als Anteil zurück. */
+export function leseParameter(key, roh, prozent){
+  const text = String(roh == null ? '' : roh).trim();
+  if (!text) return null;
+  const v = Number(text);
+  if (!Number.isFinite(v) || v < 0) return null;
+  if (prozent && v > 100) return null;
+  if (key === 'dreizehnterMonat' && (v > 12 || !Number.isInteger(v))) return null;
+  if (v === 0 && NIE_NULL.has(key)) return null;
+  return prozent ? v / 100 : v;
+}

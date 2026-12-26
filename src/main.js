@@ -1,11 +1,13 @@
 import './style.css';
+import { App } from '@capacitor/app';
+import { zurueckZiel } from './zurueck.js';
 import { startFirebase, signIn, signOutUser, onUser } from './firebase.js';
 import { laden, aktiviere, P, pad, iso, kw, hhmm, addDays, feiertage, r5,
   tagStunden, stundenansatz, satzAbend, satzNacht, satzSonntag, jahreslohn, versicherterLohn,
   pkAbzug, sozSatz, sonder13, dreizehnter, tagDaten, monatsDaten, zeitkonto,
   vollstaendig, zaehltMonat, jahresDaten, saldoKachel, kontoBis } from './rechnen.js';
-import { DEFAULTS, migriere } from './parameter.js';
-import { ymOf, tagWert, uebernimmMonat, vorschlagSchicht } from './tage.js';
+import { DEFAULTS, migriere, leseParameter } from './parameter.js';
+import { gleich, ymOf, tagWert, uebernimmMonat, letzteSchicht } from './tage.js';
 import { syncWaechter } from './sync.js';
 import { leseBetrag } from './betrag.js';
 import { parameterSicherungFaellig, GRUND_PARAMETER } from './sicherung.js';
@@ -405,7 +407,6 @@ function updateMonat(){
   const gesperrt = M.leer || M.historisch || !CANWRITE;
   const heuteD = new Date(); heuteD.setHours(0,0,0,0);
   let nErfasst = 0, nOffen = 0, nPruefen = 0;
-  let letzte = null;                     // letzte vollstaendige Schicht weiter oben
   const wsum = {};                       // Kalenderwoche -> {h, fehler}
 
   M.tage.forEach(t => {
@@ -434,7 +435,7 @@ function updateMonat(){
         // Nur Stunden und Zuschlag; die Aufteilung steht in der Lohnberechnung (Brief-Design [OFFEN 2] a)
         el.innerHTML = `<b>${std(t.total)}${nb}h</b>`
           + (t.zuschlag>0 ? `<span class="z">+ ${chf(t.zuschlag)}</span>` : '');
-        nErfasst++; letzte = {v: ent.v, b: ent.b};
+        nErfasst++;
       }
     } else if (ent.v || ent.b){
       el.innerHTML = `<b class="neg">Unvollständig</b>`
@@ -442,8 +443,8 @@ function updateMonat(){
       cls = 'fehler'; nPruefen++;
     } else {
       if (t.d <= heuteD && !gesperrt){ cls = 'offen'; nOffen++; }
-      // ↧: übliche Schicht dieses Wochentags, sonst die letzte darüber (Brief 3.2)
-      const vs = gesperrt ? null : (vorschlagSchicht(E, t.ds) || letzte);
+      // ↧: Schicht vom Vortag, sonst die letzte davor (Entscheid 26.12.2026)
+      const vs = gesperrt ? null : letzteSchicht(E, t.ds);
       el.innerHTML = vs
         ? `<button class="copy" data-c="${t.ds}" data-v="${vs.v}" data-b="${vs.b}"`
           + ` aria-label="Schicht ${vs.v} bis ${vs.b} übernehmen">`
@@ -819,12 +820,20 @@ function renderParam(){
   document.querySelectorAll('#einst-param [data-p]').forEach(el => {
     el.addEventListener('change', ev => {
       const k = ev.target.dataset.p;
-      let v = Number(ev.target.value);
-      if (isNaN(v)) return;
-      if (ev.target.dataset.suffix === '%') v = v/100;
+      const v = leseParameter(k, ev.target.value, ev.target.dataset.suffix === '%');
+      if (v === null){
+        // Leer oder ungültig: nichts speichern, bisherigen Wert wieder zeigen
+        ev.target.value = ev.target.defaultValue;
+        ev.target.classList.add('bad');
+        setStatus('Ungültiger Wert, nicht gespeichert.');
+        return;
+      }
+      ev.target.classList.remove('bad');
+      ev.target.defaultValue = ev.target.value;
       if (parameterSicherungFaellig(BACKUP, Date.now())) sichern(GRUND_PARAMETER);
       // Der Wert wird dem angezeigten Jahr zugeordnet; fruehere Jahre bleiben unberuehrt.
       const neu = {[k]: v};
+      laden(S, E); aktiviere(Y);           // P auf den neusten Stand, der Neuaufbau kommt erst später
       // Monatslohn = Vollzeitlohn x Teilzeitfaktor, auf 5 Rappen (wie auf der Abrechnung)
       if (k === 'vollzeitlohn' || k === 'pensum'){
         const vz = k === 'vollzeitlohn' ? v : P.vollzeitlohn;
@@ -833,8 +842,10 @@ function renderParam(){
       }
       S.jahre = Object.assign({}, S.jahre);
       S.jahre[String(Y)] = Object.assign({}, S.jahre[String(Y)], neu);
-      saveSettings(); renderAll(); applyReadOnly();
+      saveSettings(); neuAufbauen();
     });
+    // «Fertig» auf der Tastatur: Feld verlassen, damit die Werte darunter nachziehen
+    el.addEventListener('keydown', ev => { if (ev.key === 'Enter') el.blur(); });
   });
 
   const io = document.getElementById('io');
@@ -909,6 +920,31 @@ function renderAll(){
   renderMonat(); renderJahr(); renderParam(); kopfSetzen();
   if (y) window.scrollTo(0, y);
 }
+/* Neuaufbau nach einer Änderung: nur der sichtbare Screen (die anderen baut zeigeTab()),
+   und erst, wenn kein Feld mehr aktiv ist. Sonst gehen Fokus und Tastatur verloren. */
+let nachholen = false, nachholTimer = null;
+function feldAktiv(){
+  const a = document.activeElement;
+  return !!(a && a.closest && a.closest('#tab-monat, #tab-jahr, #tab-einst') && /INPUT|SELECT|TEXTAREA/.test(a.tagName));
+}
+function neuAufbauen(){
+  nachholen = true;
+  clearTimeout(nachholTimer);
+  // Kurz warten: beim Wechsel ins nächste Feld oder auf einen Knopf darf nichts ersetzt werden
+  nachholTimer = setTimeout(() => {
+    if (!nachholen || feldAktiv()) return;
+    nachholen = false;
+    if (ANSICHT.jahr < minJahr() || ANSICHT.jahrTab < minJahr()){ renderAll(); applyReadOnly(); return; }
+    const y = window.scrollY;
+    if (ANSICHT.tab === 'monat') renderMonat();
+    else if (ANSICHT.tab === 'jahr') renderJahr();
+    else renderParam();
+    kopfSetzen(); applyReadOnly();
+    if (y) window.scrollTo(0, y);
+  }, 300);
+}
+document.addEventListener('focusout', () => { if (nachholen) neuAufbauen(); });
+
 /** Monat-Screen: ein Monat vor oder zurück, über den Jahreswechsel. */
 function monatSchritt(d){
   let m = ANSICHT.monat + d, y = ANSICHT.jahr;
@@ -956,6 +992,7 @@ function zeigeTab(tab){
   Object.keys(TABS).forEach(t => { document.getElementById('tab-'+t).hidden = (t !== tab); });
   kopfSetzen();
   // Beim Wechsel neu rechnen — sonst zeigt die Seite den Stand vor der letzten Eingabe.
+  if (tab === 'monat') renderMonat();
   if (tab === 'jahr')  renderJahr();
   if (tab === 'einst') renderParam();
   applyReadOnly();
@@ -1041,6 +1078,15 @@ function bestaetigen(titel, text, okLabel, gefaehrlich = false){
     sheet.onkeydown = ev => { if (ev.key === 'Escape') sheetFertig(false); };
   });
 }
+
+/* Zurück-Taste und Zurück-Geste von Android (nur dort, im Browser passiert nichts) */
+App.addListener('backButton', () => {
+  const ziel = zurueckZiel({fensterOffen: !!sheetFertig,
+    login: !document.getElementById('login').hidden, tab: ANSICHT.tab});
+  if (ziel === 'fenster') sheetFertig(false);
+  else if (ziel === 'monat') zeigeTab('monat');
+  else App.minimizeApp();
+});
 
 /* Sync-Symbol in der Kopfzeile: nur solange etwas nicht beim Server angekommen ist. */
 const SYNCTEXT = 'Nicht synchronisiert – lokal gesichert.';
@@ -1188,31 +1234,32 @@ function stopSync(){
 function startSync(db){
   DB = db;
   let settingsSeen = false;
-  const refresh = () => {
-    const a = document.activeElement;
-    if (a && a.closest && a.closest('#tab-monat') && /INPUT|SELECT/.test(a.tagName)) return;
-    renderAll(); applyReadOnly();
-  };
-
   subs.push(db.doc('settings/main').onSnapshot(snap => {
     const d = snap.exists ? snap.data() : null;
     if (d && d.S){
+      const vorher = S;
       S = Object.assign({}, DEFAULTS, JSON.parse(JSON.stringify(d.S))); jahrAnsicht();
       if (migrate() && CANWRITE) db.doc('settings/main').set({S}).catch(()=>{});
-      localSave(); refresh();
+      localSave();
+      // Das Echo der eigenen Änderung ändert nichts und baut darum nichts neu auf
+      if (!gleich(vorher, S)) neuAufbauen();
     }
     else if (!settingsSeen && CANWRITE){ db.doc('settings/main').set({S}).catch(()=>{}); }
     settingsSeen = true;
   }, () => setStatus('Parameter konnten nicht geladen werden.')));
 
   subs.push(db.collection('monate').onSnapshot(snap => {
+    let neu = false;
     snap.docChanges().forEach(ch => {
       const ym = ch.doc.id;
       if (PENDING.has(ym)) return;           // eigener ganzer Monat noch unterwegs
       const ents = ch.type === 'removed' ? null : ((ch.doc.data() || {}).entries || {});
+      const vorher = entriesOfMonth(ym);
       uebernimmMonat(E, ym, ents, OFFEN);    // Tage mit eigener offener Änderung bleiben
+      if (!gleich(vorher, entriesOfMonth(ym))) neu = true;
     });
-    localSave(); refresh();
+    localSave();
+    if (neu) neuAufbauen();
   }, () => setStatus('Zeiterfassung konnte nicht geladen werden.')));
 
   subs.push(db.doc('sicherung/auto').onSnapshot(snap => {
@@ -1220,16 +1267,18 @@ function startSync(db){
     if (d && d.ts && (!BACKUP || d.ts > BACKUP.ts)){
       BACKUP = JSON.parse(JSON.stringify(d));
       try { localStorage.setItem(BKKEY, JSON.stringify(BACKUP)); } catch(e){}
-      if (ANSICHT.tab === 'einst') renderParam();
+      if (ANSICHT.tab === 'einst') neuAufbauen();
     }
   }, () => {}));
 
   subs.push(db.collection('abrechnung').onSnapshot(snap => {
+    const vorher = Object.assign({}, A);
     snap.docChanges().forEach(ch => {
       if (ch.type === 'removed') delete A[ch.doc.id];
       else A[ch.doc.id] = Object.assign({}, ch.doc.data());
     });
-    localSave(); refresh();
+    localSave();
+    if (!gleich(vorher, A)) neuAufbauen();
   }, () => {}));
 }
 
@@ -1271,6 +1320,8 @@ onUser(user => {
   stopSync();
   if (!user){ loginZeigen(true); return; }
   loginZeigen(false);
+  const gesperrt = !CANWRITE;
   CANWRITE = true; roGemeldet = false; SYNC.zuruecksetzen();
+  if (gesperrt) renderAll();             // Felder nach Nur-Lesen wieder freigeben
   startSync(fb.db);
 });
