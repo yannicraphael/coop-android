@@ -169,8 +169,7 @@ function renderMonat(){
 
   let h = `<div class="kpis" id="mkpis"></div>
   <div id="mnextjobs"></div>
-  <div class="card"><h2>Zeiterfassung ${MON[ANSICHT.monat]}</h2>
-    <div class="tstat" id="mstat" hidden></div><div class="daygrid" id="mdays">`;
+  <div class="card"><div class="daygrid" id="mdays">`;
 
   const heuteIso = iso(new Date());
   const mk = `${ANSICHT.jahr}-${pad(ANSICHT.monat+1)}`;
@@ -181,19 +180,25 @@ function renderMonat(){
     if (!wochen.length || wochen[wochen.length-1].w !== w) wochen.push({w, tage: []});
     wochen[wochen.length-1].tage.push(t);
   });
-  wochen.forEach(wo => {
-    const a = wo.tage[0].d, z = wo.tage[wo.tage.length-1].d;
-    const offen = gemerkt ? gemerkt.includes(wo.w) : wo.tage.some(t => t.ds === heuteIso);
-    h += `<details class="wk" data-w="${wo.w}"${offen ? ' open' : ''}><summary>`
-      + `<span class="wn">KW ${wo.w}</span><span class="wd">${a.getDate() === z.getDate() ? '' : a.getDate()+'.–'}${z.getDate()}.${pad(ANSICHT.monat+1)}.</span>`
-      + `<span class="ws" id="ws-${wo.w}"></span></summary>`;
-    wo.tage.forEach(t => { h += `<div class="day" id="d-${t.ds}"></div>`; });
-    h += `</details>`;
-  });
-  h += `</div></div>
-  <div class="card"><h2>Lohnberechnung</h2><div class="body"><div class="rows" id="mcalc"></div>
-    <div class="note" id="mtax"></div></div></div>
-  <div class="card"><h2>Arbeitszeit</h2><div class="body"><div class="rows" id="mtime"></div></div></div>`;
+  const spanne = (a, z) =>
+    `${a.getDate() === z.getDate() ? '' : a.getDate()+'.–'}${z.getDate()}.${pad(ANSICHT.monat+1)}.`;
+  const woche = (id, titel, tage, inhalt) => {
+    const offen = gemerkt ? gemerkt.includes(id) : tage.some(t => t.ds === heuteIso);
+    return `<details class="wk" data-w="${id}"${offen ? ' open' : ''}><summary>`
+      + `<span class="wn">${titel}</span><span class="wd">${spanne(tage[0].d, tage[tage.length-1].d)}</span>`
+      + `<span class="ws" id="ws-${id}"></span></summary>${inhalt}</details>`;
+  };
+  const kwHtml = wo => woche(String(wo.w), 'KW ' + wo.w, wo.tage,
+    wo.tage.map(t => `<div class="day${t.ds === heuteIso ? ' heute' : ''}" id="d-${t.ds}"></div>`).join(''));
+  // Laufender Monat: ab zwei früheren Wochen eine Zeile, damit heute sichtbar bleibt (T1)
+  const iHeute = wochen.findIndex(wo => wo.tage.some(t => t.ds === heuteIso));
+  const frueher = iHeute >= 2 ? wochen.slice(0, iHeute) : [];
+  if (frueher.length)
+    h += woche('frueher', 'Frühere Wochen', frueher.flatMap(wo => wo.tage), frueher.map(kwHtml).join(''));
+  h += wochen.slice(frueher.length).map(kwHtml).join('');
+  h += `</div></div>`
+    + klapp('lohnber', 'Lohnberechnung', '<div class="rows" id="mcalc"></div><div class="note" id="mtax"></div>')
+    + klapp('zeit', 'Arbeitszeit', '<div class="rows" id="mtime"></div>');
 
   // Abrechnung pruefen: zu, ausser es gibt im Monat schon Abgleichwerte mit Differenz
   const F = [['abend','Abendstunden'],['nacht','Nachtstunden'],
@@ -257,9 +262,14 @@ function renderMonat(){
     d.querySelector('summary').addEventListener('click', () => {
       // click kommt vor dem Umschalten: neuer Zustand = Gegenteil von jetzt
       setTimeout(() => {
-        ANSICHT.wochen[mk] = [...host.querySelectorAll('details.wk[open]')].map(x => +x.dataset.w);
+        ANSICHT.wochen[mk] = [...host.querySelectorAll('details.wk[open]')].map(x => x.dataset.w);
         renderNaechste();
       }, 0);
+    });
+  });
+  ['lohnber', 'zeit'].forEach(k => {
+    host.querySelector(`details.klapp[data-k="${k}"]`).addEventListener('toggle', ev => {
+      if (ev.target.open) OFFENE_KLAPP.add(k); else OFFENE_KLAPP.delete(k);
     });
   });
   const abrK = host.querySelector('details.klapp[data-k="abr"]');
@@ -441,10 +451,12 @@ function kachelNetto(M){
   const note = M.vorNetto ? `${nb('25.: '+chf(M.vorNetto))} · ${nb('10.: '+chf(M.restNetto))}` : '';
   return kpi('Netto', 'CHF '+chf(M.netto), note);
 }
-/* Kachel Zeitsaldo: vergangen/vollstaendig Monatsende, laufend bis heute, kuenftig Plan; Farbe neutral */
+/* Kachel Zeitsaldo mit Zeitkonto als Unterzeile (T4): vergangen/vollstaendig Monatsende, laufend bis heute, kuenftig Plan; Farbe neutral */
 function kachelSaldo(jahr, mi, heuteIso){
   const k = saldoKachel(jahr, mi, heuteIso);
-  return kpi('Zeitsaldo', k.wert == null ? '–' : sgn(k.wert)+' h', k.notiz);
+  if (k.wert == null) return kpi('Zeitsaldo', '–');
+  const konto = k.notiz === 'bis heute' ? kontoBis(jahr, mi, heuteIso) : zeitkonto(jahr, mi);
+  return kpi('Zeitsaldo', sgn(k.wert)+' h', k.notiz === 'Plan' ? k.notiz : `Konto ${sgn(konto)} h`);
 }
 
 /* Karte Arbeitszeit: alle Zeilen gelten für denselben Zeitraum wie der Saldo darunter.
@@ -479,8 +491,7 @@ function updateMonat(){
   const nb = '\u00a0';
   const gesperrt = M.leer || M.historisch || !CANWRITE;
   const heuteD = new Date(); heuteD.setHours(0,0,0,0);
-  let nErfasst = 0, nOffen = 0, nPruefen = 0;
-  const wsum = {};                       // Kalenderwoche -> {h, fehler}
+  const wsum = {};                       // Kalenderwoche -> {h, f: prüfen, o: offen}
 
   M.tage.forEach(t => {
     const zl = document.getElementById('d-'+t.ds);
@@ -489,14 +500,15 @@ function updateMonat(){
     tagZeichnen(zl, t, z, gesperrt);
     zl.classList.toggle('offen', z.art === 'offen');
     zl.classList.toggle('fehler', z.art === 'fehler');
-    if (z.art === 'erfasst') nErfasst++;
-    if (z.art === 'fehler') nPruefen++;
-    if (z.art === 'offen') nOffen++;
-    const w = kw(t.d);
-    wsum[w] = wsum[w] || {h:0, f:0, o:0};
-    wsum[w].h += t.total + gutschrift(t);
-    if (z.art === 'fehler') wsum[w].f++;
-    if (z.art === 'offen') wsum[w].o++;
+    // Summe der Woche und, falls der Tag darin liegt, von «Frühere Wochen»
+    const ids = [String(kw(t.d))];
+    if (zl.closest('details[data-w="frueher"]')) ids.push('frueher');
+    ids.forEach(w => {
+      wsum[w] = wsum[w] || {h:0, f:0, o:0};
+      wsum[w].h += t.total + gutschrift(t);
+      if (z.art === 'fehler') wsum[w].f++;
+      if (z.art === 'offen') wsum[w].o++;
+    });
   });
   Object.keys(wsum).forEach(w => {
     const el = document.getElementById('ws-'+w);
@@ -505,18 +517,6 @@ function updateMonat(){
     el.innerHTML = (x.f ? `<i class="e">${x.f} prüfen</i>` : '') + (x.o ? `<i class="w">${x.o} offen</i>` : '')
       + `<b>${std(x.h)}${nb}h</b>`;
   });
-
-  // Erfassungsstand
-  const st = document.getElementById('mstat');
-  if (st){
-    if (M.leer || M.historisch){ st.hidden = true; }
-    else {
-      st.hidden = false;
-      st.innerHTML = `<span><b>${nErfasst}</b> von ${M.tage.length} Tagen erfasst</span>`
-        + (nOffen ? `<span class="w">${nOffen} offen</span>` : '')
-        + (nPruefen ? `<span class="e">${nPruefen} prüfen</span>` : '');
-    }
-  }
 
   renderNaechste();
 
@@ -610,7 +610,7 @@ function renderNaechste(){
       if (cnt === 0){
         const zeile = document.getElementById('d-'+ds);
         const woche = zeile && zeile.closest('details.wk');
-        if (woche && woche.open){ ziel.innerHTML = ''; return; }
+        if (woche && woche.open && !woche.parentElement.closest('details:not([open])')){ ziel.innerHTML = ''; return; }
       }
       nx += row(`${WD[d.getDay()].slice(0,2)} ${d.getDate()}.${pad(d.getMonth()+1)}.`
                 + (t.feiertag?` <span class="badge ft">${esc(t.feiertag)}</span>`:''),
@@ -990,7 +990,24 @@ function zuHeute(){
   ANSICHT.jahr = Math.max(minJahr(), h.getFullYear()); ANSICHT.monat = h.getMonth(); ANSICHT.tag = null;
   delete ANSICHT.wochen[`${ANSICHT.jahr}-${pad(ANSICHT.monat+1)}`];   // Woche von heute wieder offen
   zeigeTab('monat');
+  heuteZeigen();
 }
+/** Scrollt nur, wenn der heutige Tag sonst unter der Navigationsleiste läge (T1). */
+function heuteZeigen(){
+  const el = document.querySelector('.day.heute');
+  if (!el) return;
+  const zuTief = el.getBoundingClientRect().bottom + 8
+    - document.querySelector('nav.bnav').getBoundingClientRect().top;
+  if (zuTief > 0) window.scrollBy(0, zuTief);
+}
+/* App am nächsten Tag wieder geöffnet: «heute» stimmt sonst nicht mehr */
+let standTag = iso(new Date());
+document.addEventListener('visibilitychange', () => {
+  const h = iso(new Date());
+  if (document.hidden || h === standTag || feldAktiv()) return;
+  standTag = h;
+  if (ANSICHT.tab === 'monat') zuHeute(); else neuAufbauen();
+});
 /** Monat-Screen: ein Monat vor oder zurück, über den Jahreswechsel. */
 function monatSchritt(d){
   let m = ANSICHT.monat + d, y = ANSICHT.jahr;
@@ -1029,6 +1046,7 @@ const schritt = d => (ANSICHT.tab === 'monat' ? monatSchritt(d) : jahrTabSchritt
 
 /** Navigationsleiste setzen und Sektion zeigen. */
 function zeigeTab(tab){
+  if (tab !== 'monat') ANSICHT.tag = null;
   ANSICHT.tab = tab;
   document.querySelectorAll('nav.bnav button').forEach(b => {
     const an = b.dataset.tab === tab;
@@ -1269,6 +1287,8 @@ localLoad();
 migrate();
 pruneAlt();
 renderAll();
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+heuteZeigen();
 
 
 /* ------------------------------------------------ Anmeldung und Synchronisation */

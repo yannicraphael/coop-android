@@ -116,6 +116,8 @@ details.klapp > summary::before{content:'';width:7px;height:7px;border-right:2px
 details.klapp[open] > summary::before{transform:rotate(45deg)}
 details.klapp[open] > summary{border-bottom:1px solid var(--line)}
 details.klapp > .body{padding:var(--sp-2) var(--sp-3)}
+/* Blöcke direkt im Monat und im Jahr stehen wie Karten */
+#tab-monat > details.klapp,#tab-jahr > details.klapp{border-radius:var(--radius);margin:0 0 14px}
 .konto{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap}
 .konto #konto{min-width:0;overflow-wrap:anywhere}
 
@@ -207,15 +209,14 @@ details.wk .ws i{font-style:normal;font-size:var(--t1);font-weight:600}
 details.wk .ws i.w{color:var(--warn)} details.wk .ws i.e{color:var(--bad)}
 details.wk .day:last-child{border-bottom:0}
 details.wk[open] > summary{border-bottom:1px solid var(--line)}
-/* Erfassungsstand und Hinweise */
-.tstat{display:flex;flex-wrap:wrap;gap:2px 14px;padding:9px 12px;
-  border-bottom:1px solid var(--line);font-size:var(--t1);color:var(--muted);
-  font-variant-numeric:tabular-nums}
-.tstat b{color:var(--text);font-weight:600}
-.tstat .w{color:var(--warn);font-weight:600}
-.tstat .e{color:var(--bad);font-weight:600}
 .day.offen{box-shadow:inset 3px 0 0 var(--warn)}
 .day.fehler{box-shadow:inset 3px 0 0 var(--bad)}
+/* Heute: Balken und getönte Zeile (T1); der Balken von «offen»/«prüfen» geht vor */
+.day.heute{background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.day.heute:not(.offen,.fehler){box-shadow:inset 4px 0 0 var(--accent)}
+.day.heute .dt,.day.heute .dt b{color:var(--nav-on)}
+/* «Frühere Wochen»: die einzelnen Wochen darin leicht eingerückt */
+details.wk details.wk > summary{padding-left:var(--sp-6)}
 
 .badge{display:inline-block;font-size:var(--t1);line-height:1.5;padding:0 7px;border-radius:5px;
   background:var(--mid);color:var(--on-navy);vertical-align:middle;white-space:nowrap}
