@@ -2,6 +2,12 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 27.12.2026 – Look «Warm & persönlich», Zeiterfassung B1
+Yannic hat Richtung B aus `docs/audit-2026-12-look.md` gewählt. Alle Schichten haben dieselbe Farbe, weil die Uhrzeit schon sagt, ob früh oder spät. Der Pfeil ↧ weicht einer gestrichelten Pille mit «+»; ein Tipp auf den Tag öffnet eine Auswahl mit den üblichen Schichten (ersetzt das Aufklappen in der Liste). Welche Schicht vorgeschlagen wird, bleibt gleich (Entscheid vom 26.12.2026). Umsetzung nach `docs/brief-look.md`.
+
+## 27.12.2026 – Farbwelten entfallen
+Die sechs Farbwelten in den Einstellungen kommen weg, es bleibt eine Palette mit System, Hell und Dunkel. Grund: Der neue Look hat eine eigene Farbstimmung, die Auswahl braucht es nicht mehr.
+
 ## 27.12.2026 – UI-Audit: alles umsetzen
 Yannic hat alle Befunde UI1–UI16 aus `docs/audit-2026-12-ui.md` gewählt (Backlog 13–23), dazu kurze Einblendungen für Dialog, Kurzmeldung, Klappblöcke und Tabwechsel. Der Monatswechsel bleibt ohne Bewegung. Umsetzung in 12 Schritten nach `docs/brief-ui.md`, ohne Änderung an Daten oder Rechnung.
 
