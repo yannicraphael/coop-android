@@ -9,6 +9,7 @@ import { laden, aktiviere, P, pad, iso, kw, hhmm, addDays, feiertage, r5,
 import { DEFAULTS, migriere, leseParameter } from './parameter.js';
 import { gleich, ymOf, tagWert, uebernimmMonat, letzteSchicht } from './tage.js';
 import { syncWaechter } from './sync.js';
+import { offeneWochen } from './wochen.js';
 import { leseBetrag } from './betrag.js';
 import { parameterSicherungFaellig, GRUND_PARAMETER, abrechnungsMonate } from './sicherung.js';
 
@@ -182,10 +183,11 @@ function renderMonat(){
     if (!wochen.length || wochen[wochen.length-1].w !== w) wochen.push({w, tage: []});
     wochen[wochen.length-1].tage.push(t);
   });
+  const standard = offeneWochen(wochen, heuteIso);   // laufende Woche, ab Freitag auch die nächste
   const spanne = (a, z) =>
     `${a.getDate() === z.getDate() ? '' : a.getDate()+'.–'}${z.getDate()}.${pad(ANSICHT.monat+1)}.`;
   const woche = (id, titel, tage, inhalt) => {
-    const offen = gemerkt ? gemerkt.includes(id) : tage.some(t => t.ds === heuteIso);
+    const offen = gemerkt ? gemerkt.includes(id) : standard.has(id);
     return `<details class="wk" data-w="${id}"${offen ? ' open' : ''}><summary>`
       + `<span class="wn">${titel}</span><span class="wd">${spanne(tage[0].d, tage[tage.length-1].d)}</span>`
       + `<span class="ws" id="ws-${id}"></span></summary>${inhalt}</details>`;
@@ -205,12 +207,12 @@ function renderMonat(){
   // Abrechnung pruefen: zu, ausser es gibt im Monat schon Abgleichwerte mit Differenz
   const F = [['abend','Abendstunden'],['nacht','Nachtstunden'],
              ['soft','Sonntagsstunden'],['brutto','Bruttolohn'],['netto','Nettolohn'],
-             ['vor','Vorauszahlung'],['konto','Zeitsaldo']];
+             ['vor','Vorauszahlung'],['konto','Zeitkonto']];
   // Tabelle: Posten | App | Abrechnung (Feld) | Status (✓ oder Differenz)
   let ab = `<table class="abr"><thead><tr><th scope="col">Posten</th><th scope="col">App</th>
       <th scope="col">Abrechnung</th><th scope="col"><span class="sr">Differenz</span></th></tr></thead><tbody>
-    <tr><th scope="row">Abs.Entsch. Ferien / Feiertage</th><td class="app">–</td>
-      <td class="feld"><input class="inp" type="text" inputmode="decimal" id="fent" aria-label="Abs.Entsch. Ferien / Feiertage" placeholder="0.00"></td><td class="st"></td></tr>`;
+    <tr><th scope="row">Abs.Entsch. Ferien</th><td class="app">–</td>
+      <td class="feld"><input class="inp" type="text" inputmode="decimal" id="fent" aria-label="Abs.Entsch. Ferien / Feiertage" placeholder="–"></td><td class="st"></td></tr>`;
   F.forEach(([k,l]) => {
     // Zeitsaldo als Text: Coop schreibt das Minus hinten («12.60-»), die Zahlentastatur hat oft keins
     const im = k === 'konto' ? 'text' : 'decimal';
@@ -219,8 +221,14 @@ function renderMonat(){
       <td class="st"><span id="ad-${k}"></span></td></tr>`;
   });
   ab += `</tbody></table>`;
-  const abrZu = ABR_ZU.has(mk);
-  h += klapp('abr', 'Abrechnung prüfen', ab, !abrZu && abgleich(M, A[mk]).diff);
+  // Offen bei Abweichung oder im Vormonat, solange nichts eingetragen ist; künftige Monate ohne Block (UI8)
+  const h0 = new Date(), jetztMk = `${h0.getFullYear()}-${pad(h0.getMonth()+1)}`;
+  const vorMk = h0.getMonth() === 0 ? `${h0.getFullYear()-1}-12` : `${h0.getFullYear()}-${pad(h0.getMonth())}`;
+  const leerAbr = !Object.values(A[mk] || {}).some(v => v != null && v !== '')
+    && !(S.ferienEntsch && S.ferienEntsch[mk]);
+  if (mk <= jetztMk)
+    h += klapp('abr', 'Abrechnung prüfen', ab,
+      !ABR_ZU.has(mk) && (abgleich(M, A[mk]).diff || (mk === vorMk && leerAbr)));
 
   const host = document.getElementById('tab-monat');
   host.innerHTML = h;
@@ -333,6 +341,7 @@ function tagZeichnen(zl, t, z, gesperrt){
       zl.querySelectorAll('[data-t]').forEach(b =>
         b.setAttribute('aria-pressed', b.dataset.t === t.typ ? 'true' : 'false'));
       zl.querySelectorAll('input.t').forEach(i => { i.disabled = t.typ !== 'arbeit'; });
+      zl.querySelector('.zeiten').hidden = t.typ !== 'arbeit';
       return;
     }
     const ent = E[t.ds] || {}, zu = t.typ !== 'arbeit' ? ' disabled' : '';
@@ -341,7 +350,7 @@ function tagZeichnen(zl, t, z, gesperrt){
     zl.dataset.auf = '1'; zl._h = null;
     zl.innerHTML = `<button class="kopfz" data-zu aria-expanded="true"><span class="dt"><b>${wt}</b> ${dat}</span>`
       + `<span class="mi">${t.feiertag ? `<small>${esc(t.feiertag)}</small>` : ''}</span><span class="out">${out}</span></button>
-      <div class="zeiten">${feld('v','Beginn')}<span>–</span>${feld('b','Ende')}</div>
+      <div class="zeiten"${zu ? ' hidden' : ''}>${feld('v','Beginn')}<span>–</span>${feld('b','Ende')}</div>
       <div class="arten" role="group" aria-label="Art ${dat}">${ARTEN.map(([k,l]) =>
         `<button data-t="${k}" aria-pressed="${k === t.typ}">${l}</button>`).join('')}</div>`;
     felderVerbinden(zl);
@@ -371,8 +380,18 @@ function tagOeffnen(ds, fokus){
   if (a && a.matches && a.matches('#mdays input')) a.blur();      // Eingabe zuerst übernehmen
   ANSICHT.tag = ds;
   updateMonat();
-  const f = ds && fokus && document.querySelector(`#d-${CSS.escape(ds)} input.t[data-f="v"]:not(:disabled)`);
-  if (f) f.focus();
+  if (!ds) return;
+  const zl = document.getElementById('d-' + ds);
+  const f = fokus && zl && zl.querySelector('input.t[data-f="v"]:not(:disabled)');
+  if (f) f.focus({preventScroll: true});
+  sichtbarMachen(zl);
+  // Die Tastatur geht verzögert auf: dann nochmals nachziehen
+  if (f && window.visualViewport){
+    const nach = () => { window.visualViewport.removeEventListener('resize', nach);
+      if (ANSICHT.tag === ds) sichtbarMachen(document.getElementById('d-' + ds)); };
+    window.visualViewport.addEventListener('resize', nach);
+    setTimeout(() => window.visualViewport.removeEventListener('resize', nach), 1500);
+  }
 }
 /** Eintrag eines Tages ersetzen, mit «Rückgängig» in der Kurzmeldung. */
 function tagSetzen(ds, neu, meldung){
@@ -402,7 +421,8 @@ function tagKlick(ev){
     if (art === 'arbeit'){
       tagSetzen(ds, Object.assign({}, ent, {t: 'arbeit', v: '', b: ''}));
       const f = zl.querySelector('input.t[data-f="v"]');
-      if (f) f.focus();
+      if (f) f.focus({preventScroll: true});
+      sichtbarMachen(zl);
       return;
     }
     tagOeffnen(null);                     // Ferien, Krank, Frei, Unbez.: fertig, Zeile schliessen
@@ -450,7 +470,9 @@ function felderVerbinden(zl){
 function kachelNetto(M){
   if (M.leer) return kpi('Netto', '–');
   const nb = s => s.replace(/ /g, '\u00a0');   // umbrechen nur zwischen 25. und 10.
-  const note = M.vorNetto ? `${nb('25.: '+chf(M.vorNetto))} · ${nb('10.: '+chf(M.restNetto))}` : '';
+  // Restzahlung 0 nicht zeigen (UI13)
+  const note = !M.vorNetto ? '' : nb('25.: '+chf(M.vorNetto))
+    + (Math.abs(M.restNetto) >= 0.005 ? ` · ${nb('10.: '+chf(M.restNetto))}` : '');
   return kpi('Netto', 'CHF '+chf(M.netto), note);
 }
 /* Kachel Zeitsaldo mit Zeitkonto als Unterzeile (T4): vergangen/vollstaendig Monatsende, laufend bis heute, kuenftig Plan; Farbe neutral */
@@ -517,7 +539,7 @@ function updateMonat(){
     if (!el) return;
     const x = wsum[w];
     el.innerHTML = (x.f ? `<i class="e">${x.f} prüfen</i>` : '') + (x.o ? `<i class="w">${x.o} offen</i>` : '')
-      + `<b>${std(x.h)}${nb}h</b>`;
+      + (x.h ? `<b>${std(x.h)}${nb}h</b>` : '<b class="muted">–</b>');   // leere Woche (UI12)
   });
 
   renderNaechste();
@@ -574,7 +596,7 @@ function updateMonat(){
   Object.keys(vals).forEach(k => {
     const {calc, fmt, diff} = vals[k];
     const c = document.getElementById('ac-'+k), dEl = document.getElementById('ad-'+k);
-    if (c) c.textContent = fmt(calc);
+    if (c) c.textContent = k === 'konto' && calc != null ? sgn(calc) : fmt(calc);
     if (!dEl) return;
     if (diff === null){ dEl.textContent = ''; dEl.className = ''; return; }
     if (Math.abs(diff) < 0.005){
@@ -614,14 +636,15 @@ function renderNaechste(){
         const woche = zeile && zeile.closest('details.wk');
         if (woche && woche.open && !woche.parentElement.closest('details:not([open])')){ ziel.innerHTML = ''; return; }
       }
-      nx += row(`${WD[d.getDay()].slice(0,2)} ${d.getDate()}.${pad(d.getMonth()+1)}.`
-                + (t.feiertag?` <span class="badge ft">${esc(t.feiertag)}</span>`:''),
-                `${en.v}–${en.b}`, `${std(t.total)} h`);
+      // Aufbau wie die Tageszeile: Datum, Zeit, Stunden rechts (UI6)
+      nx += `<div class="day"><div class="zeile"><span class="dt"><b>${WD[d.getDay()].slice(0,2)}</b> ${d.getDate()}.${pad(d.getMonth()+1)}.</span>`
+        + `<span class="mi">${en.v}–${en.b}${t.feiertag ? `<small>${esc(t.feiertag)}</small>` : ''}</span>`
+        + `<span class="out"><b>${std(t.total)}\u00a0h</b></span></div></div>`;
       cnt++;
     }
   }
   ziel.innerHTML = nx
-    ? `<div class="card"><h2>Nächste Einsätze</h2><div class="body"><div class="rows">${nx}</div></div></div>`
+    ? `<div class="card naechste"><h2>Nächste Einsätze</h2><div class="daygrid">${nx}</div></div>`
     : '';
 }
 
@@ -666,7 +689,7 @@ function renderJahr(){
   let bis = -1;
   for (let i = 0; i < 12; i++) if (zaehltMonat(Y, i)) bis = i;
   let h = `<div class="kpis">
-    ${bis >= 0 ? kpi('Netto inkl. '+MK[bis], 'CHF '+chf(J.netto)) : kpi('Netto', '–')}
+    ${bis >= 0 ? kpi(bis === 11 ? 'Netto '+Y : 'Netto bis '+MON[bis], 'CHF '+chf(J.netto)) : kpi('Netto', '–')}
     ${konto != null ? kpi('Zeitkonto', sgn(konto)+' h', 'Ende '+MK[kmi]) : ''}
   </div>`;
 
@@ -719,7 +742,7 @@ function ferienHtml(Y, J){
   const quote = Math.min(100, anspruchT ? J.ferienTage/anspruchT*100 : 0);
   const zahl = n => n.toLocaleString('de-CH').replace('-', '−');
   const tage = n => zahl(n) + (n === 1 ? ' Tag' : ' Tage');
-  return `<div class="card"><h2>Ferien ${Y}</h2><div class="body"><div class="rows">
+  return `<div class="card ferien"><h2>Ferien ${Y}</h2><div class="body"><div class="rows">
     ${row('Bezogen', `${zahl(J.ferienTage)} von ${zahl(anspruchT)} Tagen`)}
     ${row('Rest', tage(restT), std(restT*tag)+' h', restT<0?'neg':'', true)}
   </div>
@@ -982,11 +1005,17 @@ function zuHeute(){
   heuteZeigen();
 }
 /** Scrollt nur, wenn der heutige Tag sonst unter der Navigationsleiste läge (T1). */
-function heuteZeigen(){
-  const el = document.querySelector('.day.heute');
+function heuteZeigen(){ sichtbarMachen(document.querySelector('.day.heute')); }
+/** Scrollt, bis el ganz über der Navigationsleiste (bzw. der Tastatur) steht (T1, UI3). */
+function sichtbarMachen(el){
   if (!el) return;
-  const zuTief = el.getBoundingClientRect().bottom + 8
-    - document.querySelector('nav.bnav').getBoundingClientRect().top;
+  let unten = document.querySelector('nav.bnav').getBoundingClientRect().top;
+  const vv = window.visualViewport;
+  if (vv && vv.height < window.innerHeight - 1) unten = Math.min(unten, vv.offsetTop + vv.height);
+  const r = el.getBoundingClientRect();
+  const kopf = document.querySelector('header.top').getBoundingClientRect().bottom;
+  // nie so weit, dass der Kopf der Zeile unter der Kopfzeile verschwindet
+  const zuTief = Math.min(r.bottom + 8 - unten, r.top - kopf - 8);
   if (zuTief > 0) window.scrollBy(0, zuTief);
 }
 /* App am nächsten Tag wieder geöffnet: «heute» stimmt sonst nicht mehr */

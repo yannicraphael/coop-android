@@ -2,6 +2,10 @@
 
 Neueste oben. Offene Punkte: `docs/backlog.md`.
 
+- [x] Abrechnung prüfen: Umbruch nur zwischen Wörtern, Platzhalter «–», Zeile «Zeitkonto» mit Vorzeichen, im Vormonat offen bis Werte drin sind, in künftigen Monaten weg (UI8, Punkt 20).
+- [x] Höchstens eine dicke Summenlinie pro Block, Ferien mit dünner Linie (UI7, Punkt 19).
+- [x] Ab Freitag ist die Folgewoche offen; «Nächste Einsätze» im Aufbau der Tageszeilen (UI6, Punkt 18). Leere Wochen zeigen «–», Kachel Netto ohne «10.: 0.00», Jahr mit Titel «Netto bis …» und ruhigem Tabellenkopf (UI12–UI14).
+- [x] Geöffneter Tag steht ganz über der Leiste, Zeitfelder nur bei «Arbeit», Pfeil zum Schliessen (UI3, Punkt 15).
 - [x] Dialog von unten mit Griff, gleich breiten Knöpfen und rot gefüllter gefährlicher Aktion (UI5, Punkt 17).
 - [x] Kurze Einblendungen für Dialog, Kurzmeldung, Klappblöcke und Tabwechsel, aus bei «Animationen entfernen» (UI4, Punkt 16).
 - [x] Tipp-Feedback auf Knöpfen, Zeilen und Navigation statt Android-Rechteck (UI2, Punkt 14).

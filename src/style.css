@@ -213,6 +213,10 @@ details.klapp > .body{padding:var(--sp-2) var(--sp-3)}
 .day .knoepfe button{border-color:var(--muted)}
 .day .knoepfe .vor{flex:1 1 auto;min-width:0;padding:0 var(--sp-1)}
 .day .zeiten{display:flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-3)}
+.day .zeiten[hidden]{display:none}
+/* Offene Zeile: Pfeil nach oben rechts zeigt, dass der Kopf sie schliesst (UI3) */
+.day .kopfz::after{content:'';margin-left:var(--sp-2);width:7px;height:7px;border-left:2px solid var(--muted);
+  border-top:2px solid var(--muted);transform:translateY(2px) rotate(45deg);flex:0 0 auto}
 .day .zeiten input.t{width:92px;min-height:var(--touch)}
 .day .arten{display:flex;gap:6px;padding:var(--sp-2) var(--sp-3) var(--sp-3)}
 .day .arten button{flex:1 1 0;min-width:0;padding:0;font-size:var(--t1)}
@@ -419,3 +423,15 @@ nav.bnav button:active{background-color:var(--druck)}
 @keyframes einblenden{from{opacity:0}}
 details.ein[open] > :not(summary){animation:einblenden var(--dauer-s) linear}
 section.ein{animation:einblenden var(--dauer-s) linear}
+
+/* Summenlinien (UI7): höchstens eine dicke Linie pro Block, nicht zuoberst und nicht doppelt */
+.rows > .row.sum:first-child > *,.row.sum + .row.sum > *{border-top:0;margin-top:0;padding-top:6px}
+.ferien .row.sum > *{border-top:1px solid var(--line);margin-top:0;padding-top:6px}
+/* «Nächste Einsätze» wie die Tageszeilen (UI6) */
+.card.naechste > h2{padding-bottom:var(--sp-1)}
+/* Abrechnung prüfen: Umbruch nur zwischen Wörtern (UI8) */
+table.abr tbody th{hyphens:manual;-webkit-hyphens:manual}
+/* Jahr: Tabellenkopf ohne Fläche, Monate in Grundschrift (UI14) */
+table.yr thead th,table.yr thead th:first-child{background:transparent}
+table.yr.mon{font-size:var(--t3)}
+.naechste .day .dt{width:auto;min-width:76px}
