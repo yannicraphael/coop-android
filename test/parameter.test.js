@@ -89,4 +89,12 @@ describe('leseParameter', () => {
     expect(leseParameter('dreizehnterMonat', '11')).toBe(11);
     expect(leseParameter('dreizehnterMonat', '13')).toBeNull();
   });
+  it('liest das Anzeigeformat mit Apostroph, Leerzeichen und Komma (UI10)', () => {
+    expect(leseParameter('vollzeitlohn', "4'500.00")).toBe(4500);
+    expect(leseParameter('vollzeitlohn', '4’500.05')).toBe(4500.05);
+    expect(leseParameter('pkSchwelle', ' 22 680.00 ')).toBe(22680);
+    expect(leseParameter('pause', '0,75')).toBe(0.75);
+    expect(leseParameter('ahv', '5,30', true)).toBeCloseTo(0.053, 10);
+    expect(leseParameter('vollzeitlohn', "4'5x0")).toBeNull();
+  });
 });

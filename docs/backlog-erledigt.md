@@ -2,6 +2,17 @@
 
 Neueste oben. Offene Punkte: `docs/backlog.md`.
 
+- [x] Anmeldeseite mit Icon, ohne doppeltes «Anmelden»; Farbvorschau mit sichtbaren Feldern (UI15, UI16, Punkt 23).
+- [x] Parameterfelder im App-Format (4'500.00), Eingabe mit Apostroph oder Komma, Ergebnisse bündig (UI10, Punkt 22).
+- [x] Daten als Listenzeilen, «Jahr leeren» rot zuunterst, Export und Import im Dialog (UI9, Punkt 21).
+- [x] Abrechnung prüfen: Umbruch nur zwischen Wörtern, Platzhalter «–», Zeile «Zeitkonto» mit Vorzeichen, im Vormonat offen bis Werte drin sind, in künftigen Monaten weg (UI8, Punkt 20).
+- [x] Höchstens eine dicke Summenlinie pro Block, Ferien mit dünner Linie (UI7, Punkt 19).
+- [x] Ab Freitag ist die Folgewoche offen; «Nächste Einsätze» im Aufbau der Tageszeilen (UI6, Punkt 18). Leere Wochen zeigen «–», Kachel Netto ohne «10.: 0.00», Jahr mit Titel «Netto bis …» und ruhigem Tabellenkopf (UI12–UI14).
+- [x] Geöffneter Tag steht ganz über der Leiste, Zeitfelder nur bei «Arbeit», Pfeil zum Schliessen (UI3, Punkt 15).
+- [x] Dialog von unten mit Griff, gleich breiten Knöpfen und rot gefüllter gefährlicher Aktion (UI5, Punkt 17).
+- [x] Kurze Einblendungen für Dialog, Kurzmeldung, Klappblöcke und Tabwechsel, aus bei «Animationen entfernen» (UI4, Punkt 16).
+- [x] Tipp-Feedback auf Knöpfen, Zeilen und Navigation statt Android-Rechteck (UI2, Punkt 14).
+- [x] Dunkelmodus: Hauptknöpfe, Auswahl und Kopfzeile gut sichtbar, «Rückgängig» lesbar (UI1, UI11, Punkt 13).
 - [x] Einstellungen auf einem Bildschirm: Darstellung und Daten zugeklappt, Export als normaler Knopf, «Datei wählen» erst beim Import, Abmelden fragt nach (T6, G10, Punkt 7).
 - [x] «Jahr» ohne doppelte Zahlen: Tippen auf einen Monat öffnet ihn, Ferien in zwei Zeilen, Krankheit nur wenn vorhanden, Brutto und Abzüge zugeklappt; «Bezug nach Monat» entfällt (T5, Punkt 6).
 - [x] Heute ist markiert und beim Öffnen sichtbar, frühere Wochen des laufenden Monats stehen in einer Zeile, Titel und Zählzeile entfallen (T1, Punkt 2). Lohnberechnung und Arbeitszeit zugeklappt, Zeitkonto in der Kachel Zeitsaldo (T4, Punkt 3).

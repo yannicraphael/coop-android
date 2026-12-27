@@ -87,7 +87,8 @@ const NIE_NULL = new Set(['vollzeitlohn', 'pensum', 'wochenstunden', 'lohnzahlun
 /** Eingabe eines Lohnparameters lesen. Leer, keine Zahl, negativ, über 100 % oder
     unerlaubt 0: null (= nicht speichern). Prozentwerte kommen als Anteil zurück. */
 export function leseParameter(key, roh, prozent){
-  const text = String(roh == null ? '' : roh).trim();
+  // «4'500.00» und «4500,5» wie in der Anzeige (UI10)
+  const text = String(roh == null ? '' : roh).replace(/['’\s]/g, '').replace(',', '.');
   if (!text) return null;
   const v = Number(text);
   if (!Number.isFinite(v) || v < 0) return null;

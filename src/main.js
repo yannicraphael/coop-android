@@ -9,6 +9,7 @@ import { laden, aktiviere, P, pad, iso, kw, hhmm, addDays, feiertage, r5,
 import { DEFAULTS, migriere, leseParameter } from './parameter.js';
 import { gleich, ymOf, tagWert, uebernimmMonat, letzteSchicht } from './tage.js';
 import { syncWaechter } from './sync.js';
+import { offeneWochen } from './wochen.js';
 import { leseBetrag } from './betrag.js';
 import { parameterSicherungFaellig, GRUND_PARAMETER, abrechnungsMonate } from './sicherung.js';
 
@@ -55,7 +56,7 @@ function applyTheme(){
   r.setAttribute('data-theme', dunkel ? 'dark' : 'light');
   Object.keys(p).forEach(k => r.style.setProperty('--' + k, p[k]));
   const m = document.getElementById('tc');
-  if (m) m.setAttribute('content', p.navy);
+  if (m) m.setAttribute('content', dunkel ? p.surface : p.navy);   // Statusleiste wie die Kopfzeile
 }
 function renderDarstellung(){
   const dunkel = istDunkel();
@@ -182,10 +183,11 @@ function renderMonat(){
     if (!wochen.length || wochen[wochen.length-1].w !== w) wochen.push({w, tage: []});
     wochen[wochen.length-1].tage.push(t);
   });
+  const standard = offeneWochen(wochen, heuteIso);   // laufende Woche, ab Freitag auch die nächste
   const spanne = (a, z) =>
     `${a.getDate() === z.getDate() ? '' : a.getDate()+'.–'}${z.getDate()}.${pad(ANSICHT.monat+1)}.`;
   const woche = (id, titel, tage, inhalt) => {
-    const offen = gemerkt ? gemerkt.includes(id) : tage.some(t => t.ds === heuteIso);
+    const offen = gemerkt ? gemerkt.includes(id) : standard.has(id);
     return `<details class="wk" data-w="${id}"${offen ? ' open' : ''}><summary>`
       + `<span class="wn">${titel}</span><span class="wd">${spanne(tage[0].d, tage[tage.length-1].d)}</span>`
       + `<span class="ws" id="ws-${id}"></span></summary>${inhalt}</details>`;
@@ -205,12 +207,12 @@ function renderMonat(){
   // Abrechnung pruefen: zu, ausser es gibt im Monat schon Abgleichwerte mit Differenz
   const F = [['abend','Abendstunden'],['nacht','Nachtstunden'],
              ['soft','Sonntagsstunden'],['brutto','Bruttolohn'],['netto','Nettolohn'],
-             ['vor','Vorauszahlung'],['konto','Zeitsaldo']];
+             ['vor','Vorauszahlung'],['konto','Zeitkonto']];
   // Tabelle: Posten | App | Abrechnung (Feld) | Status (✓ oder Differenz)
   let ab = `<table class="abr"><thead><tr><th scope="col">Posten</th><th scope="col">App</th>
       <th scope="col">Abrechnung</th><th scope="col"><span class="sr">Differenz</span></th></tr></thead><tbody>
-    <tr><th scope="row">Abs.Entsch. Ferien / Feiertage</th><td class="app">–</td>
-      <td class="feld"><input class="inp" type="text" inputmode="decimal" id="fent" aria-label="Abs.Entsch. Ferien / Feiertage" placeholder="0.00"></td><td class="st"></td></tr>`;
+    <tr><th scope="row">Abs.Entsch. Ferien</th><td class="app">–</td>
+      <td class="feld"><input class="inp" type="text" inputmode="decimal" id="fent" aria-label="Abs.Entsch. Ferien / Feiertage" placeholder="–"></td><td class="st"></td></tr>`;
   F.forEach(([k,l]) => {
     // Zeitsaldo als Text: Coop schreibt das Minus hinten («12.60-»), die Zahlentastatur hat oft keins
     const im = k === 'konto' ? 'text' : 'decimal';
@@ -219,8 +221,14 @@ function renderMonat(){
       <td class="st"><span id="ad-${k}"></span></td></tr>`;
   });
   ab += `</tbody></table>`;
-  const abrZu = ABR_ZU.has(mk);
-  h += klapp('abr', 'Abrechnung prüfen', ab, !abrZu && abgleich(M, A[mk]).diff);
+  // Offen bei Abweichung oder im Vormonat, solange nichts eingetragen ist; künftige Monate ohne Block (UI8)
+  const h0 = new Date(), jetztMk = `${h0.getFullYear()}-${pad(h0.getMonth()+1)}`;
+  const vorMk = h0.getMonth() === 0 ? `${h0.getFullYear()-1}-12` : `${h0.getFullYear()}-${pad(h0.getMonth())}`;
+  const leerAbr = !Object.values(A[mk] || {}).some(v => v != null && v !== '')
+    && !(S.ferienEntsch && S.ferienEntsch[mk]);
+  if (mk <= jetztMk)
+    h += klapp('abr', 'Abrechnung prüfen', ab,
+      !ABR_ZU.has(mk) && (abgleich(M, A[mk]).diff || (mk === vorMk && leerAbr)));
 
   const host = document.getElementById('tab-monat');
   host.innerHTML = h;
@@ -333,6 +341,7 @@ function tagZeichnen(zl, t, z, gesperrt){
       zl.querySelectorAll('[data-t]').forEach(b =>
         b.setAttribute('aria-pressed', b.dataset.t === t.typ ? 'true' : 'false'));
       zl.querySelectorAll('input.t').forEach(i => { i.disabled = t.typ !== 'arbeit'; });
+      zl.querySelector('.zeiten').hidden = t.typ !== 'arbeit';
       return;
     }
     const ent = E[t.ds] || {}, zu = t.typ !== 'arbeit' ? ' disabled' : '';
@@ -341,7 +350,7 @@ function tagZeichnen(zl, t, z, gesperrt){
     zl.dataset.auf = '1'; zl._h = null;
     zl.innerHTML = `<button class="kopfz" data-zu aria-expanded="true"><span class="dt"><b>${wt}</b> ${dat}</span>`
       + `<span class="mi">${t.feiertag ? `<small>${esc(t.feiertag)}</small>` : ''}</span><span class="out">${out}</span></button>
-      <div class="zeiten">${feld('v','Beginn')}<span>–</span>${feld('b','Ende')}</div>
+      <div class="zeiten"${zu ? ' hidden' : ''}>${feld('v','Beginn')}<span>–</span>${feld('b','Ende')}</div>
       <div class="arten" role="group" aria-label="Art ${dat}">${ARTEN.map(([k,l]) =>
         `<button data-t="${k}" aria-pressed="${k === t.typ}">${l}</button>`).join('')}</div>`;
     felderVerbinden(zl);
@@ -371,8 +380,18 @@ function tagOeffnen(ds, fokus){
   if (a && a.matches && a.matches('#mdays input')) a.blur();      // Eingabe zuerst übernehmen
   ANSICHT.tag = ds;
   updateMonat();
-  const f = ds && fokus && document.querySelector(`#d-${CSS.escape(ds)} input.t[data-f="v"]:not(:disabled)`);
-  if (f) f.focus();
+  if (!ds) return;
+  const zl = document.getElementById('d-' + ds);
+  const f = fokus && zl && zl.querySelector('input.t[data-f="v"]:not(:disabled)');
+  if (f) f.focus({preventScroll: true});
+  sichtbarMachen(zl);
+  // Die Tastatur geht verzögert auf: dann nochmals nachziehen
+  if (f && window.visualViewport){
+    const nach = () => { window.visualViewport.removeEventListener('resize', nach);
+      if (ANSICHT.tag === ds) sichtbarMachen(document.getElementById('d-' + ds)); };
+    window.visualViewport.addEventListener('resize', nach);
+    setTimeout(() => window.visualViewport.removeEventListener('resize', nach), 1500);
+  }
 }
 /** Eintrag eines Tages ersetzen, mit «Rückgängig» in der Kurzmeldung. */
 function tagSetzen(ds, neu, meldung){
@@ -402,7 +421,8 @@ function tagKlick(ev){
     if (art === 'arbeit'){
       tagSetzen(ds, Object.assign({}, ent, {t: 'arbeit', v: '', b: ''}));
       const f = zl.querySelector('input.t[data-f="v"]');
-      if (f) f.focus();
+      if (f) f.focus({preventScroll: true});
+      sichtbarMachen(zl);
       return;
     }
     tagOeffnen(null);                     // Ferien, Krank, Frei, Unbez.: fertig, Zeile schliessen
@@ -450,7 +470,9 @@ function felderVerbinden(zl){
 function kachelNetto(M){
   if (M.leer) return kpi('Netto', '–');
   const nb = s => s.replace(/ /g, '\u00a0');   // umbrechen nur zwischen 25. und 10.
-  const note = M.vorNetto ? `${nb('25.: '+chf(M.vorNetto))} · ${nb('10.: '+chf(M.restNetto))}` : '';
+  // Restzahlung 0 nicht zeigen (UI13)
+  const note = !M.vorNetto ? '' : nb('25.: '+chf(M.vorNetto))
+    + (Math.abs(M.restNetto) >= 0.005 ? ` · ${nb('10.: '+chf(M.restNetto))}` : '');
   return kpi('Netto', 'CHF '+chf(M.netto), note);
 }
 /* Kachel Zeitsaldo mit Zeitkonto als Unterzeile (T4): vergangen/vollstaendig Monatsende, laufend bis heute, kuenftig Plan; Farbe neutral */
@@ -517,7 +539,7 @@ function updateMonat(){
     if (!el) return;
     const x = wsum[w];
     el.innerHTML = (x.f ? `<i class="e">${x.f} prüfen</i>` : '') + (x.o ? `<i class="w">${x.o} offen</i>` : '')
-      + `<b>${std(x.h)}${nb}h</b>`;
+      + (x.h ? `<b>${std(x.h)}${nb}h</b>` : '<b class="muted">–</b>');   // leere Woche (UI12)
   });
 
   renderNaechste();
@@ -574,7 +596,7 @@ function updateMonat(){
   Object.keys(vals).forEach(k => {
     const {calc, fmt, diff} = vals[k];
     const c = document.getElementById('ac-'+k), dEl = document.getElementById('ad-'+k);
-    if (c) c.textContent = fmt(calc);
+    if (c) c.textContent = k === 'konto' && calc != null ? sgn(calc) : fmt(calc);
     if (!dEl) return;
     if (diff === null){ dEl.textContent = ''; dEl.className = ''; return; }
     if (Math.abs(diff) < 0.005){
@@ -614,14 +636,15 @@ function renderNaechste(){
         const woche = zeile && zeile.closest('details.wk');
         if (woche && woche.open && !woche.parentElement.closest('details:not([open])')){ ziel.innerHTML = ''; return; }
       }
-      nx += row(`${WD[d.getDay()].slice(0,2)} ${d.getDate()}.${pad(d.getMonth()+1)}.`
-                + (t.feiertag?` <span class="badge ft">${esc(t.feiertag)}</span>`:''),
-                `${en.v}–${en.b}`, `${std(t.total)} h`);
+      // Aufbau wie die Tageszeile: Datum, Zeit, Stunden rechts (UI6)
+      nx += `<div class="day"><div class="zeile"><span class="dt"><b>${WD[d.getDay()].slice(0,2)}</b> ${d.getDate()}.${pad(d.getMonth()+1)}.</span>`
+        + `<span class="mi">${en.v}–${en.b}${t.feiertag ? `<small>${esc(t.feiertag)}</small>` : ''}</span>`
+        + `<span class="out"><b>${std(t.total)}\u00a0h</b></span></div></div>`;
       cnt++;
     }
   }
   ziel.innerHTML = nx
-    ? `<div class="card"><h2>Nächste Einsätze</h2><div class="body"><div class="rows">${nx}</div></div></div>`
+    ? `<div class="card naechste"><h2>Nächste Einsätze</h2><div class="daygrid">${nx}</div></div>`
     : '';
 }
 
@@ -666,7 +689,7 @@ function renderJahr(){
   let bis = -1;
   for (let i = 0; i < 12; i++) if (zaehltMonat(Y, i)) bis = i;
   let h = `<div class="kpis">
-    ${bis >= 0 ? kpi('Netto inkl. '+MK[bis], 'CHF '+chf(J.netto)) : kpi('Netto', '–')}
+    ${bis >= 0 ? kpi(bis === 11 ? 'Netto '+Y : 'Netto bis '+MON[bis], 'CHF '+chf(J.netto)) : kpi('Netto', '–')}
     ${konto != null ? kpi('Zeitkonto', sgn(konto)+' h', 'Ende '+MK[kmi]) : ''}
   </div>`;
 
@@ -719,7 +742,7 @@ function ferienHtml(Y, J){
   const quote = Math.min(100, anspruchT ? J.ferienTage/anspruchT*100 : 0);
   const zahl = n => n.toLocaleString('de-CH').replace('-', '−');
   const tage = n => zahl(n) + (n === 1 ? ' Tag' : ' Tage');
-  return `<div class="card"><h2>Ferien ${Y}</h2><div class="body"><div class="rows">
+  return `<div class="card ferien"><h2>Ferien ${Y}</h2><div class="body"><div class="rows">
     ${row('Bezogen', `${zahl(J.ferienTage)} von ${zahl(anspruchT)} Tagen`)}
     ${row('Rest', tage(restT), std(restT*tag)+' h', restT<0?'neg':'', true)}
   </div>
@@ -738,11 +761,20 @@ function klapp(id, titel, innerHtml, offen = false){
     + `<div class="body">${innerHtml}</div></details>`;
 }
 
+/* Anzeige im App-Format (UI10): Beträge 4'500.00, Prozent und Stunden mit 2 Stellen, Anzahl ganz */
+const FELD_BETRAG = new Set(['vollzeitlohn', 'pkSchwelle']);
+const FELD_GANZ = new Set(['lohnzahlungen', 'dreizehnterMonat', 'ferienTage']);
+function feldWert(key, v, suffix){
+  if (v == null || isNaN(v)) return '';
+  if (suffix === '%') return (v*100).toFixed(2);
+  if (FELD_BETRAG.has(key)) return chf(v);
+  if (FELD_GANZ.has(key)) return String(v);
+  return Number(v).toFixed(2);
+}
 function fld(key, label, hint, step, suffix){
-  const v = P[key];
-  const shown = (suffix === '%') ? (v*100).toFixed(2) : v;
+  const shown = feldWert(key, P[key], suffix);
   return `<label class="f"><span>${label}${hint?`<small>${hint}</small>`:''}</span>
-    <span class="in"><input class="inp" type="number" step="${step||'0.01'}" data-p="${key}"
+    <span class="in"><input class="inp" type="text" inputmode="decimal" autocomplete="off" data-p="${key}"
       data-suffix="${suffix||''}" value="${shown}"><span class="u">${suffix||''}</span></span></label>`;
 }
 
@@ -809,20 +841,17 @@ function renderParam(){
   h += `</div>`;
   document.getElementById('einst-param').innerHTML = h;
 
-  document.getElementById('einst-daten').innerHTML = `<div class="actions">
-      <button class="btn ghost" id="exp">Daten exportieren</button>
-      <button class="btn ghost" id="imp">Daten importieren</button>
-      <button class="btn ghost" id="impf" hidden>Datei wählen</button>
+  // Daten als Listenzeilen; Export und Import im Dialog (UI9)
+  document.getElementById('einst-daten').innerHTML = `<div class="lzliste">
+      <button class="lz" id="exp">Daten exportieren</button>
+      <button class="lz" id="imp">Daten importieren</button>
       <input type="file" id="impfile" accept=".json,application/json,text/plain" hidden>
-      <button class="btn ghost" id="bkr"${BACKUP && CANWRITE ? '' : ' disabled'}>Sicherung zurückholen</button>
+      <button class="lz" id="bkr"${BACKUP && CANWRITE ? '' : ' disabled'}>Sicherung zurückholen</button>
       ${(S.jahre && S.jahre[String(Y)] && Object.keys(S.jahre[String(Y)]).length)
-        ? `<button class="btn ghost" id="pres">Parameter ${Y} zurücksetzen</button>` : ''}
-    </div>
-    ${BACKUP ? `<div class="rows" style="margin-top:10px">
-      ${row('Letzte Sicherung', bkDatum())}</div>` : ''}
-    <textarea id="io" style="width:100%;height:110px;margin-top:10px;display:none;border-radius:8px;
-      border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px;font-size:var(--t1)"></textarea>
-    <button class="btn danger" id="rst">Jahr ${Y} leeren</button>`;
+        ? `<button class="lz" id="pres">Parameter ${Y} zurücksetzen</button>` : ''}
+      ${BACKUP ? `<div class="lzwert"><span>Letzte Sicherung</span><span class="num">${bkDatum()}</span></div>` : ''}
+      <button class="lz gefahr" id="rst">Jahr ${Y} leeren</button>
+    </div>`;
 
   document.getElementById('pyprev').onclick = () => jahrTabSchritt(-1);
   document.getElementById('pynext').onclick = () => jahrTabSchritt(1);
@@ -863,35 +892,39 @@ function renderParam(){
     el.addEventListener('keydown', ev => { if (ev.key === 'Enter') el.blur(); });
   });
 
-  const io = document.getElementById('io');
-  let imImport = false;                  // Textfeld zeigt den Import, nicht den eigenen Export
-  document.getElementById('exp').onclick = () => {
-    document.getElementById('impf').hidden = true; imImport = false;
-    io.style.display='block';
-    io.value = JSON.stringify({S, E, A}, null, 1);
-    io.select();
+  const textfeld = wert => {
+    const t = document.createElement('textarea');
+    t.className = 'io'; t.value = wert; t.spellcheck = false;
+    t.setAttribute('aria-label', 'Daten als Text');
+    return t;
   };
-  document.getElementById('impf').onclick = () => document.getElementById('impfile').click();
+  document.getElementById('exp').onclick = () => {
+    const io = textfeld(JSON.stringify({S, E, A}, null, 1));
+    dialog({titel: 'Daten exportieren', inhalt: io,
+      knoepfe: [{label: 'Schliessen', art: 'ghost', wert: null}]});
+    io.focus(); io.select();
+  };
+  let io = null;                         // Textfeld des offenen Import-Dialogs
   document.getElementById('impfile').onchange = ev => {
     const f = ev.target.files && ev.target.files[0];
     if (!f) return;
     const rd = new FileReader();
-    rd.onload = () => {
-      io.style.display = 'block';
-      io.value = String(rd.result || '');
-      setStatus('Datei geladen. Auf „Daten importieren“ tippen.');
-    };
+    rd.onload = () => { if (io) io.value = String(rd.result || ''); };
     rd.onerror = () => setStatus('Datei konnte nicht gelesen werden.');
     rd.readAsText(f);
     ev.target.value = '';
   };
   document.getElementById('imp').onclick = async () => {
-    if (!imImport){
-      imImport = true; document.getElementById('impf').hidden = false;
-      io.style.display='block'; io.value=''; setStatus('Datei wählen oder JSON einfügen, dann erneut auf Importieren tippen.'); return;
-    }
+    io = textfeld('');
+    io.placeholder = '{ … }';
+    const los = await dialog({titel: 'Daten importieren', inhalt: io, knoepfe: [
+      {label: 'Abbrechen', art: 'ghost', wert: null},
+      {label: 'Datei wählen', art: 'ghost', fn: () => document.getElementById('impfile').click()},
+      {label: 'Importieren', art: 'haupt', wert: true}]});
+    const text = io.value; io = null;
+    if (los !== true) return;
     let d;
-    try { d = JSON.parse(io.value); }
+    try { d = JSON.parse(text); }
     catch(e){ setStatus('Import fehlgeschlagen: kein gültiges JSON.'); return; }
     if (!d || typeof d !== 'object' || (!d.S && !d.E && !d.A)){
       setStatus('Import fehlgeschlagen: keine bekannten Daten enthalten.'); return;
@@ -982,11 +1015,17 @@ function zuHeute(){
   heuteZeigen();
 }
 /** Scrollt nur, wenn der heutige Tag sonst unter der Navigationsleiste läge (T1). */
-function heuteZeigen(){
-  const el = document.querySelector('.day.heute');
+function heuteZeigen(){ sichtbarMachen(document.querySelector('.day.heute')); }
+/** Scrollt, bis el ganz über der Navigationsleiste (bzw. der Tastatur) steht (T1, UI3). */
+function sichtbarMachen(el){
   if (!el) return;
-  const zuTief = el.getBoundingClientRect().bottom + 8
-    - document.querySelector('nav.bnav').getBoundingClientRect().top;
+  let unten = document.querySelector('nav.bnav').getBoundingClientRect().top;
+  const vv = window.visualViewport;
+  if (vv && vv.height < window.innerHeight - 1) unten = Math.min(unten, vv.offsetTop + vv.height);
+  const r = el.getBoundingClientRect();
+  const kopf = document.querySelector('header.top').getBoundingClientRect().bottom;
+  // nie so weit, dass der Kopf der Zeile unter der Kopfzeile verschwindet
+  const zuTief = Math.min(r.bottom + 8 - unten, r.top - kopf - 8);
   if (zuTief > 0) window.scrollBy(0, zuTief);
 }
 /* App am nächsten Tag wieder geöffnet: «heute» stimmt sonst nicht mehr */
@@ -1042,7 +1081,12 @@ function zeigeTab(tab){
     b.classList.toggle('on', an);
     b.setAttribute('aria-selected', an ? 'true' : 'false');
   });
-  Object.keys(TABS).forEach(t => { document.getElementById('tab-'+t).hidden = (t !== tab); });
+  Object.keys(TABS).forEach(t => {
+    const el = document.getElementById('tab-'+t), war = !el.hidden;
+    el.hidden = (t !== tab);
+    // Neu gezeigter Screen blendet kurz ein (UI4)
+    if (t === tab && !war){ el.classList.remove('ein'); void el.offsetWidth; el.classList.add('ein'); }
+  });
   kopfSetzen();
   // Beim Wechsel neu rechnen — sonst zeigt die Seite den Stand vor der letzten Eingabe.
   if (tab === 'monat') renderMonat();
@@ -1053,6 +1097,11 @@ function zeigeTab(tab){
 }
 document.querySelectorAll('nav.bnav button').forEach(b => {
   b.onclick = () => (b.dataset.tab === 'monat' && ANSICHT.tab === 'monat') ? zuHeute() : zeigeTab(b.dataset.tab);
+});
+/* Klappblöcke blenden nur beim Antippen ein, nicht bei jedem Neuaufbau (UI4) */
+document.addEventListener('click', ev => {
+  const sm = ev.target.closest && ev.target.closest('details > summary');
+  if (sm) sm.parentElement.classList.add('ein');
 });
 document.getElementById('kprev').onclick = () => schritt(-1);
 document.getElementById('knext').onclick = () => schritt(1);
@@ -1092,51 +1141,77 @@ let snackTimer = null;
 function snackbar(text, aktion){
   const el = document.getElementById('snack');
   clearTimeout(snackTimer);
-  if (!text){ el.hidden = true; return; }
+  if (!text){ el.classList.remove('auf'); el.hidden = true; return; }
   el.querySelector('.snacktext').textContent = text;
   const btn = el.querySelector('.snackakt');
   btn.hidden = !aktion;
   btn.textContent = aktion ? aktion.label : '';
-  btn.onclick = aktion ? () => { el.hidden = true; aktion.fn(); } : null;
+  const weg = () => { el.classList.remove('auf'); snackTimer = setTimeout(() => { el.hidden = true; }, 150); };
+  btn.onclick = aktion ? () => { clearTimeout(snackTimer); el.hidden = true; el.classList.remove('auf'); aktion.fn(); } : null;
+  const neu = el.hidden;
   el.hidden = false;
-  snackTimer = setTimeout(() => { el.hidden = true; }, aktion ? 6000 : 4000);
+  if (neu){ void el.offsetWidth; }
+  el.classList.add('auf');
+  snackTimer = setTimeout(weg, aktion ? 6000 : 4000);
 }
 function setStatus(t){ snackbar(t); }
 
-/** Bestätigung im Sheet statt confirm(). Liefert true bei OK, sonst false. */
-let sheetFertig = null;
-function bestaetigen(titel, text, okLabel, gefaehrlich = false){
+/** Dialog von unten (UI-Brief 3.2). knoepfe: [{label, art: 'ghost'|'haupt'|'danger', wert, fn}].
+    Ein Knopf mit fn ruft fn auf und lässt den Dialog offen. Liefert den wert des gewählten
+    Knopfs, bei Abbrechen, Tippen daneben oder Zurück-Taste null. */
+let sheetFertig = null, sheetTimer = null;
+function dialog({titel, text = '', inhalt = null, knoepfe}){
   const sheet = document.getElementById('sheet');
-  const ja = document.getElementById('sheetja');
-  const nein = document.getElementById('sheetnein');
-  if (sheetFertig) sheetFertig(false);
+  const akt = document.getElementById('sheetakt');
+  const platz = document.getElementById('sheetinhalt');
+  if (sheetFertig) sheetFertig(null);
+  clearTimeout(sheetTimer);
   document.getElementById('sheettitel').textContent = titel;
-  document.getElementById('sheettext').textContent = text;
-  ja.textContent = okLabel;
-  ja.className = gefaehrlich ? 'btn danger' : 'btn';
+  const tx = document.getElementById('sheettext');
+  tx.textContent = text; tx.hidden = !text;
+  platz.replaceChildren(...(inhalt ? [inhalt] : []));
+  platz.hidden = !inhalt;
+  akt.replaceChildren(...knoepfe.map(k => {
+    const b = document.createElement('button');
+    b.className = k.art === 'danger' ? 'btn danger' : k.art === 'ghost' ? 'btn ghost' : 'btn';
+    b.textContent = k.label;
+    return b;
+  }));
   const fokusVorher = document.activeElement;
   sheet.hidden = false;
-  nein.focus();
+  void sheet.offsetWidth;                // Startzustand zeichnen, sonst fehlt die Einblendung
+  sheet.classList.add('auf');
+  akt.firstChild.focus();
   return new Promise(resolve => {
-    sheetFertig = ok => {
+    sheetFertig = wert => {
       sheetFertig = null;
-      sheet.hidden = true;
-      ja.onclick = nein.onclick = sheet.onclick = sheet.onkeydown = null;
+      sheet.classList.remove('auf');
+      // erst nach der Ausblendung verstecken (Fallback, falls transitionend ausbleibt)
+      sheetTimer = setTimeout(() => { sheet.hidden = true; platz.replaceChildren(); }, 220);
+      sheet.onclick = sheet.onkeydown = null;
       if (fokusVorher && fokusVorher.isConnected && fokusVorher.focus) fokusVorher.focus();
-      resolve(ok);
+      resolve(wert);
     };
-    ja.onclick = () => sheetFertig(true);
-    nein.onclick = () => sheetFertig(false);
-    sheet.onclick = ev => { if (ev.target === sheet) sheetFertig(false); };
-    sheet.onkeydown = ev => { if (ev.key === 'Escape') sheetFertig(false); };
+    [...akt.children].forEach((b, i) => {
+      const k = knoepfe[i];
+      b.onclick = () => (k.fn ? k.fn() : sheetFertig(k.wert === undefined ? null : k.wert));
+    });
+    sheet.onclick = ev => { if (ev.target === sheet) sheetFertig(null); };
+    sheet.onkeydown = ev => { if (ev.key === 'Escape') sheetFertig(null); };
   });
+}
+/** Bestätigung im Dialog statt confirm(). Liefert true bei OK, sonst false. */
+async function bestaetigen(titel, text, okLabel, gefaehrlich = false){
+  return (await dialog({titel, text, knoepfe: [
+    {label: 'Abbrechen', art: 'ghost', wert: false},
+    {label: okLabel, art: gefaehrlich ? 'danger' : 'haupt', wert: true}]})) === true;
 }
 
 /* Zurück-Taste und Zurück-Geste von Android (nur dort, im Browser passiert nichts) */
 App.addListener('backButton', () => {
   const ziel = zurueckZiel({fensterOffen: !!sheetFertig,
     login: !document.getElementById('login').hidden, tab: ANSICHT.tab});
-  if (ziel === 'fenster') sheetFertig(false);
+  if (ziel === 'fenster') sheetFertig(null);
   else if (ziel === 'monat') zeigeTab('monat');
   else App.minimizeApp();
 });
