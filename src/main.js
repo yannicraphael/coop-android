@@ -761,11 +761,20 @@ function klapp(id, titel, innerHtml, offen = false){
     + `<div class="body">${innerHtml}</div></details>`;
 }
 
+/* Anzeige im App-Format (UI10): Beträge 4'500.00, Prozent und Stunden mit 2 Stellen, Anzahl ganz */
+const FELD_BETRAG = new Set(['vollzeitlohn', 'pkSchwelle']);
+const FELD_GANZ = new Set(['lohnzahlungen', 'dreizehnterMonat', 'ferienTage']);
+function feldWert(key, v, suffix){
+  if (v == null || isNaN(v)) return '';
+  if (suffix === '%') return (v*100).toFixed(2);
+  if (FELD_BETRAG.has(key)) return chf(v);
+  if (FELD_GANZ.has(key)) return String(v);
+  return Number(v).toFixed(2);
+}
 function fld(key, label, hint, step, suffix){
-  const v = P[key];
-  const shown = (suffix === '%') ? (v*100).toFixed(2) : v;
+  const shown = feldWert(key, P[key], suffix);
   return `<label class="f"><span>${label}${hint?`<small>${hint}</small>`:''}</span>
-    <span class="in"><input class="inp" type="number" step="${step||'0.01'}" data-p="${key}"
+    <span class="in"><input class="inp" type="text" inputmode="decimal" autocomplete="off" data-p="${key}"
       data-suffix="${suffix||''}" value="${shown}"><span class="u">${suffix||''}</span></span></label>`;
 }
 
@@ -832,20 +841,17 @@ function renderParam(){
   h += `</div>`;
   document.getElementById('einst-param').innerHTML = h;
 
-  document.getElementById('einst-daten').innerHTML = `<div class="actions">
-      <button class="btn ghost" id="exp">Daten exportieren</button>
-      <button class="btn ghost" id="imp">Daten importieren</button>
-      <button class="btn ghost" id="impf" hidden>Datei wählen</button>
+  // Daten als Listenzeilen; Export und Import im Dialog (UI9)
+  document.getElementById('einst-daten').innerHTML = `<div class="lzliste">
+      <button class="lz" id="exp">Daten exportieren</button>
+      <button class="lz" id="imp">Daten importieren</button>
       <input type="file" id="impfile" accept=".json,application/json,text/plain" hidden>
-      <button class="btn ghost" id="bkr"${BACKUP && CANWRITE ? '' : ' disabled'}>Sicherung zurückholen</button>
+      <button class="lz" id="bkr"${BACKUP && CANWRITE ? '' : ' disabled'}>Sicherung zurückholen</button>
       ${(S.jahre && S.jahre[String(Y)] && Object.keys(S.jahre[String(Y)]).length)
-        ? `<button class="btn ghost" id="pres">Parameter ${Y} zurücksetzen</button>` : ''}
-    </div>
-    ${BACKUP ? `<div class="rows" style="margin-top:10px">
-      ${row('Letzte Sicherung', bkDatum())}</div>` : ''}
-    <textarea id="io" style="width:100%;height:110px;margin-top:10px;display:none;border-radius:8px;
-      border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px;font-size:var(--t1)"></textarea>
-    <button class="btn danger" id="rst">Jahr ${Y} leeren</button>`;
+        ? `<button class="lz" id="pres">Parameter ${Y} zurücksetzen</button>` : ''}
+      ${BACKUP ? `<div class="lzwert"><span>Letzte Sicherung</span><span class="num">${bkDatum()}</span></div>` : ''}
+      <button class="lz gefahr" id="rst">Jahr ${Y} leeren</button>
+    </div>`;
 
   document.getElementById('pyprev').onclick = () => jahrTabSchritt(-1);
   document.getElementById('pynext').onclick = () => jahrTabSchritt(1);
@@ -886,35 +892,39 @@ function renderParam(){
     el.addEventListener('keydown', ev => { if (ev.key === 'Enter') el.blur(); });
   });
 
-  const io = document.getElementById('io');
-  let imImport = false;                  // Textfeld zeigt den Import, nicht den eigenen Export
-  document.getElementById('exp').onclick = () => {
-    document.getElementById('impf').hidden = true; imImport = false;
-    io.style.display='block';
-    io.value = JSON.stringify({S, E, A}, null, 1);
-    io.select();
+  const textfeld = wert => {
+    const t = document.createElement('textarea');
+    t.className = 'io'; t.value = wert; t.spellcheck = false;
+    t.setAttribute('aria-label', 'Daten als Text');
+    return t;
   };
-  document.getElementById('impf').onclick = () => document.getElementById('impfile').click();
+  document.getElementById('exp').onclick = () => {
+    const io = textfeld(JSON.stringify({S, E, A}, null, 1));
+    dialog({titel: 'Daten exportieren', inhalt: io,
+      knoepfe: [{label: 'Schliessen', art: 'ghost', wert: null}]});
+    io.focus(); io.select();
+  };
+  let io = null;                         // Textfeld des offenen Import-Dialogs
   document.getElementById('impfile').onchange = ev => {
     const f = ev.target.files && ev.target.files[0];
     if (!f) return;
     const rd = new FileReader();
-    rd.onload = () => {
-      io.style.display = 'block';
-      io.value = String(rd.result || '');
-      setStatus('Datei geladen. Auf „Daten importieren“ tippen.');
-    };
+    rd.onload = () => { if (io) io.value = String(rd.result || ''); };
     rd.onerror = () => setStatus('Datei konnte nicht gelesen werden.');
     rd.readAsText(f);
     ev.target.value = '';
   };
   document.getElementById('imp').onclick = async () => {
-    if (!imImport){
-      imImport = true; document.getElementById('impf').hidden = false;
-      io.style.display='block'; io.value=''; setStatus('Datei wählen oder JSON einfügen, dann erneut auf Importieren tippen.'); return;
-    }
+    io = textfeld('');
+    io.placeholder = '{ … }';
+    const los = await dialog({titel: 'Daten importieren', inhalt: io, knoepfe: [
+      {label: 'Abbrechen', art: 'ghost', wert: null},
+      {label: 'Datei wählen', art: 'ghost', fn: () => document.getElementById('impfile').click()},
+      {label: 'Importieren', art: 'haupt', wert: true}]});
+    const text = io.value; io = null;
+    if (los !== true) return;
     let d;
-    try { d = JSON.parse(io.value); }
+    try { d = JSON.parse(text); }
     catch(e){ setStatus('Import fehlgeschlagen: kein gültiges JSON.'); return; }
     if (!d || typeof d !== 'object' || (!d.S && !d.E && !d.A)){
       setStatus('Import fehlgeschlagen: keine bekannten Daten enthalten.'); return;

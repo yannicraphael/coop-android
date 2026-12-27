@@ -2,6 +2,9 @@
 
 Neueste oben. Offene Punkte: `docs/backlog.md`.
 
+- [x] Anmeldeseite mit Icon, ohne doppeltes «Anmelden»; Farbvorschau mit sichtbaren Feldern (UI15, UI16, Punkt 23).
+- [x] Parameterfelder im App-Format (4'500.00), Eingabe mit Apostroph oder Komma, Ergebnisse bündig (UI10, Punkt 22).
+- [x] Daten als Listenzeilen, «Jahr leeren» rot zuunterst, Export und Import im Dialog (UI9, Punkt 21).
 - [x] Abrechnung prüfen: Umbruch nur zwischen Wörtern, Platzhalter «–», Zeile «Zeitkonto» mit Vorzeichen, im Vormonat offen bis Werte drin sind, in künftigen Monaten weg (UI8, Punkt 20).
 - [x] Höchstens eine dicke Summenlinie pro Block, Ferien mit dünner Linie (UI7, Punkt 19).
 - [x] Ab Freitag ist die Folgewoche offen; «Nächste Einsätze» im Aufbau der Tageszeilen (UI6, Punkt 18). Leere Wochen zeigen «–», Kachel Netto ohne «10.: 0.00», Jahr mit Titel «Netto bis …» und ruhigem Tabellenkopf (UI12–UI14).

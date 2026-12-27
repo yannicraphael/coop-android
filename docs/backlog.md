@@ -13,12 +13,8 @@ Status: **offen** = Yannic entscheidet, **gewählt** = wird gebaut, **nein** = k
 | 10 | Schnellerer Start (O5); zuerst auf dem Handy messen | klein | klein | Später | offen |
 | 11 | Programmpakete aktualisieren (O6) | klein | klein | Später | offen |
 | 12 | Kurze Bewegung beim Monatswechsel (O7, Geschmack) | klein | klein | Nein | offen |
-| **Oberfläche (UI-Audit 27.12.2026)** | | | | | |
-| 21 | Daten als Listenzeilen, Import und Export im Dialog (UI9) | mittel | mittel | Ja | gewählt |
-| 22 | Parameterfelder im App-Zahlenformat und bündig (UI10) | klein | klein | Ja | gewählt |
-| 23 | Kleinkram: Farbvorschau, Anmeldeseite mit Icon (UI15, UI16; UI12–UI14 erledigt) | klein | klein | Später | gewählt |
 
-Punkte 1 bis 8 sind am 26.12.2026 gebaut worden. Punkte 13 bis 23 sind am 27.12.2026 gewählt, Umsetzung nach `docs/brief-ui.md`. Punkt 9 wurde am 23.12.2026 schon einmal abgelehnt (G3).
+Punkte 1 bis 8 sind am 26.12.2026 gebaut worden. Punkte 13 bis 23 (UI-Audit) sind am 27.12.2026 gebaut worden. Punkt 9 wurde am 23.12.2026 schon einmal abgelehnt (G3).
 
 ## B. Zu erledigen, keine Entscheidung nötig
 
