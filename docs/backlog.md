@@ -7,6 +7,11 @@ Status: **offen** = Yannic entscheidet, **gewählt** = wird gebaut, **nein** = k
 
 | Nr. | Was sich ändert | Nutzen | Aufwand | Empfehlung | Status |
 |---|---|---|---|---|---|
+| **Look (`brief-look.md`)** | | | | | |
+| 24 | Schrift, warme Palette, Farbwelten weg, Kopf und Karten (Schritt 1) | gross | mittel | Ja | gewählt |
+| 25 | Zeilen, Summen, Symbole, Felder, Anmeldung (Schritt 2) | mittel | mittel | Ja | gewählt |
+| 26 | Tagesliste mit Pillen statt ↧ (Schritt 3) | gross | klein | Ja | gewählt |
+| 27 | Auswahl mit üblichen Schichten (Schritt 4) | gross | mittel | Ja | gewählt |
 | **Daten** | | | | | |
 | 9 | Mehrere Sicherungen statt nur der letzten (G3) | gross, aber selten | mittel | Später | offen |
 | **Feinschliff** | | | | | |
