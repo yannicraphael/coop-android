@@ -7,11 +7,6 @@ Status: **offen** = Yannic entscheidet, **gewählt** = wird gebaut, **nein** = k
 
 | Nr. | Was sich ändert | Nutzen | Aufwand | Empfehlung | Status |
 |---|---|---|---|---|---|
-| **Look (`brief-look.md`)** | | | | | |
-| 24 | Schrift, warme Palette, Farbwelten weg, Kopf und Karten (Schritt 1) | gross | mittel | Ja | gewählt |
-| 25 | Zeilen, Summen, Symbole, Felder, Anmeldung (Schritt 2) | mittel | mittel | Ja | gewählt |
-| 26 | Tagesliste mit Pillen statt ↧ (Schritt 3) | gross | klein | Ja | gewählt |
-| 27 | Auswahl mit üblichen Schichten (Schritt 4) | gross | mittel | Ja | gewählt |
 | **Daten** | | | | | |
 | 9 | Mehrere Sicherungen statt nur der letzten (G3) | gross, aber selten | mittel | Später | offen |
 | **Feinschliff** | | | | | |
@@ -19,7 +14,7 @@ Status: **offen** = Yannic entscheidet, **gewählt** = wird gebaut, **nein** = k
 | 11 | Programmpakete aktualisieren (O6) | klein | klein | Später | offen |
 | 12 | Kurze Bewegung beim Monatswechsel (O7, Geschmack) | klein | klein | Nein | offen |
 
-Punkte 1 bis 8 sind am 26.12.2026 gebaut worden. Punkte 13 bis 23 (UI-Audit) sind am 27.12.2026 gebaut worden. Punkt 9 wurde am 23.12.2026 schon einmal abgelehnt (G3).
+Punkte 1 bis 8 sind am 26.12.2026 gebaut worden. Punkte 13 bis 23 (UI-Audit) sind am 27.12.2026 gebaut worden. Punkte 24 bis 27 (Look, `brief-look.md`) sind am 27.12.2026 gebaut worden. Punkt 9 wurde am 23.12.2026 schon einmal abgelehnt (G3).
 
 ## B. Zu erledigen, keine Entscheidung nötig
 

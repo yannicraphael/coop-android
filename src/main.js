@@ -1,5 +1,6 @@
 import './style.css';
 import { App } from '@capacitor/app';
+import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { zurueckZiel } from './zurueck.js';
 import { startFirebase, signIn, signOutUser, onUser } from './firebase.js';
 import { laden, aktiviere, P, pad, iso, kw, hhmm, addDays, feiertage, r5,
@@ -7,7 +8,7 @@ import { laden, aktiviere, P, pad, iso, kw, hhmm, addDays, feiertage, r5,
   pkAbzug, sozSatz, sonder13, dreizehnter, tagDaten, monatsDaten, zeitkonto,
   vollstaendig, zaehltMonat, jahresDaten, saldoKachel, kontoBis } from './rechnen.js';
 import { DEFAULTS, migriere, leseParameter } from './parameter.js';
-import { gleich, ymOf, tagWert, uebernimmMonat, letzteSchicht } from './tage.js';
+import { gleich, ymOf, tagWert, uebernimmMonat, letzteSchicht, ueblicheSchichten } from './tage.js';
 import { syncWaechter } from './sync.js';
 import { offeneWochen } from './wochen.js';
 import { leseBetrag } from './betrag.js';
@@ -15,63 +16,33 @@ import { parameterSicherungFaellig, GRUND_PARAMETER, abrechnungsMonate } from '.
 
 
 /* ------------------------------------------------------------ Darstellung */
-const THEMES = {
-  standard: {n:'Standard',
-    l:{navy:'#1f3a5f',mid:'#35618f',accent:'#4a7fb5',bg:'#f4f6f9',surface:'#ffffff',surface2:'#eef2f7',text:'#17212e',muted:'#606e7e',line:'#d7dfe8',ok:'#1e8449',warn:'#94600b',bad:'#b03a2e',cool:'#1f618d',rule:'#1f3a5f',edge:'rgba(0,0,0,.16)'},
-    d:{navy:'#0f1b2a',mid:'#2b4f74',accent:'#6fa3d6',bg:'#0d131b',surface:'#161f2b',surface2:'#1d2836',text:'#e6edf5',muted:'#93a3b5',line:'#2a3747',ok:'#4cc38a',warn:'#e0a84a',bad:'#e8705f',cool:'#6fa3d6',rule:'#4a7294',edge:'rgba(255,255,255,.16)'}},
-  graphit: {n:'Graphit',
-    l:{navy:'#333c4c',mid:'#505b72',accent:'#66748e',bg:'#f4f4f6',surface:'#ffffff',surface2:'#f1f2f4',text:'#1d2025',muted:'#6a6d75',line:'#dddfe4',ok:'#1e8449',warn:'#94600b',bad:'#b03a2e',cool:'#1f618d',rule:'#333c4c',edge:'rgba(0,0,0,.16)'},
-    d:{navy:'#171a21',mid:'#414a5d',accent:'#909db6',bg:'#121317',surface:'#1d2025',surface2:'#24272e',text:'#eaecf0',muted:'#9da1a9',line:'#33363e',ok:'#4cc38a',warn:'#e0a84a',bad:'#e8705f',cool:'#6fa3d6',rule:'#626c7e',edge:'rgba(255,255,255,.16)'}},
-  indigo: {n:'Indigo',
-    l:{navy:'#2c1f60',mid:'#46348d',accent:'#5f49b6',bg:'#f3f2f8',surface:'#ffffff',surface2:'#efeef7',text:'#1b162c',muted:'#6e6786',line:'#dbd8e9',ok:'#1e8449',warn:'#94600b',bad:'#b03a2e',cool:'#1f618d',rule:'#2c1f60',edge:'rgba(0,0,0,.16)'},
-    d:{navy:'#140f29',mid:'#392b73',accent:'#8875d7',bg:'#100d1c',surface:'#1b162c',surface2:'#211c35',text:'#e8e5f6',muted:'#9993b4',line:'#2f2a47',ok:'#4cc38a',warn:'#e0a84a',bad:'#e8705f',cool:'#6fa3d6',rule:'#5a4b95',edge:'rgba(255,255,255,.16)'}},
-  salbei: {n:'Salbei',
-    l:{navy:'#265947',mid:'#3c8067',accent:'#3f7e67',bg:'#f2f7f5',surface:'#ffffff',surface2:'#eff6f3',text:'#192a23',muted:'#5e736b',line:'#dae7e2',ok:'#1e8449',warn:'#94600b',bad:'#b03a2e',cool:'#1f618d',rule:'#265947',edge:'rgba(0,0,0,.16)'},
-    d:{navy:'#12261f',mid:'#336b57',accent:'#7ccbae',bg:'#0f1a16',surface:'#192a23',surface2:'#1f332b',text:'#e7f4ef',muted:'#96b0a7',line:'#2d433b',ok:'#4cc38a',warn:'#e0a84a',bad:'#e8705f',cool:'#6fa3d6',rule:'#538d78',edge:'rgba(255,255,255,.16)'}},
-  terra: {n:'Terrakotta',
-    l:{navy:'#5e3222',mid:'#8a4e38',accent:'#a76248',bg:'#f8f4f2',surface:'#ffffff',surface2:'#f6f0ee',text:'#2b1c17',muted:'#7b6861',line:'#e8ddd9',ok:'#1e8449',warn:'#94600b',bad:'#8d1b35',cool:'#1f618d',rule:'#5e3222',edge:'rgba(0,0,0,.16)'},
-    d:{navy:'#281610',mid:'#713f2e',accent:'#d28e75',bg:'#1b110e',surface:'#2b1c17',surface2:'#34231d',text:'#f5eae5',muted:'#b29c94',line:'#46322b',ok:'#4cc38a',warn:'#e0a84a',bad:'#ff7a93',cool:'#6fa3d6',rule:'#92604e',edge:'rgba(255,255,255,.16)'}},
-  ozean: {n:'Ozean',
-    l:{navy:'#1f5560',mid:'#337b8a',accent:'#377d8b',bg:'#f2f7f8',surface:'#ffffff',surface2:'#eef5f7',text:'#16282c',muted:'#5b7277',line:'#d8e6e9',ok:'#1e8449',warn:'#94600b',bad:'#b03a2e',cool:'#1f618d',rule:'#1f5560',edge:'rgba(0,0,0,.16)'},
-    d:{navy:'#0f2529',mid:'#2b6773',accent:'#71c5d6',bg:'#0d191c',surface:'#16282c',surface2:'#1c3135',text:'#e5f3f6',muted:'#93aeb4',line:'#2a4247',ok:'#4cc38a',warn:'#e0a84a',bad:'#e8705f',cool:'#6fa3d6',rule:'#4b8995',edge:'rgba(255,255,255,.16)'}},
-};
-
 const UIKEY = 'lohnapp-ui';
 // Nur lokal auf diesem Geraet — die gemeinsamen Parameter bleiben davon unberuehrt,
 // so kann jede Person ihre eigene Darstellung waehlen.
-let UI = {theme:'standard', modus:'auto'};
+let UI = {modus:'auto'};
 function uiLoad(){
   try { const r = JSON.parse(localStorage.getItem(UIKEY) || 'null');
-        if (r && typeof r === 'object') UI = Object.assign(UI, r); } catch(e){}
+        if (r && ['auto','light','dark'].includes(r.modus)) UI.modus = r.modus; } catch(e){}
 }
 function uiSave(){ try { localStorage.setItem(UIKEY, JSON.stringify(UI)); } catch(e){} }
 const mqDark = (window.matchMedia)
   ? matchMedia('(prefers-color-scheme: dark)')
   : {matches:false, addEventListener(){}, addListener(){}};
 function istDunkel(){ return UI.modus === 'dark' || (UI.modus === 'auto' && mqDark.matches); }
-function themeAkt(){ return THEMES[UI.theme] || THEMES.standard; }
 function applyTheme(){
-  const dunkel = istDunkel(), p = dunkel ? themeAkt().d : themeAkt().l;
-  const r = document.documentElement;
+  const dunkel = istDunkel(), r = document.documentElement;
   r.setAttribute('data-theme', dunkel ? 'dark' : 'light');
-  Object.keys(p).forEach(k => r.style.setProperty('--' + k, p[k]));
+  // Statusleiste wie die Fläche; Symbole darauf passend hell oder dunkel, auch wenn das Handy anders steht
   const m = document.getElementById('tc');
-  if (m) m.setAttribute('content', dunkel ? p.surface : p.navy);   // Statusleiste wie die Kopfzeile
+  if (m) m.setAttribute('content', getComputedStyle(r).getPropertyValue('--bg').trim());
+  SystemBars.setStyle({style: dunkel ? SystemBarsStyle.Dark : SystemBarsStyle.Light}).catch(() => {});
 }
 function renderDarstellung(){
-  const dunkel = istDunkel();
-  document.querySelectorAll('#modus button').forEach(b =>
-    b.classList.toggle('on', b.dataset.m === UI.modus));
-  document.getElementById('darstwahl').textContent =
-    `${{auto:'System', light:'Hell', dark:'Dunkel'}[UI.modus] || 'System'} · ${themeAkt().n}`;
-  document.getElementById('themes').innerHTML = Object.keys(THEMES).map(k => {
-    const t = THEMES[k], p = dunkel ? t.d : t.l;
-    return `<button class="th${k === UI.theme ? ' on' : ''}" data-t="${k}">
-      <span class="sw" style="background:${p.bg}">
-        <i style="background:${p.navy}"></i><i style="background:${p.accent}"></i>
-        <i style="background:${p.surface}"></i></span>
-      <span class="thn">${t.n}</span></button>`;
-  }).join('');
+  document.querySelectorAll('#modus button').forEach(b => {
+    const an = b.dataset.m === UI.modus;
+    b.classList.toggle('on', an); b.setAttribute('aria-pressed', an);
+  });
+  document.getElementById('darstwahl').textContent = {auto:'System', light:'Hell', dark:'Dunkel'}[UI.modus];
 }
 function initDarstellung(){
   renderDarstellung();
@@ -79,15 +50,6 @@ function initDarstellung(){
     const b = ev.target.closest('button[data-m]'); if (!b) return;
     UI.modus = b.dataset.m; uiSave(); applyTheme(); renderDarstellung();
   });
-  document.getElementById('themes').addEventListener('click', ev => {
-    const b = ev.target.closest('button[data-t]'); if (!b) return;
-    UI.theme = b.dataset.t; uiSave(); applyTheme(); renderDarstellung();
-  });
-  document.getElementById('themereset').onclick = () => {
-    UI = {theme:'standard', modus:'auto'};
-    try { localStorage.removeItem(UIKEY); } catch(e){}
-    applyTheme(); renderDarstellung();
-  };
   const folgen = () => { if (UI.modus === 'auto'){ applyTheme(); renderDarstellung(); } };
   if (mqDark.addEventListener) mqDark.addEventListener('change', folgen);
   else if (mqDark.addListener) mqDark.addListener(folgen);
@@ -136,7 +98,6 @@ const HEUTE0 = new Date();
 const ANSICHT = { tab: 'monat', monat: HEUTE0.getMonth(),
   jahr: Math.max(DEFAULTS.minJahr, HEUTE0.getFullYear()),
   jahrTab: Math.max(DEFAULTS.minJahr, HEUTE0.getFullYear()),
-  tag: null,     // Tag, dessen Felder gerade offen sind (höchstens einer)
   wochen: {} };   // "JJJJ-MM" -> Kalenderwochen, die von Hand auf- oder zugeklappt wurden (F2)
 function minJahr(){ return S.minJahr || DEFAULTS.minJahr || 1900; }
 function jahrAnsicht(){ S.jahr = ANSICHT.jahr; }
@@ -154,13 +115,14 @@ function kpi(label, value, note, cls){
     <div class="v ${cls||''}">${v}</div>${note?`<div class="n">${note}</div>`:''}</div>`;
 }
 /* Eine Zeile belegt vier Rasterspalten: Text, Satz, Herleitung, Betrag.
-   Dadurch fluchten Saetze und Betraege ueber alle Zeilen einer Karte hinweg. */
+   Dadurch fluchten Saetze und Betraege ueber alle Zeilen einer Karte hinweg.
+   sum: true = fett (Zwischensumme), 'tot' = getoente Zeile (Ergebnis des Blocks). */
 function row(l, v, s, cls, sum, p){
   // Laengere Fliesstexte duerfen umbrechen, Zahlen nie.
   const lang = x => { const r = String(x).replace(/<[^>]*>/g,'');
     return r.length > 13 && /\s/.test(r) && /([A-Za-zÄÖÜäöüß]{4}| · )/.test(r) ? ' txt' : ''; };
   const txt = lang(v);
-  return `<div class="row${sum?' sum':''}"><div class="l">${l}</div><div class="p">${p||''}</div>`
+  return `<div class="row${sum === 'tot' ? ' sum tot' : sum ? ' sum' : ''}"><div class="l">${l}</div><div class="p">${p||''}</div>`
     + `<div class="s${s?lang(s):''}">${s||''}</div>`
     + `<div class="v"><span class="${cls||''}${txt}">${v}</span></div></div>`;
 }
@@ -293,9 +255,9 @@ function renderMonat(){
 }
 
 /* ---------------------------------------------------------------- Tageszeilen
-   Erfasster Tag = ruhige Textzeile, leerer Tag = drei Knöpfe, Felder nur für den
-   angetippten Tag (Audit T2, T3). Gespeichert wird derselbe Eintrag wie bisher. */
-const ARTEN = [['arbeit','Arbeit'],['frei','Frei'],['ferien','Ferien'],['krankheit','Krank'],['unbezahlt','Unbez.']];
+   Eingetragene Schicht = gefüllte Pille, leerer Tag = gestrichelte Pille mit dem Vorschlag und «Frei».
+   Ein Tipp auf den Tag öffnet die Auswahl (docs/brief-look.md). */
+const ARTEN = [['frei','Frei'],['ferien','Ferien'],['krankheit','Krank'],['unbezahlt','Unbez.']];
 const ARTNAME = {frei:'Frei', ferien:'Ferien', krankheit:'Krankheit', unbezahlt:'Unbezahlt'};
 
 /** Stunden, die ein Tag ohne Schicht gutgeschrieben bekommt (Feiertag, Ferien, Krankheit). */
@@ -329,69 +291,27 @@ function tagStd(z){
   if (z.fehler) return `<b class="neg">${z.fehler}</b>`;
   return z.std ? `<b>${std(z.std)}\u00a0h</b>` : '';
 }
-/** Schreibt eine Tageszeile. Unveränderte Zeilen bleiben stehen, damit kein Tippen verloren geht. */
+/** Schreibt eine Tageszeile. Unveränderte Zeilen bleiben stehen. */
 function tagZeichnen(zl, t, z, gesperrt){
   const wt = WD[t.d.getDay()].slice(0,2), dat = `${t.d.getDate()}.${pad(t.d.getMonth()+1)}.`;
-  const auf = !gesperrt && ANSICHT.tag === t.ds;
+  const dt = `<span class="dt"><b>${wt}</b> ${t.d.getDate()}.${z.art === 'offen' ? '<span class="sr"> offen</span>' : ''}</span>`;
   let h;
-  if (auf){
-    const out = tagStd(z) + (z.zuschlag > 0 ? `<span class="z">+ ${chf(z.zuschlag)}</span>` : '');
-    if (zl.dataset.auf){                 // Felder stehen schon: nur Ergebnis und Art nachführen
-      zl.querySelector('.out').innerHTML = out;
-      zl.querySelectorAll('[data-t]').forEach(b =>
-        b.setAttribute('aria-pressed', b.dataset.t === t.typ ? 'true' : 'false'));
-      zl.querySelectorAll('input.t').forEach(i => { i.disabled = t.typ !== 'arbeit'; });
-      zl.querySelector('.zeiten').hidden = t.typ !== 'arbeit';
-      return;
-    }
-    const ent = E[t.ds] || {}, zu = t.typ !== 'arbeit' ? ' disabled' : '';
-    const feld = (f, l) => `<input class="t" type="text" inputmode="numeric" maxlength="5" placeholder="--:--"
-      autocomplete="off" aria-label="${l} ${dat}" data-f="${f}" data-d="${t.ds}" value="${ent[f]||''}"${zu}>`;
-    zl.dataset.auf = '1'; zl._h = null;
-    zl.innerHTML = `<button class="kopfz" data-zu aria-expanded="true"><span class="dt"><b>${wt}</b> ${dat}</span>`
-      + `<span class="mi">${t.feiertag ? `<small>${esc(t.feiertag)}</small>` : ''}</span><span class="out">${out}</span></button>
-      <div class="zeiten"${zu ? ' hidden' : ''}>${feld('v','Beginn')}<span>–</span>${feld('b','Ende')}</div>
-      <div class="arten" role="group" aria-label="Art ${dat}">${ARTEN.map(([k,l]) =>
-        `<button data-t="${k}" aria-pressed="${k === t.typ}">${l}</button>`).join('')}</div>`;
-    felderVerbinden(zl);
-    return;
-  }
-  const dt = `<span class="dt"><b>${wt}</b> ${t.d.getDate()}.</span>`;
   if (z.knoepfe){
-    // ↧: Schicht vom Vortag, sonst die letzte davor (Entscheid 26.12.2026)
+    // Vorschlag: Schicht vom Vortag, sonst die letzte davor (Entscheid 26.12.2026)
     const vs = letzteSchicht(E, t.ds);
     h = `<div class="zeile">${dt}<span class="knoepfe">`
-      + (vs ? `<button class="vor" data-c data-v="${vs.v}" data-b="${vs.b}" aria-label="${dat} Schicht ${vs.v} bis ${vs.b} übernehmen">↧ ${vs.v}–${vs.b}</button>` : '')
-      + `<button data-frei aria-label="${dat} Frei">Frei</button>`
-      + `<button data-auf aria-label="${dat} andere Zeiten oder Art">⋯</button></span></div>`;
+      + (vs ? `<button data-c data-v="${vs.v}" data-b="${vs.b}" aria-label="${dat} Schicht ${vs.v} bis ${vs.b} eintragen"><span class="pille neu">${vs.v}–${vs.b}</span></button>`
+            : `<button data-auf aria-label="${dat} Schicht eintragen"><span class="pille neu">Eintragen</span></button>`)
+      + `<button data-frei aria-label="${dat} Frei"><span class="pille still">Frei</span></button></span>`
+      + `<button class="mehr" data-auf aria-label="${dat} andere Zeiten oder Art"></button></div>`;
   } else {
-    const inhalt = `${dt}<span class="mi${z.ruhig ? ' muted' : ''}">${esc(z.text)}`
+    const inhalt = `${dt}<span class="mi">${z.ruhig ? `<span class="ruhig">${esc(z.text)}</span>` : `<span class="pille">${esc(z.text)}</span>`}`
       + (t.feiertag && z.text !== t.feiertag ? `<small>${esc(t.feiertag)}</small>` : '')
       + `</span><span class="out">${tagStd(z)}</span>`;
     h = gesperrt ? `<div class="zeile">${inhalt}</div>` : `<button class="zeile" data-auf>${inhalt}</button>`;
   }
-  if (zl._h === h && !zl.dataset.auf) return;
-  delete zl.dataset.auf;
+  if (zl._h === h) return;
   zl._h = h; zl.innerHTML = h;
-}
-/** Felder eines Tages öffnen (null = alle zu). */
-function tagOeffnen(ds, fokus){
-  const a = document.activeElement;
-  if (a && a.matches && a.matches('#mdays input')) a.blur();      // Eingabe zuerst übernehmen
-  ANSICHT.tag = ds;
-  updateMonat();
-  if (!ds) return;
-  const zl = document.getElementById('d-' + ds);
-  const f = fokus && zl && zl.querySelector('input.t[data-f="v"]:not(:disabled)');
-  if (f) f.focus({preventScroll: true});
-  sichtbarMachen(zl);
-  // Die Tastatur geht verzögert auf: dann nochmals nachziehen
-  if (f && window.visualViewport){
-    const nach = () => { window.visualViewport.removeEventListener('resize', nach);
-      if (ANSICHT.tag === ds) sichtbarMachen(document.getElementById('d-' + ds)); };
-    window.visualViewport.addEventListener('resize', nach);
-    setTimeout(() => window.visualViewport.removeEventListener('resize', nach), 1500);
-  }
 }
 /** Eintrag eines Tages ersetzen, mit «Rückgängig» in der Kurzmeldung. */
 function tagSetzen(ds, neu, meldung){
@@ -401,50 +321,90 @@ function tagSetzen(ds, neu, meldung){
     saveTag(ds); updateMonat();
   };
   schreibe(neu);
-  if (meldung) snackbar(meldung, {label: 'Rückgängig', fn: () => { if (CANWRITE){
-    if (ANSICHT.tag === ds) tagOeffnen(null);
-    schreibe(alt);
-  }}});
+  if (meldung) snackbar(meldung, {label: 'Rückgängig', fn: () => { if (CANWRITE) schreibe(alt); }});
 }
+/** Eintrag mit dieser Schicht; eine frühere Art (Frei, Ferien …) wird wieder zu Arbeit. */
+const mitSchicht = (ent, zeiten) => Object.assign({}, ent, ent.t ? {t: 'arbeit'} : {}, zeiten);
 function tagKlick(ev){
-  const b = ev.target.closest('button'), zl = ev.target.closest('.day');
-  if (!b || !zl || !CANWRITE) return;
-  const ds = zl.id.slice(2), dat = `${+ds.slice(8)}.${ds.slice(5,7)}.`;
-  const ent = E[ds] || {};
-  if ('auf' in b.dataset) return tagOeffnen(ds, true);
-  if ('zu' in b.dataset) return tagOeffnen(null);
-  if ('c' in b.dataset) return tagSetzen(ds, Object.assign({}, ent, {v: b.dataset.v, b: b.dataset.b}), `${dat} ${b.dataset.v}–${b.dataset.b}`);
+  const zl = ev.target.closest('.day');
+  if (!zl || !CANWRITE) return;
+  // Neben den Knöpfen (z. B. auf dem Datum) öffnet die Zeile ebenfalls die Auswahl
+  const b = ev.target.closest('button') || zl.querySelector('[data-auf]');
+  if (!b) return;
+  const ds = zl.id.slice(2), dat = `${+ds.slice(8)}.${ds.slice(5,7)}.`, ent = E[ds] || {};
+  if ('auf' in b.dataset) return tagAuswahl(ds);
+  if ('c' in b.dataset) return tagSetzen(ds, mitSchicht(ent, {v: b.dataset.v, b: b.dataset.b}), `${dat} ${b.dataset.v}–${b.dataset.b}`);
   if ('frei' in b.dataset) return tagSetzen(ds, Object.assign({}, ent, {t: 'frei', v: '', b: ''}), `${dat} Frei`);
-  if (b.dataset.t){
-    const art = b.dataset.t;
-    if (art === (ent.t || 'arbeit')) return;
-    if (art === 'arbeit'){
-      tagSetzen(ds, Object.assign({}, ent, {t: 'arbeit', v: '', b: ''}));
-      const f = zl.querySelector('input.t[data-f="v"]');
-      if (f) f.focus({preventScroll: true});
-      sichtbarMachen(zl);
+}
+
+/* Auswahl für einen Tag: übliche Schichten, andere Zeit, Art. Ein Tipp trägt ein und schliesst;
+   nur «Andere Zeit» bleibt offen, bis beide Zeiten stehen. */
+let AUSWAHL = null;                      // offener Tag "JJJJ-MM-TT" oder null
+function tagAuswahl(ds){
+  const [y, mo, d] = ds.split('-').map(Number), tag = new Date(y, mo-1, d), dat = `${d}.${pad(mo)}.`;
+  const ent = E[ds] || {}, arbeit = !ent.t || ent.t === 'arbeit';
+  const hat = arbeit ? !!(ent.v || ent.b) : true;
+  const schichten = ueblicheSchichten(E, ds);
+  const ist = s => arbeit && s.v === ent.v && s.b === ent.b;
+  const andere = arbeit && hat && !schichten.some(ist);
+  const el = document.createElement('div');
+  el.className = 'wahltag';
+  const feld = (f, l) => `<input class="t" type="text" inputmode="numeric" maxlength="5" placeholder="--:--"
+    autocomplete="off" aria-label="${l} ${dat}" data-f="${f}" data-d="${ds}" value="${arbeit ? esc(ent[f] || '') : ''}">`;
+  el.innerHTML = `<div class="schichten">${schichten.map(s =>
+      `<button data-v="${s.v}" data-b="${s.b}" aria-pressed="${ist(s)}">${s.v}–${s.b}</button>`).join('')}
+      <button data-andere aria-pressed="${andere}">Andere Zeit</button></div>
+    <div class="zeiten"${andere ? '' : ' hidden'}>${feld('v','Beginn')}<span>–</span>${feld('b','Ende')}
+      <button class="btn" data-fertig>Fertig</button></div>
+    <div class="arten" role="group" aria-label="Art ${dat}">${ARTEN.map(([k,l]) =>
+      `<button data-t="${k}" aria-pressed="${k === ent.t}">${l}</button>`).join('')}</div>
+    ${hat ? '<button class="weg" data-weg>Eintrag löschen</button>' : ''}`;
+  el.addEventListener('click', ev => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    if ('andere' in b.dataset){
+      el.querySelector('.zeiten').hidden = false;
+      el.querySelectorAll('[aria-pressed]').forEach(x => x.setAttribute('aria-pressed', x === b));
+      el.querySelector('input.t').focus();
       return;
     }
-    tagOeffnen(null);                     // Ferien, Krank, Frei, Unbez.: fertig, Zeile schliessen
-    tagSetzen(ds, Object.assign({}, ent, {t: art, v: '', b: ''}), `${dat} ${ARTNAME[art]}`);
-  }
+    const e = E[ds] || {}, art = e.t || 'arbeit';
+    // Die Wahl gilt: Felder, die beim Schliessen den Fokus verlieren, dürfen sie nicht überschreiben
+    el.querySelectorAll('input.t').forEach(i => { i.disabled = true; });
+    sheetFertig(null);
+    if ('fertig' in b.dataset || b.dataset.t === art) return;
+    if (b.dataset.v && art === 'arbeit' && b.dataset.v === e.v && b.dataset.b === e.b) return;
+    if ('weg' in b.dataset) tagSetzen(ds, null, `${dat} gelöscht`);
+    else if (b.dataset.t) tagSetzen(ds, Object.assign({}, e, {t: b.dataset.t, v: '', b: ''}), `${dat} ${ARTNAME[b.dataset.t]}`);
+    else tagSetzen(ds, mitSchicht(e, {v: b.dataset.v, b: b.dataset.b}), `${dat} ${b.dataset.v}–${b.dataset.b}`);
+  });
+  felderVerbinden(el);
+  const ft = feiertage(y)[ds];
+  dialog({titel: `${WD[tag.getDay()]}, ${d}. ${MON[mo-1]}`, text: typeof ft === 'string' ? ft : '', inhalt: el, knoepfe: []})
+    .then(() => { if (AUSWAHL === ds) AUSWAHL = null; });
+  AUSWAHL = ds;
+  updateMonat();
 }
-/** Zeitfelder des offenen Tages: speichern beim Tippen und beim Verlassen. */
-function felderVerbinden(zl){
+/** Stunden und Zuschlag des offenen Tages neben dem Titel nachführen. */
+function auswahlNachfuehren(t, z){
+  document.getElementById('sheetneben').innerHTML = tagStd(z) + (z.zuschlag > 0 ? ` + ${chf(z.zuschlag)}` : '');
+}
+/** Zeitfelder der Auswahl: speichern beim Tippen und beim Verlassen. */
+function felderVerbinden(host){
   const commit = (el, live) => {
+    if (el.disabled) return;
     const ds = el.dataset.d, fld = el.dataset.f;
     const z = parseZeit(el.value);
     if (z === null){ el.classList.add('bad'); return; }
     el.classList.remove('bad');
     if (!live) el.value = z;
-    if (((E[ds] || {})[fld] || '') === z) return;
-    tagSetzen(ds, Object.assign({}, E[ds], {[fld]: z}));
+    if (!CANWRITE || ((E[ds] || {})[fld] || '') === z) return;
+    tagSetzen(ds, mitSchicht(E[ds] || {}, {[fld]: z}));
   };
-  zl.querySelectorAll('input.t').forEach(el => {
+  host.querySelectorAll('input.t').forEach(el => {
     // Beginn fertig -> weiter zum Ende; Ende fertig -> Tastatur zu (Brief 1.3)
     const weiter = () => {
-      const ende = el.dataset.f === 'v' && zl.querySelector('input.t[data-f="b"]');
-      if (ende && !ende.disabled) ende.focus(); else el.blur();
+      if (el.dataset.f === 'v') host.querySelector('input.t[data-f="b"]').focus(); else el.blur();
     };
     el.addEventListener('focus', () => el.select());
     el.addEventListener('input', () => {
@@ -499,7 +459,7 @@ function zeitKarte(jahr, mi, M){
     + (Z.zeitNacht ? row('Zeitgutschrift Nacht', '+'+std(Z.zeitNacht)) : '')
     + row(heute ? 'Zeitsaldo bis heute' : 'Zeitsaldo Monat', sgn(k.wert), '', '', true)
     + row(heute ? 'Zeitkonto bis heute' : 'Zeitkonto',
-          sgn(heute ? kontoBis(jahr, mi, heuteIso) : zeitkonto(jahr, mi)), '', '', true);
+          sgn(heute ? kontoBis(jahr, mi, heuteIso) : zeitkonto(jahr, mi)), '', '', 'tot');
 }
 
 /* Rechnet neu und schreibt nur die berechneten Teile — Eingabefelder bleiben stehen */
@@ -522,6 +482,7 @@ function updateMonat(){
     if (!zl) return;
     const z = tagZustand(t, gesperrt, heuteD);
     tagZeichnen(zl, t, z, gesperrt);
+    if (AUSWAHL === t.ds) auswahlNachfuehren(t, z);
     zl.classList.toggle('offen', z.art === 'offen');
     zl.classList.toggle('fehler', z.art === 'fehler');
     // Summe der Woche und, falls der Tag darin liegt, von «Frühere Wochen»
@@ -562,7 +523,7 @@ function updateMonat(){
         row('Bruttolohn', chf(M.brutto), '', '', true)
       + row('Sozialabzüge', '−'+chf(M.soz))
       + row('Quellensteuer', '−'+chf(M.steuer), '', '', false, pct(M.steuersatz))
-      + row('Nettolohn', chf(M.netto), '', '', true);
+      + row('Nettolohn', chf(M.netto), '', '', 'tot');
     document.getElementById('mtax').textContent = 'Stundenlohn: Werte aus der Abrechnung.';
     document.getElementById('mtime').innerHTML =
         row('Sollstunden', '–') + row('Ist-Stunden', '–') + row('Zeitsaldo', '–', '', '', true);
@@ -584,7 +545,7 @@ function updateMonat(){
     + row('Sozialabzüge', '−'+chf(M.soz), '', '', false, pct(sozSatz()))
     + row('Pensionskasse', '−'+chf(M.pk))
     + (M.qst ? row('Quellensteuer', '−'+chf(M.steuer), '', '', false, pct(M.steuersatz)) : '')
-    + row('Nettolohn', chf(M.netto), '', '', true)
+    + row('Nettolohn', chf(M.netto), '', '', 'tot')
     + (M.vorNetto ? row('Vorauszahlung', chf(M.vorNetto)) + row('Restzahlung', chf(M.restNetto)) : '');
   document.getElementById('mtax').textContent = '';
 
@@ -638,7 +599,7 @@ function renderNaechste(){
       }
       // Aufbau wie die Tageszeile: Datum, Zeit, Stunden rechts (UI6)
       nx += `<div class="day"><div class="zeile"><span class="dt"><b>${WD[d.getDay()].slice(0,2)}</b> ${d.getDate()}.${pad(d.getMonth()+1)}.</span>`
-        + `<span class="mi">${en.v}–${en.b}${t.feiertag ? `<small>${esc(t.feiertag)}</small>` : ''}</span>`
+        + `<span class="mi"><span class="pille">${en.v}–${en.b}</span>${t.feiertag ? `<small>${esc(t.feiertag)}</small>` : ''}</span>`
         + `<span class="out"><b>${std(t.total)}\u00a0h</b></span></div></div>`;
       cnt++;
     }
@@ -717,7 +678,7 @@ function renderJahr(){
     ${row('Sozialabzüge', '−'+chf(J.sozVoll))}
     ${row('Pensionskasse', '−'+chf(J.pkVoll))}
     ${row('Quellensteuer', '−'+chf(J.steuerVoll))}
-    ${row('Nettolohn', chf(J.nettoVoll), '', '', true)}
+    ${row('Nettolohn', chf(J.nettoVoll), '', '', 'tot')}
   </div>`);
 
   const host = document.getElementById('tab-jahr');
@@ -725,7 +686,7 @@ function renderJahr(){
   host.querySelector('table.mon tbody').onclick = ev => {
     const tr = ev.target.closest('tr[data-m]');
     if (!tr) return;
-    ANSICHT.jahr = Y; ANSICHT.monat = +tr.dataset.m; ANSICHT.tag = null;
+    ANSICHT.jahr = Y; ANSICHT.monat = +tr.dataset.m;
     zeigeTab('monat');
   };
   host.querySelector('details.klapp').addEventListener('toggle', ev => {
@@ -744,7 +705,7 @@ function ferienHtml(Y, J){
   const tage = n => zahl(n) + (n === 1 ? ' Tag' : ' Tage');
   return `<div class="card ferien"><h2>Ferien ${Y}</h2><div class="body"><div class="rows">
     ${row('Bezogen', `${zahl(J.ferienTage)} von ${zahl(anspruchT)} Tagen`)}
-    ${row('Rest', tage(restT), std(restT*tag)+' h', restT<0?'neg':'', true)}
+    ${row('Rest', tage(restT), std(restT*tag)+' h', restT<0?'neg':'', 'tot')}
   </div>
     <div class="bar"><i style="width:${quote}%"></i></div>
     ${J.krankTage ? `<div class="rows">${row('Krankheit', tage(J.krankTage))}</div>` : ''}
@@ -755,9 +716,20 @@ function ferienHtml(Y, J){
 const OFFENE_KLAPP = new Set();
 /** Monate, in denen «Abrechnung prüfen» von Hand zugeklappt wurde. */
 const ABR_ZU = new Set();
+const SYMBOL = (() => {
+  const s = p => `<span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24">${p}</svg></span>`;
+  const note = s('<rect x="3" y="6.5" width="18" height="11" rx="2.5"/><circle cx="12" cy="12" r="2.4"/><path d="M6.5 12h.01M17.5 12h.01"/>');
+  return {lohnber: note, lohn: note, jahrabzug: note,
+    zeit: s('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/>'),
+    abr: s('<path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2zM9 10.5l2 2 4-4"/>'),
+    zuschlag: s('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
+    soz: s('<path d="M12 3.5 5 6v5.5c0 4.3 3 7.5 7 9 4-1.5 7-4.7 7-9V6z"/>'),
+    pk: s('<path d="M12 4a8.5 8.5 0 0 1 8.5 8.5h-17A8.5 8.5 0 0 1 12 4zM12 12.5V18a2 2 0 0 0 4 0"/>'),
+    ferien: s('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>')};
+})();
 function klapp(id, titel, innerHtml, offen = false){
   const o = offen || OFFENE_KLAPP.has(id);
-  return `<details class="klapp" data-k="${id}"${o ? ' open' : ''}><summary>${titel}</summary>`
+  return `<details class="klapp" data-k="${id}"${o ? ' open' : ''}><summary>${SYMBOL[id] || ''}<span class="kt">${titel}</span></summary>`
     + `<div class="body">${innerHtml}</div></details>`;
 }
 
@@ -830,7 +802,7 @@ function renderParam(){
     <div class="rows" style="margin-top:10px">
       ${row('Jahreslohn', chf(jahreslohn()))}
       ${row('Versicherter Lohn', chf(vl))}
-      ${row('PK-Abzug pro Monat', chf(pkAbzug()), '', '', true)}
+      ${row('PK-Abzug pro Monat', chf(pkAbzug()), '', '', 'tot')}
     </div>`);
 
   h += klapp('ferien', 'Ferien', `
@@ -1009,7 +981,7 @@ function istHeuteMonat(){
 /** Tippen auf «Monat», wenn «Monat» schon offen ist: zum heutigen Monat und Tag (T9). */
 function zuHeute(){
   const h = new Date();
-  ANSICHT.jahr = Math.max(minJahr(), h.getFullYear()); ANSICHT.monat = h.getMonth(); ANSICHT.tag = null;
+  ANSICHT.jahr = Math.max(minJahr(), h.getFullYear()); ANSICHT.monat = h.getMonth();
   delete ANSICHT.wochen[`${ANSICHT.jahr}-${pad(ANSICHT.monat+1)}`];   // Woche von heute wieder offen
   zeigeTab('monat');
   heuteZeigen();
@@ -1041,7 +1013,7 @@ function monatSchritt(d){
   let m = ANSICHT.monat + d, y = ANSICHT.jahr;
   if (m < 0){ m = 11; y--; } else if (m > 11){ m = 0; y++; }
   if (y < minJahr()) return;
-  ANSICHT.monat = m; ANSICHT.jahr = y; ANSICHT.tag = null;
+  ANSICHT.monat = m; ANSICHT.jahr = y;
   renderMonat(); kopfSetzen(); applyReadOnly();
 }
 /** Jahr-Screen und Lohnparameter: eigenes Jahr, der Monat-Screen bleibt stehen. */
@@ -1074,7 +1046,6 @@ const schritt = d => (ANSICHT.tab === 'monat' ? monatSchritt(d) : jahrTabSchritt
 
 /** Navigationsleiste setzen und Sektion zeigen. */
 function zeigeTab(tab){
-  if (tab !== 'monat') ANSICHT.tag = null;
   ANSICHT.tab = tab;
   document.querySelectorAll('nav.bnav button').forEach(b => {
     const an = b.dataset.tab === tab;
@@ -1160,6 +1131,13 @@ function setStatus(t){ snackbar(t); }
     Ein Knopf mit fn ruft fn auf und lässt den Dialog offen. Liefert den wert des gewählten
     Knopfs, bei Abbrechen, Tippen daneben oder Zurück-Taste null. */
 let sheetFertig = null, sheetTimer = null;
+/** Verdeckt die Tastatur den unteren Rand, rückt der Dialog darüber. */
+function tastaturPlatz(){
+  const vv = window.visualViewport;
+  const zu = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+  document.getElementById('sheet').style.setProperty('--tastatur', zu + 'px');
+}
+if (window.visualViewport) window.visualViewport.addEventListener('resize', tastaturPlatz);
 function dialog({titel, text = '', inhalt = null, knoepfe}){
   const sheet = document.getElementById('sheet');
   const akt = document.getElementById('sheetakt');
@@ -1167,6 +1145,7 @@ function dialog({titel, text = '', inhalt = null, knoepfe}){
   if (sheetFertig) sheetFertig(null);
   clearTimeout(sheetTimer);
   document.getElementById('sheettitel').textContent = titel;
+  document.getElementById('sheetneben').textContent = '';
   const tx = document.getElementById('sheettext');
   tx.textContent = text; tx.hidden = !text;
   platz.replaceChildren(...(inhalt ? [inhalt] : []));
@@ -1181,7 +1160,8 @@ function dialog({titel, text = '', inhalt = null, knoepfe}){
   sheet.hidden = false;
   void sheet.offsetWidth;                // Startzustand zeichnen, sonst fehlt die Einblendung
   sheet.classList.add('auf');
-  akt.firstChild.focus();
+  (akt.firstChild || platz.querySelector('button')).focus({preventScroll: true});
+  tastaturPlatz();
   return new Promise(resolve => {
     sheetFertig = wert => {
       sheetFertig = null;
@@ -1331,6 +1311,7 @@ function saveAbr(ym){ push('abrechnung/'+ym, () => (A[ym] || {})); }
 
 function applyReadOnly(){
   if (CANWRITE) return;
+  if (AUSWAHL && sheetFertig) sheetFertig(null);
   document.querySelectorAll('.wrap input, .wrap select, .wrap textarea').forEach(el => {
     if (!el.closest('#tab-einst') || el.dataset.p) el.disabled = true;
   });
