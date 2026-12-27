@@ -55,7 +55,7 @@ function applyTheme(){
   r.setAttribute('data-theme', dunkel ? 'dark' : 'light');
   Object.keys(p).forEach(k => r.style.setProperty('--' + k, p[k]));
   const m = document.getElementById('tc');
-  if (m) m.setAttribute('content', p.navy);
+  if (m) m.setAttribute('content', dunkel ? p.surface : p.navy);   // Statusleiste wie die Kopfzeile
 }
 function renderDarstellung(){
   const dunkel = istDunkel();
@@ -1042,7 +1042,12 @@ function zeigeTab(tab){
     b.classList.toggle('on', an);
     b.setAttribute('aria-selected', an ? 'true' : 'false');
   });
-  Object.keys(TABS).forEach(t => { document.getElementById('tab-'+t).hidden = (t !== tab); });
+  Object.keys(TABS).forEach(t => {
+    const el = document.getElementById('tab-'+t), war = !el.hidden;
+    el.hidden = (t !== tab);
+    // Neu gezeigter Screen blendet kurz ein (UI4)
+    if (t === tab && !war){ el.classList.remove('ein'); void el.offsetWidth; el.classList.add('ein'); }
+  });
   kopfSetzen();
   // Beim Wechsel neu rechnen — sonst zeigt die Seite den Stand vor der letzten Eingabe.
   if (tab === 'monat') renderMonat();
@@ -1053,6 +1058,11 @@ function zeigeTab(tab){
 }
 document.querySelectorAll('nav.bnav button').forEach(b => {
   b.onclick = () => (b.dataset.tab === 'monat' && ANSICHT.tab === 'monat') ? zuHeute() : zeigeTab(b.dataset.tab);
+});
+/* Klappblöcke blenden nur beim Antippen ein, nicht bei jedem Neuaufbau (UI4) */
+document.addEventListener('click', ev => {
+  const sm = ev.target.closest && ev.target.closest('details > summary');
+  if (sm) sm.parentElement.classList.add('ein');
 });
 document.getElementById('kprev').onclick = () => schritt(-1);
 document.getElementById('knext').onclick = () => schritt(1);
@@ -1092,51 +1102,77 @@ let snackTimer = null;
 function snackbar(text, aktion){
   const el = document.getElementById('snack');
   clearTimeout(snackTimer);
-  if (!text){ el.hidden = true; return; }
+  if (!text){ el.classList.remove('auf'); el.hidden = true; return; }
   el.querySelector('.snacktext').textContent = text;
   const btn = el.querySelector('.snackakt');
   btn.hidden = !aktion;
   btn.textContent = aktion ? aktion.label : '';
-  btn.onclick = aktion ? () => { el.hidden = true; aktion.fn(); } : null;
+  const weg = () => { el.classList.remove('auf'); snackTimer = setTimeout(() => { el.hidden = true; }, 150); };
+  btn.onclick = aktion ? () => { clearTimeout(snackTimer); el.hidden = true; el.classList.remove('auf'); aktion.fn(); } : null;
+  const neu = el.hidden;
   el.hidden = false;
-  snackTimer = setTimeout(() => { el.hidden = true; }, aktion ? 6000 : 4000);
+  if (neu){ void el.offsetWidth; }
+  el.classList.add('auf');
+  snackTimer = setTimeout(weg, aktion ? 6000 : 4000);
 }
 function setStatus(t){ snackbar(t); }
 
-/** Bestätigung im Sheet statt confirm(). Liefert true bei OK, sonst false. */
-let sheetFertig = null;
-function bestaetigen(titel, text, okLabel, gefaehrlich = false){
+/** Dialog von unten (UI-Brief 3.2). knoepfe: [{label, art: 'ghost'|'haupt'|'danger', wert, fn}].
+    Ein Knopf mit fn ruft fn auf und lässt den Dialog offen. Liefert den wert des gewählten
+    Knopfs, bei Abbrechen, Tippen daneben oder Zurück-Taste null. */
+let sheetFertig = null, sheetTimer = null;
+function dialog({titel, text = '', inhalt = null, knoepfe}){
   const sheet = document.getElementById('sheet');
-  const ja = document.getElementById('sheetja');
-  const nein = document.getElementById('sheetnein');
-  if (sheetFertig) sheetFertig(false);
+  const akt = document.getElementById('sheetakt');
+  const platz = document.getElementById('sheetinhalt');
+  if (sheetFertig) sheetFertig(null);
+  clearTimeout(sheetTimer);
   document.getElementById('sheettitel').textContent = titel;
-  document.getElementById('sheettext').textContent = text;
-  ja.textContent = okLabel;
-  ja.className = gefaehrlich ? 'btn danger' : 'btn';
+  const tx = document.getElementById('sheettext');
+  tx.textContent = text; tx.hidden = !text;
+  platz.replaceChildren(...(inhalt ? [inhalt] : []));
+  platz.hidden = !inhalt;
+  akt.replaceChildren(...knoepfe.map(k => {
+    const b = document.createElement('button');
+    b.className = k.art === 'danger' ? 'btn danger' : k.art === 'ghost' ? 'btn ghost' : 'btn';
+    b.textContent = k.label;
+    return b;
+  }));
   const fokusVorher = document.activeElement;
   sheet.hidden = false;
-  nein.focus();
+  void sheet.offsetWidth;                // Startzustand zeichnen, sonst fehlt die Einblendung
+  sheet.classList.add('auf');
+  akt.firstChild.focus();
   return new Promise(resolve => {
-    sheetFertig = ok => {
+    sheetFertig = wert => {
       sheetFertig = null;
-      sheet.hidden = true;
-      ja.onclick = nein.onclick = sheet.onclick = sheet.onkeydown = null;
+      sheet.classList.remove('auf');
+      // erst nach der Ausblendung verstecken (Fallback, falls transitionend ausbleibt)
+      sheetTimer = setTimeout(() => { sheet.hidden = true; platz.replaceChildren(); }, 220);
+      sheet.onclick = sheet.onkeydown = null;
       if (fokusVorher && fokusVorher.isConnected && fokusVorher.focus) fokusVorher.focus();
-      resolve(ok);
+      resolve(wert);
     };
-    ja.onclick = () => sheetFertig(true);
-    nein.onclick = () => sheetFertig(false);
-    sheet.onclick = ev => { if (ev.target === sheet) sheetFertig(false); };
-    sheet.onkeydown = ev => { if (ev.key === 'Escape') sheetFertig(false); };
+    [...akt.children].forEach((b, i) => {
+      const k = knoepfe[i];
+      b.onclick = () => (k.fn ? k.fn() : sheetFertig(k.wert === undefined ? null : k.wert));
+    });
+    sheet.onclick = ev => { if (ev.target === sheet) sheetFertig(null); };
+    sheet.onkeydown = ev => { if (ev.key === 'Escape') sheetFertig(null); };
   });
+}
+/** Bestätigung im Dialog statt confirm(). Liefert true bei OK, sonst false. */
+async function bestaetigen(titel, text, okLabel, gefaehrlich = false){
+  return (await dialog({titel, text, knoepfe: [
+    {label: 'Abbrechen', art: 'ghost', wert: false},
+    {label: okLabel, art: gefaehrlich ? 'danger' : 'haupt', wert: true}]})) === true;
 }
 
 /* Zurück-Taste und Zurück-Geste von Android (nur dort, im Browser passiert nichts) */
 App.addListener('backButton', () => {
   const ziel = zurueckZiel({fensterOffen: !!sheetFertig,
     login: !document.getElementById('login').hidden, tab: ANSICHT.tab});
-  if (ziel === 'fenster') sheetFertig(false);
+  if (ziel === 'fenster') sheetFertig(null);
   else if (ziel === 'monat') zeigeTab('monat');
   else App.minimizeApp();
 });

@@ -14,11 +14,7 @@ Status: **offen** = Yannic entscheidet, **gewählt** = wird gebaut, **nein** = k
 | 11 | Programmpakete aktualisieren (O6) | klein | klein | Später | offen |
 | 12 | Kurze Bewegung beim Monatswechsel (O7, Geschmack) | klein | klein | Nein | offen |
 | **Oberfläche (UI-Audit 27.12.2026)** | | | | | |
-| 13 | Dunkelmodus: Knöpfe, Auswahl und Kopfzeile sichtbar machen (UI1, UI11) | gross | klein | Ja | gewählt |
-| 14 | Tipp-Feedback auf allen Knöpfen und Zeilen (UI2) | gross | klein | Ja | gewählt |
 | 15 | Geöffneter Tag ganz sichtbar, Zeitfelder nur bei «Arbeit», Pfeil zum Schliessen (UI3) | gross | klein | Ja | gewählt |
-| 16 | Kurze Einblendungen für Dialog, Kurzmeldung, Klappblöcke, Tabwechsel (UI4) | mittel | klein | Ja | gewählt |
-| 17 | Dialog: rot gefüllte gefährliche Aktion, gleich breite Knöpfe, Griff (UI5) | mittel | klein | Ja | gewählt |
 | 18 | Folgewoche ab Freitag offen, «Nächste Einsätze» seltener und wie die Tageszeilen (UI6) | mittel | klein | Ja | gewählt |
 | 19 | Summenlinien: höchstens eine dicke Linie pro Block (UI7) | klein | klein | Ja | gewählt |
 | 20 | Abrechnung prüfen: keine Silbentrennung, Platzhalter «–», «Zeitkonto» mit Vorzeichen, im Vormonat offen, in künftigen Monaten weg (UI8) | mittel | klein | Ja | gewählt |

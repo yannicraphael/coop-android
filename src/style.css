@@ -45,6 +45,25 @@
   --feld-bg:var(--surface); --feld-line:var(--line); --feld-fokus:var(--accent);
 }
 :root[data-theme="dark"]{--nav-on:var(--accent)}
+/* UI-Brief Abschnitt 2: Füllfarbe, Kopfzeile, Drücken, Übergänge.
+   Im Dunkelmodus ist navy fast so dunkel wie die Fläche, darum füllt dort der Akzent (UI1). */
+:root{
+  --fuell:var(--navy); --fuell-on:#fff;
+  --kopf-bg:var(--navy); --kopf-linie:transparent;
+  --druck:color-mix(in srgb,var(--text) 8%,transparent);
+  --snack-akt:color-mix(in srgb,var(--accent) 55%,#fff);
+  --gefahr-bg:var(--bad); --gefahr-on:#fff;
+  --dauer-s:120ms; --dauer-m:200ms; --kurve:cubic-bezier(.2,0,0,1);
+}
+:root[data-theme="dark"]{
+  --fuell:var(--accent); --fuell-on:var(--bg);
+  --kopf-bg:var(--surface); --kopf-linie:var(--line);
+  --snack-akt:var(--mid);
+  --gefahr-on:var(--bg);
+}
+@media (prefers-reduced-motion: reduce){
+  :root{--dauer-s:0ms; --dauer-m:0ms}
+}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 /* nicht «inherit»: das geht im Inhalt von <details> verloren */
 *,*::before,*::after{box-sizing:border-box}
@@ -59,7 +78,7 @@ body{
 /* Kopfzeile je Screen, fixiert (Brief 3.0) */
 header.top{
   position:sticky;top:0;z-index:var(--z-kopf);
-  background:var(--navy);color:var(--on-navy);margin:0 -12px 14px;
+  background:var(--kopf-bg);color:var(--on-navy);margin:0 -12px 14px;border-bottom:1px solid var(--kopf-linie);
   min-height:calc(var(--kopf-h) + env(safe-area-inset-top,0px));
   padding:env(safe-area-inset-top,0px) var(--sp-2) 0 var(--sp-4);
   display:flex;align-items:center;gap:var(--sp-2)
@@ -197,7 +216,7 @@ details.klapp > .body{padding:var(--sp-2) var(--sp-3)}
 .day .zeiten input.t{width:92px;min-height:var(--touch)}
 .day .arten{display:flex;gap:6px;padding:var(--sp-2) var(--sp-3) var(--sp-3)}
 .day .arten button{flex:1 1 0;min-width:0;padding:0;font-size:var(--t1)}
-.day .arten button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:var(--on-navy)}
+.day .arten button[aria-pressed=true]{background:var(--fuell);border-color:var(--fuell);color:var(--fuell-on)}
 /* Kalenderwochen */
 details.wk{border-bottom:1px solid var(--line)}
 details.wk:last-child{border-bottom:0}
@@ -266,7 +285,7 @@ table.yr.mon .pf::before{content:'';display:inline-block;width:7px;height:7px;bo
 .bar{height:9px;border-radius:5px;background:var(--surface2);overflow:hidden;margin:9px 0 6px}
 .bar i{display:block;height:100%;background:var(--accent)}
 
-.btn{background:var(--navy);color:var(--on-navy);border:0;border-radius:var(--radius-s);padding:9px 14px;font-weight:600;cursor:pointer}
+.btn{background:var(--fuell);color:var(--fuell-on);border:0;border-radius:var(--radius-s);padding:9px 14px;font-weight:600;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
 .btn.ghost:disabled{color:var(--muted)}
 .actions{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-1)}
@@ -288,35 +307,47 @@ table.yr.mon .pf::before{content:'';display:inline-block;width:7px;height:7px;bo
   display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-4);
   background:var(--snack-bg);color:var(--snack-on);border-radius:var(--radius-s);
   font-size:var(--t3);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.snack{opacity:0;transform:translateX(-50%) translateY(8px);
+  transition:opacity var(--dauer-m) var(--kurve),transform var(--dauer-m) var(--kurve)}
+.snack.auf{opacity:1;transform:translateX(-50%)}
 .snack[hidden]{display:none}
 .snacktext{flex:1}
-.snackakt{background:transparent;border:0;color:var(--accent);font-weight:var(--fw-b);
+.snackakt{background:transparent;border:0;color:var(--snack-akt);font-weight:var(--fw-b);
   font-size:var(--t3);min-height:var(--touch);padding:0 var(--sp-2);cursor:pointer}
 .snackakt[hidden]{display:none}
 
 /* Sheet (ab Schritt 11 für Bestätigungen) */
 .sheet{position:fixed;inset:0;z-index:var(--z-sheet);display:flex;align-items:flex-end;justify-content:center;
-  background:rgba(8,12,18,.5);padding:0}
+  background:rgba(8,12,18,.5);padding:0;opacity:0;pointer-events:none;transition:opacity var(--dauer-s) linear}
+.sheet.auf{opacity:1;pointer-events:auto}
 .sheet[hidden]{display:none}
 .sheetbox{background:var(--surface);color:var(--text);width:100%;max-width:520px;
   border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:0;
   max-height:88vh;overflow-y:auto;
-  padding-bottom:env(safe-area-inset-bottom,0px)}
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  transform:translateY(100%);transition:transform var(--dauer-m) var(--kurve)}
+.sheet.auf .sheetbox{transform:none}
+/* Griff oben: zeigt, dass die Kachel von unten kommt (UI5) */
+.sheetbox::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 0}
 .sheethead{display:flex;align-items:center;justify-content:space-between;
-  padding:14px 16px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface)}
-.sheethead b{font-size:var(--t3);font-weight:var(--fw-b)}
+  padding:10px 16px 0;position:sticky;top:0;background:var(--surface)}
+.sheethead b{font-size:var(--t4);font-weight:var(--fw-b)}
 .sheethead .x{background:transparent;border:0;color:var(--muted);font-size:24px;line-height:1;
   cursor:pointer;padding:0 4px}
 .sheetbody{padding:14px 16px 18px}
 .sheettext{margin:0 0 var(--sp-4);white-space:pre-line}
-.sheetakt{display:flex;gap:var(--sp-2);justify-content:flex-end}
-.sheetakt .btn{min-height:var(--touch);min-width:120px}
+.sheettext[hidden],.sheetinhalt[hidden]{display:none}
+.sheetinhalt{margin:0 0 var(--sp-4)}
+/* Knöpfe gleich breit; die gefährliche Aktion rot gefüllt (UI5) */
+.sheetakt{display:flex;gap:var(--sp-2)}
+.sheetakt .btn{min-height:var(--touch);flex:1 1 0;min-width:0}
+.sheetakt .btn.danger{background:var(--gefahr-bg);color:var(--gefahr-on);border-color:var(--gefahr-bg)}
 .sub2{font-size:var(--t1);text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 7px}
 .seg{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:var(--sp-4)}
 .seg button{flex:1;min-height:var(--touch);padding:9px 6px;background:var(--surface);border:0;border-right:1px solid var(--line);
   color:var(--muted);font-size:var(--t2);font-weight:550;cursor:pointer}
 .seg button:last-child{border-right:0}
-.seg button.on{background:var(--navy);color:var(--on-navy)}
+.seg button.on{background:var(--fuell);color:var(--fuell-on)}
 .themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-bottom:var(--sp-4)}
 .th{display:flex;flex-direction:column;gap:7px;padding:9px;background:var(--surface);
   border:1px solid var(--line);border-radius:12px;cursor:pointer;text-align:left}
@@ -373,3 +404,18 @@ table.abr .feld input.inp{width:88px;min-height:var(--touch);font-size:var(--t4)
 table.abr .st{min-width:44px;text-align:right;white-space:nowrap;font-size:var(--t2);padding-left:6px}
 table.abr .st .pos,table.abr .st .neg{font-weight:var(--fw-b)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Tipp-Feedback (UI2): kein eckiges Android-Rechteck, dafür eine leichte Tönung beim Drücken */
+button,summary,a,label,.th,table.yr.mon tbody tr{-webkit-tap-highlight-color:transparent}
+button,summary{transition:background-color var(--dauer-s) linear,filter var(--dauer-s) linear}
+button:active:not(:disabled),summary:active,table.yr.mon tbody tr:active{background-color:var(--druck)}
+.btn:not(.ghost):not(.danger):active:not(:disabled),.sheetakt .btn.danger:active,
+.seg button.on:active,.day .arten button[aria-pressed=true]:active{background-color:var(--fuell);filter:brightness(.92)}
+.sheetakt .btn.danger:active{background-color:var(--gefahr-bg)}
+header.top button:active:not(:disabled){background-color:rgba(255,255,255,.14)}
+nav.bnav button:active{background-color:var(--druck)}
+
+/* Übergänge (UI4): Inhalt von Klappblöcken und neu gezeigter Screen blenden kurz ein */
+@keyframes einblenden{from{opacity:0}}
+details.ein[open] > :not(summary){animation:einblenden var(--dauer-s) linear}
+section.ein{animation:einblenden var(--dauer-s) linear}
