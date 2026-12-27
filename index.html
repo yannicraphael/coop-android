@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" id="tc" content="#1f3a5f">
+<meta name="theme-color" id="tc" content="#f7f4ef">
 <title>Pesito</title>
 </head>
 <body>
@@ -23,16 +23,14 @@
   <section id="tab-einst" role="tabpanel" aria-labelledby="nav-einst" hidden>
     <div id="einst-param"></div>
     <div class="card liste">
-      <details class="klapp" data-k="darst"><summary>Darstellung<span class="wahl" id="darstwahl"></span></summary><div class="body">
+      <details class="klapp" data-k="darst"><summary><span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5s6 6 6 10.5a6 6 0 0 1-12 0c0-4.5 6-10.5 6-10.5z"/></svg></span><span class="kt">Darstellung</span><span class="wahl" id="darstwahl"></span></summary><div class="body">
         <div class="seg" id="modus">
           <button data-m="auto">System</button>
           <button data-m="light">Hell</button>
           <button data-m="dark">Dunkel</button>
         </div>
-        <div class="themes" id="themes"></div>
-        <button class="btn ghost" id="themereset" style="width:100%">Auf Standard zurücksetzen</button>
       </div></details>
-      <details class="klapp" data-k="daten"><summary>Daten</summary><div class="body" id="einst-daten"></div></details>
+      <details class="klapp" data-k="daten"><summary><span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18.5a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.7 1.2A3.5 3.5 0 0 1 17 18.5z"/></svg></span><span class="kt">Daten</span></summary><div class="body" id="einst-daten"></div></details>
     </div>
     <div class="card"><div class="body konto">
       <span id="konto" class="muted"></span>
@@ -59,7 +57,7 @@
 
 <div class="sheet" id="sheet" hidden>
   <div class="sheetbox" role="alertdialog" aria-modal="true" aria-labelledby="sheettitel" aria-describedby="sheettext">
-    <div class="sheethead"><b id="sheettitel"></b></div>
+    <div class="sheethead"><b id="sheettitel"></b><span id="sheetneben"></span></div>
     <div class="sheetbody">
       <p class="sheettext" id="sheettext"></p>
       <div class="sheetinhalt" id="sheetinhalt" hidden></div>
@@ -70,7 +68,7 @@
 
 <div class="login" id="login" hidden>
   <form class="loginbox" id="loginform" autocomplete="on">
-    <img class="loginicon" src="/src/icon.svg" alt="" width="72" height="72">
+    <img class="loginicon" src="/src/icon.svg" alt="" width="96" height="96">
     <h2>Pesito</h2>
     <label class="lf">E-Mail
       <input name="email" type="email" autocomplete="username" inputmode="email" required>

@@ -25,19 +25,43 @@ export function uebernimmMonat(E, ym, entries, offen){
 const ZEIT = /^([01]\d|2[0-3]):[0-5]\d$/;
 const tagIso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 
+/** Vollständige Arbeitsschicht eines Eintrags oder null. */
+function schicht(e){
+  if (!e || (e.t && e.t !== 'arbeit')) return null;
+  if (!ZEIT.test(e.v || '') || !ZEIT.test(e.b || '') || e.b <= e.v) return null;
+  return {v: e.v, b: e.b};
+}
+
 /**
  * Letzte vollständige Schicht (Beginn–Ende) vor `ds`: die vom Vortag, sonst die vom
- * nächstfrüheren Arbeitstag. Sucht höchstens 8 Wochen zurück, ohne Treffer null (↧-Knopf).
+ * nächstfrüheren Arbeitstag. Sucht höchstens 8 Wochen zurück, ohne Treffer null (Vorschlag in der Tageszeile).
  */
 export function letzteSchicht(E, ds){
   const [y, m, d] = ds.split('-').map(Number);
   for (let n = 1; n <= 56; n++){
-    const e = E[tagIso(new Date(y, m - 1, d - n))];
-    if (!e || (e.t && e.t !== 'arbeit')) continue;
-    if (!ZEIT.test(e.v || '') || !ZEIT.test(e.b || '') || e.b <= e.v) continue;
-    return {v: e.v, b: e.b};
+    const s = schicht(E[tagIso(new Date(y, m - 1, d - n))]);
+    if (s) return s;
   }
   return null;
+}
+
+/**
+ * Übliche Schichten für die Auswahl: zuerst der Vorschlag (letzteSchicht), dann die häufigsten
+ * der 8 Wochen vor `ds`, bei Gleichstand die jüngere. Höchstens `max`, jede nur einmal.
+ */
+export function ueblicheSchichten(E, ds, max = 3){
+  const [y, m, d] = ds.split('-').map(Number);
+  const zahl = new Map();                // Reihenfolge = jüngste zuerst
+  for (let n = 1; n <= 56; n++){
+    const s = schicht(E[tagIso(new Date(y, m - 1, d - n))]);
+    if (!s) continue;
+    const k = s.v + s.b;
+    zahl.set(k, {s, n: (zahl.has(k) ? zahl.get(k).n : 0) + 1});
+  }
+  const alle = [...zahl.values()];
+  if (!alle.length) return [];
+  const [erste, ...rest] = alle;
+  return [erste, ...rest.sort((a, b) => b.n - a.n)].slice(0, max).map(x => x.s);
 }
 
 /** Gleicher Inhalt? Reihenfolge der Felder egal, undefined zählt wie nicht vorhanden. */

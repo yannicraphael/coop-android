@@ -3,7 +3,7 @@
 Ein Eintrag pro Entscheid, neueste oben.
 
 ## 27.12.2026 – Look «Warm & persönlich», Zeiterfassung B1
-Yannic hat Richtung B aus `docs/audit-2026-12-look.md` gewählt. Alle Schichten haben dieselbe Farbe, weil die Uhrzeit schon sagt, ob früh oder spät. Der Pfeil ↧ weicht einer gestrichelten Pille mit «+»; ein Tipp auf den Tag öffnet eine Auswahl mit den üblichen Schichten (ersetzt das Aufklappen in der Liste). Welche Schicht vorgeschlagen wird, bleibt gleich (Entscheid vom 26.12.2026). Umsetzung nach `docs/brief-look.md`.
+Yannic hat Richtung B aus `docs/audit-2026-12-look.md` gewählt. Alle Schichten haben dieselbe Farbe, weil die Uhrzeit schon sagt, ob früh oder spät. Der Pfeil ↧ weicht einer gestrichelten Pille mit «+»; ein Tipp auf den Tag öffnet eine Auswahl mit den üblichen Schichten (ersetzt das Aufklappen in der Liste). Welche Schicht vorgeschlagen wird, bleibt gleich (Entscheid vom 26.12.2026). Umsetzung nach `docs/brief-look.md`. Ergänzt beim Bau: «Eintrag löschen» in der Auswahl, weil ein «Frei» sonst nicht mehr auf leer gesetzt werden könnte.
 
 ## 27.12.2026 – Farbwelten entfallen
 Die sechs Farbwelten in den Einstellungen kommen weg, es bleibt eine Palette mit System, Hell und Dunkel. Grund: Der neue Look hat eine eigene Farbstimmung, die Auswahl braucht es nicht mehr.

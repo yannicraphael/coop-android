@@ -2,6 +2,8 @@
 
 Neueste oben. Offene Punkte: `docs/backlog.md`.
 
+- [x] Look «Warm & persönlich»: eigene Schrift, warme Palette statt sechs Farbwelten, Karten ohne Rand, farbige Netto-Kachel (Punkt 24); Zeilen ohne Linien, getönte Ergebnisse, Symbole, runde Felder und Knöpfe, Anmeldung ohne Kasten (Punkt 25).
+- [x] Tagesliste mit Pillen statt ↧ und ⋯ (Punkt 26); Auswahl für den Tag mit üblichen Schichten, «Andere Zeit», Art und «Eintrag löschen» (Punkt 27).
 - [x] Anmeldeseite mit Icon, ohne doppeltes «Anmelden»; Farbvorschau mit sichtbaren Feldern (UI15, UI16, Punkt 23).
 - [x] Parameterfelder im App-Format (4'500.00), Eingabe mit Apostroph oder Komma, Ergebnisse bündig (UI10, Punkt 22).
 - [x] Daten als Listenzeilen, «Jahr leeren» rot zuunterst, Export und Import im Dialog (UI9, Punkt 21).

@@ -1,55 +1,53 @@
+@font-face{font-family:Nunito;src:url(./fonts/nunito.woff2) format('woff2');font-weight:200 1000;font-display:block}
+/* Eine Palette, hell und dunkel (docs/brief-look.md, Abschnitt 1).
+   applyTheme() setzt data-theme nach System, Hell oder Dunkel. */
 :root{
   --navy:#1f3a5f; --mid:#35618f; --accent:#4a7fb5;
-  --bg:#f4f6f9; --surface:#ffffff; --surface2:#eef2f7;
-  --text:#17212e; --muted:#606e7e; --line:#d7dfe8;
-  --ok:#1e8449; --warn:#94600b; --bad:#b03a2e; --cool:#1f618d;
-  --rule:#1f3a5f; --edge:rgba(0,0,0,.16);
-  --radius:14px;
+  --bg:#f7f4ef; --surface:#ffffff; --surface2:#f3eee7;
+  --text:#17212e; --muted:#6a655d; --line:#e7e1d8; --feld-line:#d9d0c3;
+  --ok:#1e8449; --warn:#94600b; --bad:#b03a2e;
+  --ton:#e4ecf4; --ton-on:#1f3a5f; --heute:#dbe5ef;
+  --kachel:linear-gradient(135deg,#2c4f7c,#3b6c9e);
+  --schatten:0 1px 2px rgba(60,40,20,.05),0 8px 24px rgba(60,40,20,.07);
+  --radius:22px;
   box-sizing:border-box;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --navy:#0f1b2a; --mid:#2b4f74; --accent:#6fa3d6;
-    --bg:#0d131b; --surface:#161f2b; --surface2:#1d2836;
-    --text:#e6edf5; --muted:#93a3b5; --line:#2a3747;
-    --ok:#4cc38a; --warn:#e0a84a; --bad:#e8705f; --cool:#6fa3d6;
-    --rule:#4a7294; --edge:rgba(255,255,255,.16);
-  }
 }
 :root[data-theme="dark"]{
   --navy:#0f1b2a; --mid:#2b4f74; --accent:#6fa3d6;
-  --bg:#0d131b; --surface:#161f2b; --surface2:#1d2836;
-  --text:#e6edf5; --muted:#93a3b5; --line:#2a3747;
-  --ok:#4cc38a; --warn:#e0a84a; --bad:#e8705f; --cool:#6fa3d6;
-  --rule:#4a7294; --edge:rgba(255,255,255,.16);
+  --bg:#17140f; --surface:#221e18; --surface2:#312b23;
+  --text:#f1ebe2; --muted:#a59d91; --line:#3d362c; --feld-line:#5a5043;
+  --ok:#4cc38a; --warn:#e0a84a; --bad:#e8705f;
+  --ton:#33414f; --ton-on:#cfe2f6; --heute:#2c353e;
+  --kachel:linear-gradient(135deg,#2b4f74,#3b6c9e);
+  --schatten:none;
 }
-/* Design-Tokens (Brief Abschnitt 2). Die Farbrollen oben setzt applyTheme()
-   aus THEMES; hier stehen nur abgeleitete Rollen, Schrift, Abstaende, Formen. */
+/* Vor dem Start der App: kein heller Blitz im Dunkelmodus */
+@media (prefers-color-scheme: dark){:root:not([data-theme]){--bg:#17140f}}
+/* Design-Tokens (Brief Abschnitt 2): abgeleitete Rollen, Schrift, Abstaende, Formen. */
 :root{
   --on-navy:#fff;
   --nav-bg:var(--surface);
   --nav-on:var(--navy);
   --snack-bg:var(--text);
   --snack-on:var(--surface);
-  --fw-b:650;
+  --fw-b:750;
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-6:24px;
   --touch:48px;
-  --radius-s:9px;
+  --radius-s:14px;
   --kopf-h:56px;
   --nav-h:64px;
   --z-kopf:20; --z-nav:30; --z-snack:40; --z-sheet:50;
   /* Design-Brief Schritt 1 (docs/brief-design.md, Abschnitt 2): neue Tokens,
      --titel-* seit Schritt 6 in Gebrauch. */
   --t1:12px; --t2:13.5px; --t3:15px; --t4:16px; --t5:22px;
-  --titel-farbe:var(--text); --titel-fs:var(--t3);
-  --feld-bg:var(--surface); --feld-line:var(--line); --feld-fokus:var(--accent);
+  --titel-farbe:var(--text); --titel-fs:var(--t4);
+  --feld-bg:var(--surface2); --feld-fokus:var(--accent);
 }
 :root[data-theme="dark"]{--nav-on:var(--accent)}
-/* UI-Brief Abschnitt 2: Füllfarbe, Kopfzeile, Drücken, Übergänge.
+/* UI-Brief Abschnitt 2: Füllfarbe, Drücken, Übergänge.
    Im Dunkelmodus ist navy fast so dunkel wie die Fläche, darum füllt dort der Akzent (UI1). */
 :root{
   --fuell:var(--navy); --fuell-on:#fff;
-  --kopf-bg:var(--navy); --kopf-linie:transparent;
   --druck:color-mix(in srgb,var(--text) 8%,transparent);
   --snack-akt:color-mix(in srgb,var(--accent) 55%,#fff);
   --gefahr-bg:var(--bad); --gefahr-on:#fff;
@@ -57,7 +55,6 @@
 }
 :root[data-theme="dark"]{
   --fuell:var(--accent); --fuell-on:var(--bg);
-  --kopf-bg:var(--surface); --kopf-linie:var(--line);
   --snack-akt:var(--mid);
   --gefahr-on:var(--bg);
 }
@@ -70,7 +67,7 @@
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
 body{
   margin:0;min-height:100%;background:var(--bg);color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-family:Nunito,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   font-size:var(--t3);line-height:1.45;
 }
 .wrap{max-width:980px;margin:0 auto;padding:0 12px calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + var(--sp-4))}
@@ -78,20 +75,20 @@ body{
 /* Kopfzeile je Screen, fixiert (Brief 3.0) */
 header.top{
   position:sticky;top:0;z-index:var(--z-kopf);
-  background:var(--kopf-bg);color:var(--on-navy);margin:0 -12px 14px;border-bottom:1px solid var(--kopf-linie);
+  background:var(--bg);color:var(--text);margin:0 -12px 4px;
   min-height:calc(var(--kopf-h) + env(safe-area-inset-top,0px));
   padding:env(safe-area-inset-top,0px) var(--sp-2) 0 var(--sp-4);
   display:flex;align-items:center;gap:var(--sp-2)
 }
-header.top h1{margin:0;font-size:var(--t4);font-weight:var(--fw-b);letter-spacing:.2px;flex:1 1 auto;min-width:0}
+header.top h1{margin:0;font-size:21px;font-weight:800;flex:1 1 auto;min-width:0}
 .iconbtn{
   flex:0 0 auto;width:var(--touch);height:var(--touch);display:flex;align-items:center;justify-content:center;
-  background:transparent;color:var(--on-navy);border:0;border-radius:10px;cursor:pointer;padding:0}
+  background:transparent;color:var(--text);border:0;border-radius:50%;cursor:pointer;padding:0}
 .yearpick{display:flex;align-items:center;gap:var(--sp-1)}
 .yearpick[hidden]{display:none}
 .yearpick button{
-  background:transparent;color:inherit;border:0;border-radius:var(--radius-s);
-  width:var(--touch);height:var(--touch);font-size:22px;cursor:pointer;line-height:1
+  background:transparent;color:inherit;border:0;border-radius:50%;
+  width:var(--touch);height:var(--touch);font-family:system-ui,sans-serif;font-size:24px;cursor:pointer;line-height:1
 }
 .yearpick button:disabled{opacity:.3;cursor:default}
 .yearpick .y{font-size:var(--t4);font-weight:var(--fw-b);min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
@@ -100,10 +97,10 @@ header.top.mitnav{padding-left:var(--sp-2)}
 .kopfnav{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:space-between}
 .kopfnav[hidden]{display:none}
 .kopfnav button{
-  background:transparent;color:inherit;border:0;border-radius:var(--radius-s);
-  width:var(--touch);height:var(--touch);font-size:26px;cursor:pointer;line-height:1;flex:0 0 auto}
+  background:transparent;color:var(--muted);border:0;border-radius:50%;
+  width:var(--touch);height:var(--touch);font-family:system-ui,sans-serif;font-size:28px;cursor:pointer;line-height:1;flex:0 0 auto}
 .kopfnav button:disabled{opacity:.3;cursor:default}
-.kopfnav .y{flex:1 1 auto;min-width:0;text-align:center;font-size:var(--t4);font-weight:var(--fw-b);
+.kopfnav .y{flex:1 1 auto;min-width:0;text-align:center;font-size:21px;font-weight:800;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .card > h2 .yearpick{margin:calc(-1 * var(--sp-3)) -10px calc(-1 * var(--sp-3)) 0;color:var(--text)}
 .card > h2.kopf{display:flex;align-items:center;justify-content:space-between}
@@ -111,7 +108,7 @@ header.top.mitnav{padding-left:var(--sp-2)}
 /* Navigationsleiste unten (Brief 2.4): Icon + Text, aktiv mit Farbe und Fettschrift */
 nav.bnav{
   position:fixed;left:0;right:0;bottom:0;z-index:var(--z-nav);
-  display:flex;background:var(--nav-bg);border-top:1px solid var(--line);
+  display:flex;background:var(--nav-bg);border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);
   padding-bottom:env(safe-area-inset-bottom,0px)
 }
 nav.bnav button{
@@ -119,50 +116,52 @@ nav.bnav button{
   justify-content:center;gap:3px;background:transparent;border:0;color:var(--muted);
   font-size:var(--t1);font-weight:500;cursor:pointer;padding:0 var(--sp-1)
 }
-nav.bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;
+nav.bnav svg{width:24px;height:24px;box-sizing:content-box;padding:3px 18px;border-radius:99px;fill:none;stroke:currentColor;stroke-width:1.8;
   stroke-linecap:round;stroke-linejoin:round}
 nav.bnav span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 nav.bnav button.on{color:var(--nav-on);font-weight:var(--fw-b)}
-nav.bnav button.on svg{stroke-width:2.3}
+nav.bnav button.on svg{stroke-width:2.2;background:var(--ton)}
 
-/* Einklappbare Bloecke (Parametergruppen) */
-details.klapp{border:1px solid var(--line);border-radius:var(--radius-s);margin-top:var(--sp-2);background:var(--surface)}
-details.klapp > summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:var(--touch);
-  padding:0 var(--sp-3);cursor:pointer;font-weight:600}
+/* Einklappbare Blöcke: Symbol, Titel, Pfeil rechts */
+details.klapp{border-radius:var(--radius);background:var(--surface)}
+details.klapp > summary{list-style:none;display:flex;align-items:center;gap:var(--sp-3);min-height:60px;
+  padding:0 var(--sp-4) 0 14px;cursor:pointer;font-size:var(--titel-fs);font-weight:var(--fw-b);border-radius:var(--radius)}
 details.klapp > summary::-webkit-details-marker{display:none}
-details.klapp > summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--muted);
+details.klapp > summary::after{content:'';width:7px;height:7px;border-right:2px solid var(--muted);
   border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;flex:0 0 auto}
-details.klapp[open] > summary::before{transform:rotate(45deg)}
-details.klapp[open] > summary{border-bottom:1px solid var(--line)}
-details.klapp > .body{padding:var(--sp-2) var(--sp-3)}
-/* Einstellungen: Gruppen als Zeilen einer Karte statt einzelner Kästen (T6) */
-.liste details.klapp{border:0;border-top:1px solid var(--line);border-radius:0;margin:0}
-.liste > details.klapp:first-child{border-top:0}
-.liste > h2 + details.klapp{margin-top:var(--sp-3)}
-.liste details.klapp > summary{padding:0 14px}
-.klapp .wahl{margin-left:auto;font-size:var(--t1);font-weight:400;color:var(--muted)}
+details.klapp[open] > summary::after{transform:rotate(45deg)}
+details.klapp > .body{padding:2px var(--sp-4) 14px}
+.klapp .kt{flex:1 1 auto;min-width:0}
+.klapp .wahl{font-size:var(--t2);font-weight:400;color:var(--muted)}
+.sym{flex:0 0 auto;width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:var(--ton);color:var(--ton-on)}
+.sym svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.liste > h2 + details.klapp{margin-top:var(--sp-2)}
 /* Blöcke direkt im Monat und im Jahr stehen wie Karten */
-#tab-monat > details.klapp,#tab-jahr > details.klapp{border-radius:var(--radius);margin:0 0 14px}
+#tab-monat > details.klapp,#tab-jahr > details.klapp{margin:0 0 14px;box-shadow:var(--schatten)}
 .konto{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap}
 .konto #konto{min-width:0;overflow-wrap:anywhere}
 
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--schatten);margin-bottom:14px;overflow:hidden}
 .card > h2{
-  margin:0;padding:var(--sp-3) 14px 0;font-size:var(--titel-fs);font-weight:var(--fw-b);
+  margin:0;padding:14px var(--sp-4) 0;font-size:var(--titel-fs);font-weight:var(--fw-b);
   line-height:1.35;color:var(--titel-farbe)
 }
-.card .body{padding:var(--sp-3) 14px}
+.card .body{padding:var(--sp-3) var(--sp-4) 14px}
 
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 @media (max-width:560px){
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
   /* ungerade letzte Kachel ueber die volle Breite statt halb leer */
   .kpis > .kpi:last-child:nth-child(odd){grid-column:1 / -1}
 }
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  padding:12px 14px;display:flex;flex-direction:column}
-.kpi .l{font-size:var(--t1);text-transform:uppercase;letter-spacing:.5px;color:var(--muted);line-height:1.35}
-.kpi .v{font-size:var(--t5);font-weight:var(--fw-b);margin-top:3px;font-variant-numeric:tabular-nums;
+.kpi{background:var(--surface);border-radius:var(--radius);box-shadow:var(--schatten);
+  padding:14px var(--sp-4);display:flex;flex-direction:column}
+.kpi .l{font-size:var(--t2);font-weight:700;color:var(--muted);line-height:1.35}
+/* Erste Kachel (Netto) farbig */
+.kpis > .kpi:first-child{background:var(--kachel);color:#fff}
+.kpis > .kpi:first-child :is(.l,.n,.cur){color:rgba(255,255,255,.92)}
+.kpi .v{font-size:24px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums;
   display:flex;align-items:baseline;gap:5px;white-space:nowrap}
 .kpi .v .cur{font-size:var(--t1);font-weight:600;letter-spacing:.5px;color:var(--muted)}
 .kpi .n{font-size:var(--t1);color:var(--muted);margin-top:2px}
@@ -172,9 +171,8 @@ details.klapp > .body{padding:var(--sp-2) var(--sp-3)}
 .rows{display:grid;
   grid-template-columns:minmax(88px,1fr) minmax(0,auto) minmax(0,auto) minmax(0,auto)}
 .row{display:contents}
-/* Zellen gleicher Hoehe (Rasterstandard), damit die Trennlinie durchlaeuft */
-.row > *{padding:6px 0;border-bottom:1px solid var(--line);min-width:0;line-height:1.45}
-.row:last-child > *{border-bottom:0}
+/* Zellen gleicher Hoehe (Rasterstandard), damit die Toenung der Summe durchlaeuft */
+.row > *{padding:7px 0;min-width:0;line-height:1.45}
 .row .l{color:var(--text);overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 .row .p,.row .s,.row .v{text-align:right;padding-left:10px;font-variant-numeric:tabular-nums}
 .row .p:empty,.row .s:empty{padding-left:0}
@@ -183,49 +181,46 @@ details.klapp > .body{padding:var(--sp-2) var(--sp-3)}
 .row .s.txt{white-space:normal;overflow-wrap:break-word;hyphens:auto}
 .row .v{white-space:nowrap}
 .row .v > span.txt{white-space:normal;overflow-wrap:break-word;hyphens:auto}
-.row.sum > *{border-top:2px solid var(--rule);border-bottom:0;margin-top:4px;padding-top:8px;
-  font-weight:var(--fw-b)}
+.row.sum > *{font-weight:800}
+/* Ergebnis des Blocks: getönte Zeile statt Doppellinie */
+.row.tot > :is(.p,.s){color:var(--ton-on)}
+.row.tot > *{background:var(--ton);padding:11px 0;margin:6px 0}
+.row.tot > :first-child{margin-left:-10px;padding-left:10px;border-radius:14px 0 0 14px}
+.row.tot > :last-child{margin-right:-10px;padding-right:10px;border-radius:0 14px 14px 0}
 .muted{color:var(--muted)}
 .row .l small.sub{display:block;color:var(--muted);font-size:var(--t1);line-height:1.3}
 .note:empty{display:none}
 .note{font-size:var(--t1);color:var(--muted);font-style:italic;margin-top:10px;line-height:1.4}
-.neg{color:var(--bad)} .pos{color:var(--ok)} .coolc{color:var(--cool)}
+.neg{color:var(--bad)} .pos{color:var(--ok)}
 
 .daygrid{display:flex;flex-direction:column}
-/* Tageszeile: geschlossen eine Zeile, offen mit Zeitfeldern und Art (T2) */
-.day{border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-.day:last-child{border-bottom:0}
-.day .zeile,.day .kopfz{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:var(--touch);
-  padding:0 var(--sp-3);background:transparent;border:0;text-align:left;color:var(--text)}
-.day button{cursor:pointer}
-.day .dt{flex:0 0 auto;width:54px;font-size:var(--t2);color:var(--muted);white-space:nowrap}
-.day .kopfz .dt{width:auto}
+/* Tageszeile (B1): gefüllte Pille = eingetragen, gestrichelt mit + = Vorschlag */
+.day{font-variant-numeric:tabular-nums;border-radius:16px;margin:0 6px}
+.day .zeile{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:52px;
+  padding:0 var(--sp-2);background:transparent;border:0;border-radius:16px;text-align:left;color:var(--text)}
+.day button,.day .zeile:has([data-auf]){cursor:pointer}
+.day .dt{flex:0 0 auto;width:56px;font-size:var(--t2);color:var(--muted);white-space:nowrap}
 .day .dt b{color:var(--text);font-weight:var(--fw-b)}
-.day .mi{flex:1 1 0;min-width:0;line-height:1.3}
-.day .mi small{display:block;font-size:var(--t1);color:var(--muted)}
-.day .out{flex:0 0 auto;display:flex;gap:var(--sp-2);align-items:baseline;font-size:var(--t2);white-space:nowrap}
+.day .mi{flex:1 1 0;min-width:0;line-height:1.3;padding:6px 0}
+.day .mi small{display:block;font-size:var(--t1);color:var(--muted);margin:2px 0 0 13px}
+.day .mi .ruhig{padding-left:13px;color:var(--muted)}
+.day .out{flex:0 0 auto;font-size:var(--t2);white-space:nowrap}
 .day .out b{font-weight:var(--fw-b)}
-.day .out .z{color:var(--accent);font-weight:600}
-.day .knoepfe{flex:1 1 0;min-width:0;display:flex;gap:var(--sp-2);justify-content:flex-end;padding:var(--sp-1) 0}
-.day .knoepfe button,.day .arten button{min-height:var(--touch);border:1px solid var(--line);
-  border-radius:var(--radius-s);background:var(--surface);font-size:var(--t2);font-weight:600;
-  padding:0 var(--sp-3);white-space:nowrap}
-.day .knoepfe button{border-color:var(--muted)}
-.day .knoepfe .vor{flex:1 1 auto;min-width:0;padding:0 var(--sp-1)}
-.day .zeiten{display:flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-3)}
-.day .zeiten[hidden]{display:none}
-/* Offene Zeile: Pfeil nach oben rechts zeigt, dass der Kopf sie schliesst (UI3) */
-.day .kopfz::after{content:'';margin-left:var(--sp-2);width:7px;height:7px;border-left:2px solid var(--muted);
-  border-top:2px solid var(--muted);transform:translateY(2px) rotate(45deg);flex:0 0 auto}
-.day .zeiten input.t{width:92px;min-height:var(--touch)}
-.day .arten{display:flex;gap:6px;padding:var(--sp-2) var(--sp-3) var(--sp-3)}
-.day .arten button{flex:1 1 0;min-width:0;padding:0;font-size:var(--t1)}
-.day .arten button[aria-pressed=true]{background:var(--fuell);border-color:var(--fuell);color:var(--fuell-on)}
+.pille{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:99px;
+  background:var(--ton);color:var(--ton-on);font-size:var(--t3);font-weight:700;white-space:nowrap}
+.pille.neu{background:transparent;border:1.5px dashed var(--accent)}
+.pille.neu::before{content:'+';font-size:19px;line-height:1;margin-left:-3px}
+.pille.still{background:var(--surface2);color:var(--text)}
+.day .knoepfe{flex:1 1 0;min-width:0;display:flex;gap:var(--sp-2)}
+.day .knoepfe button,.day .mehr{display:flex;align-items:center;min-height:var(--touch);padding:0;
+  background:transparent;border:0;border-radius:99px}
+.day .mehr{flex:0 0 auto;width:40px;margin-right:-6px;justify-content:center}
+.day .mehr::before{content:'';width:7px;height:7px;border-right:2px solid var(--muted);
+  border-bottom:2px solid var(--muted);transform:rotate(-45deg)}
 /* Kalenderwochen */
-details.wk{border-bottom:1px solid var(--line)}
-details.wk:last-child{border-bottom:0}
 details.wk > summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:var(--touch);
-  padding:0 12px;cursor:pointer;background:var(--surface2);font-size:var(--t2)}
+  padding:0 14px;cursor:pointer;font-size:var(--t2)}
+details.wk[open] > summary ~ .day:last-child{margin-bottom:6px}
 details.wk > summary::-webkit-details-marker{display:none}
 details.wk > summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--muted);
   border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;flex:0 0 auto}
@@ -235,14 +230,13 @@ details.wk .wd{color:var(--muted);white-space:nowrap;overflow:hidden;text-overfl
 details.wk .ws{margin-left:auto;white-space:nowrap;display:flex;gap:var(--sp-2);align-items:baseline;font-variant-numeric:tabular-nums}
 details.wk .ws i{font-style:normal;font-size:var(--t1);font-weight:600}
 details.wk .ws i.w{color:var(--warn)} details.wk .ws i.e{color:var(--bad)}
-details.wk .day:last-child{border-bottom:0}
-details.wk[open] > summary{border-bottom:1px solid var(--line)}
-.day.offen{box-shadow:inset 3px 0 0 var(--warn)}
-.day.fehler{box-shadow:inset 3px 0 0 var(--bad)}
-/* Heute: Balken und getönte Zeile (T1); der Balken von «offen»/«prüfen» geht vor */
-.day.heute{background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
-.day.heute:not(.offen,.fehler){box-shadow:inset 4px 0 0 var(--accent)}
+/* offen: Punkt beim Datum; heute: getönte Zeile (T1) */
+.day.offen .dt b::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:var(--warn);margin-left:4px;vertical-align:2px}
+.day.fehler .pille{background:transparent;border:1.5px solid var(--bad);color:var(--bad)}
+.day.heute{background:var(--heute)}
 .day.heute .dt,.day.heute .dt b{color:var(--nav-on)}
+.day.heute .pille:not(.neu){background:var(--surface)}
 /* «Frühere Wochen»: die einzelnen Wochen darin leicht eingerückt */
 details.wk details.wk > summary{padding-left:var(--sp-6)}
 
@@ -252,15 +246,14 @@ details.wk details.wk > summary{padding-left:var(--sp-6)}
 
 input,select,button{font-family:inherit;font-size:var(--t3);color:var(--text)}
 input,select{font-size:var(--t4)}
-input[type=time],input[type=number],input[type=text],select{
-  background:var(--feld-bg);border:1px solid var(--feld-line);border-radius:8px;padding:6px 8px;min-width:0
+input[type=text]{
+  background:var(--feld-bg);border:1px solid var(--feld-line);border-radius:var(--radius-s);padding:6px 10px;min-width:0;font-weight:600
 }
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--feld-fokus);outline-offset:1px}
 input.t{width:74px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.5px}
 input.t.bad,input.inp.bad{border-color:var(--bad);color:var(--bad)}
 select{padding:6px 6px}
-label.f{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);padding:7px 0;border-bottom:1px solid var(--line)}
-label.f:last-child{border-bottom:0}
+label.f{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);padding:5px 0}
 label.f span{flex:1 1 auto;min-width:0;hyphens:auto;-webkit-hyphens:auto}
 label.f small{display:block;color:var(--muted);font-size:var(--t1);font-style:italic;margin-top:1px}
 label.f input{width:112px;min-height:var(--touch);text-align:right;font-variant-numeric:tabular-nums}
@@ -269,28 +262,26 @@ label.f .in .u{color:var(--muted);font-size:var(--t1);width:12px;text-align:left
 
 
 table.yr{width:100%;border-collapse:collapse;font-size:var(--t2);font-variant-numeric:tabular-nums}
-table.yr th,table.yr td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.yr th,table.yr td{padding:7px 6px;text-align:right;white-space:nowrap}
 table.yr th:first-child,table.yr td:first-child{
   text-align:left}
-table.yr thead th{background:var(--surface2);font-weight:600;font-size:var(--t1);color:var(--muted)}
-table.yr thead th:first-child{background:var(--surface2)}
+table.yr thead th{font-weight:600;font-size:var(--t1);color:var(--muted)}
 /* Monate zum Antippen: ganze Zeile, 48 px, Pfeil rechts */
 .card > h2 + table.yr{margin-top:var(--sp-3)}
 table.yr.mon tbody tr{cursor:pointer}
-table.yr.mon tbody tr:last-child td{border-bottom:0}
 table.yr.mon td{padding-top:0;padding-bottom:0;height:var(--touch)}
-table.yr.mon th:first-child,table.yr.mon td:first-child{padding-left:14px}
+table.yr.mon th:first-child,table.yr.mon td:first-child{padding-left:var(--sp-4)}
 table.yr.mon td button{background:transparent;border:0;padding:0;min-height:var(--touch);font-size:inherit;
   color:inherit;cursor:pointer;width:100%;text-align:left}
 table.yr.mon .pf{width:26px;padding-right:14px}
 table.yr.mon .pf::before{content:'';display:inline-block;width:7px;height:7px;border-right:2px solid var(--muted);
   border-bottom:2px solid var(--muted);transform:rotate(-45deg)}
 
-.bar{height:9px;border-radius:5px;background:var(--surface2);overflow:hidden;margin:9px 0 6px}
-.bar i{display:block;height:100%;background:var(--accent)}
+.bar{height:12px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:9px 0 6px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
 
-.btn{background:var(--fuell);color:var(--fuell-on);border:0;border-radius:var(--radius-s);padding:9px 14px;font-weight:600;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn{background:var(--fuell);color:var(--fuell-on);border:0;border-radius:99px;padding:9px 18px;font-weight:700;cursor:pointer}
+.btn.ghost{background:var(--surface2);color:var(--text)}
 .btn.ghost:disabled{color:var(--muted)}
 .btn.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
 .btn[hidden]{display:none}
@@ -319,45 +310,54 @@ table.yr.mon .pf::before{content:'';display:inline-block;width:7px;height:7px;bo
 
 /* Sheet (ab Schritt 11 für Bestätigungen) */
 .sheet{position:fixed;inset:0;z-index:var(--z-sheet);display:flex;align-items:flex-end;justify-content:center;
-  background:rgba(8,12,18,.5);padding:0;opacity:0;pointer-events:none;transition:opacity var(--dauer-s) linear}
+  background:rgba(20,16,10,.5);padding:0 0 var(--tastatur,0px);opacity:0;pointer-events:none;transition:opacity var(--dauer-s) linear}
 .sheet.auf{opacity:1;pointer-events:auto}
 .sheet[hidden]{display:none}
 .sheetbox{background:var(--surface);color:var(--text);width:100%;max-width:520px;
-  border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:0;
+  border-radius:28px 28px 0 0;
   max-height:88vh;overflow-y:auto;
   padding-bottom:env(safe-area-inset-bottom,0px);
   transform:translateY(100%);transition:transform var(--dauer-m) var(--kurve)}
 .sheet.auf .sheetbox{transform:none}
 /* Griff oben: zeigt, dass die Kachel von unten kommt (UI5) */
-.sheetbox::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 0}
+.sheetbox::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:var(--feld-line);margin:10px auto 0}
 .sheethead{display:flex;align-items:center;justify-content:space-between;
-  padding:10px 16px 0;position:sticky;top:0;background:var(--surface)}
-.sheethead b{font-size:var(--t4);font-weight:var(--fw-b)}
-.sheethead .x{background:transparent;border:0;color:var(--muted);font-size:24px;line-height:1;
-  cursor:pointer;padding:0 4px}
-.sheetbody{padding:14px 16px 18px}
+  gap:var(--sp-3);padding:12px 20px 0;position:sticky;top:0;background:var(--surface)}
+.sheethead b{font-size:19px;font-weight:800}
+.sheethead #sheetneben{font-size:var(--t2);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheetbody{padding:14px 20px 20px}
 .sheettext{margin:0 0 var(--sp-4);white-space:pre-line}
 .sheettext[hidden],.sheetinhalt[hidden]{display:none}
 .sheetinhalt{margin:0 0 var(--sp-4)}
 /* Knöpfe gleich breit; die gefährliche Aktion rot gefüllt (UI5) */
+.sheetinhalt:has(+ .sheetakt:empty){margin:0}
 .sheetakt{display:flex;gap:var(--sp-2)}
+.sheetakt:empty{display:none}
 .sheetakt .btn{min-height:var(--touch);flex:1 1 0;min-width:0;padding:0 var(--sp-2);white-space:nowrap}
 .sheetakt .btn.danger{background:var(--gefahr-bg);color:var(--gefahr-on);border-color:var(--gefahr-bg)}
+/* Auswahl für einen Tag (B1): übliche Schichten, andere Zeit, Art */
+.wahltag{font-variant-numeric:tabular-nums}
+.wahltag button{min-width:0;border:0;border-radius:16px;font-weight:700;cursor:pointer;padding:0 4px;white-space:nowrap}
+.schichten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.schichten button{min-height:56px;font-size:var(--t4);background:var(--ton);color:var(--ton-on)}
+.schichten [data-andere]{background:transparent;border:1.5px solid var(--feld-line);color:var(--text)}
+.schichten > :only-child{grid-column:1 / -1}
+.wahltag .zeiten{display:flex;align-items:center;gap:var(--sp-2);margin-top:var(--sp-3)}
+.wahltag .zeiten[hidden]{display:none}
+.wahltag .zeiten input.t{flex:1 1 0;width:0;min-height:var(--touch)}
+.wahltag .zeiten .btn{min-height:var(--touch);border-radius:99px;padding:0 18px}
+.wahltag .arten{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-2);margin-top:var(--sp-4)}
+.wahltag .arten button{min-height:var(--touch);font-size:var(--t2);background:var(--surface2)}
+.wahltag button[aria-pressed=true]{background:var(--fuell);border-color:var(--fuell);color:var(--fuell-on)}
+.wahltag .weg{display:block;width:100%;min-height:var(--touch);margin-top:var(--sp-2);background:transparent;color:var(--bad)}
 .sub2{font-size:var(--t1);text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 7px}
-.seg{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:var(--sp-4)}
-.seg button{flex:1;min-height:var(--touch);padding:9px 6px;background:var(--surface);border:0;border-right:1px solid var(--line);
-  color:var(--muted);font-size:var(--t2);font-weight:550;cursor:pointer}
-.seg button:last-child{border-right:0}
+.seg{display:flex;gap:4px;padding:4px;border-radius:99px;background:var(--surface2)}
+.seg button{flex:1;min-height:var(--touch);padding:0 6px;background:transparent;border:0;border-radius:99px;
+  color:var(--text);font-size:var(--t2);font-weight:700;cursor:pointer}
 .seg button.on{background:var(--fuell);color:var(--fuell-on)}
-.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-bottom:var(--sp-4)}
-.th{display:flex;flex-direction:column;gap:7px;padding:9px;background:var(--surface);
-  border:1px solid var(--line);border-radius:12px;cursor:pointer;text-align:left}
-.th.on{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
-.th .sw{display:flex;gap:4px;padding:7px;border-radius:8px;border:1px solid var(--line)}
-.th .sw i{flex:1;height:22px;border-radius:5px;border:1px solid rgba(128,128,128,.5)}   /* Rand: auch weiss auf weiss sichtbar (UI15) */
-.th .thn{font-size:var(--t2);font-weight:600;color:var(--text)}
 @media (max-width:400px){
-  .kpi{padding:11px 11px}
+  .kpi{padding:13px}
+  .kpi .v{font-size:var(--t5)}
 }
 @media (max-width:370px){
   .rows{grid-template-columns:minmax(72px,1fr) minmax(0,auto) minmax(0,auto) minmax(0,auto)}
@@ -372,28 +372,29 @@ table.yr.mon .pf::before{content:'';display:inline-block;width:7px;height:7px;bo
 }
 
 @media (max-width:345px){
-  .day .dt{width:46px}
-  .day .zeile{gap:6px}
-  .day .knoepfe{gap:6px}
-  .day .knoepfe button{padding:0 var(--sp-2);font-size:var(--t1)}
+  .day{margin:0 2px}
+  .day .zeile,.day .knoepfe{gap:var(--sp-1)}
+  .day .dt{width:52px}
+  .pille{padding:0 10px;font-size:14px}
+  .day .mehr{width:30px}
+  .kpi{padding:12px 10px}
+  .kpi .v{font-size:19px;gap:3px}
 }
 
 /* Anmeldung */
 .login{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
   background:var(--bg);padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .login[hidden]{display:none}
-.loginbox{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);
-  border-radius:var(--radius);padding:20px}
-.loginbox h2{margin:0 0 var(--sp-1);font-size:var(--t5)}
+.loginbox{width:100%;max-width:340px}
+.loginbox h2{margin:0 0 var(--sp-1);font-size:28px;font-weight:800}
 .lf{display:block;margin-bottom:var(--sp-3);font-size:var(--t2);color:var(--muted)}
 .lf input{display:block;width:100%;margin-top:var(--sp-1);min-height:var(--touch);font-size:var(--t4);
-  background:var(--feld-bg);border:1px solid var(--feld-line);border-radius:8px;padding:8px 10px;color:var(--text)}
+  background:var(--surface);border:1px solid var(--feld-line);border-radius:18px;padding:8px 14px;color:var(--text)}
 .loginbox .btn{width:100%;min-height:var(--touch);font-size:var(--t4)}
 .loginfehler{color:var(--bad);font-size:var(--t2);min-height:18px;margin-bottom:8px}
 /* Abrechnung pruefen: Tabelle Posten | App | Abrechnung | Status */
 table.abr{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-table.abr th,table.abr td{padding:3px 0;border-bottom:1px solid var(--line);vertical-align:middle}
-table.abr tbody tr:last-child > *{border-bottom:0}
+table.abr th,table.abr td{padding:3px 0;vertical-align:middle}
 table.abr thead th{font-size:var(--t1);font-weight:400;color:var(--muted);text-align:right;padding:0 0 4px}
 table.abr thead th:first-child{text-align:left}
 table.abr tbody th{text-align:left;font-weight:400;color:var(--text);font-size:var(--t3);line-height:1.3;
@@ -401,45 +402,50 @@ table.abr tbody th{text-align:left;font-weight:400;color:var(--text);font-size:v
 table.abr .app{text-align:right;font-size:var(--t2);color:var(--muted);white-space:nowrap;padding-left:6px}
 table.abr .feld{width:88px;padding-left:8px}
 table.abr .feld input.inp{width:88px;min-height:var(--touch);font-size:var(--t4);text-align:right;
-  font-variant-numeric:tabular-nums;box-sizing:border-box;padding:0 3px;letter-spacing:-.2px}
+  font-variant-numeric:tabular-nums;box-sizing:border-box;padding:0 6px;letter-spacing:-.2px}
 table.abr .st{min-width:44px;text-align:right;white-space:nowrap;font-size:var(--t2);padding-left:6px}
+@media (max-width:370px){
+  details[data-k="abr"] > .body{padding:2px 12px 14px}
+  table.abr tbody th{font-size:var(--t2)}
+  table.abr .app{font-size:var(--t1);padding-left:3px}
+  table.abr .feld{width:78px;padding-left:5px}
+  table.abr .feld input.inp{width:78px;font-size:var(--t3);padding:0 5px}
+  table.abr .st{min-width:40px;font-size:var(--t1);padding-left:3px}
+}
 table.abr .st .pos,table.abr .st .neg{font-weight:var(--fw-b)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Tipp-Feedback (UI2): kein eckiges Android-Rechteck, dafür eine leichte Tönung beim Drücken */
-button,summary,a,label,.th,table.yr.mon tbody tr{-webkit-tap-highlight-color:transparent}
+button,summary,a,label,table.yr.mon tbody tr{-webkit-tap-highlight-color:transparent}
 button,summary{transition:background-color var(--dauer-s) linear,filter var(--dauer-s) linear}
 button:active:not(:disabled),summary:active,table.yr.mon tbody tr:active{background-color:var(--druck)}
 .btn:not(.ghost):not(.danger):active:not(:disabled),.sheetakt .btn.danger:active,
-.seg button.on:active,.day .arten button[aria-pressed=true]:active{background-color:var(--fuell);filter:brightness(.92)}
+.seg button.on:active,.wahltag button[aria-pressed=true]:active{background-color:var(--fuell);filter:brightness(.92)}
 .sheetakt .btn.danger:active{background-color:var(--gefahr-bg)}
-header.top button:active:not(:disabled){background-color:rgba(255,255,255,.14)}
 nav.bnav button:active{background-color:var(--druck)}
+/* In den Tageszeilen reagiert die Pille, nicht die ganze Fläche */
+.day .knoepfe button:active{background-color:transparent}
+.day .knoepfe button:active .pille{background-color:var(--ton)}
 
 /* Übergänge (UI4): Inhalt von Klappblöcken und neu gezeigter Screen blenden kurz ein */
 @keyframes einblenden{from{opacity:0}}
 details.ein[open] > :not(summary){animation:einblenden var(--dauer-s) linear}
 section.ein{animation:einblenden var(--dauer-s) linear}
 
-/* Summenlinien (UI7): höchstens eine dicke Linie pro Block, nicht zuoberst und nicht doppelt */
-.rows > .row.sum:first-child > *,.row.sum + .row.sum > *{border-top:0;margin-top:0;padding-top:6px}
-.ferien .row.sum > *{border-top:1px solid var(--line);margin-top:0;padding-top:6px}
 /* «Nächste Einsätze» wie die Tageszeilen (UI6) */
 .card.naechste > h2{padding-bottom:var(--sp-1)}
 /* Abrechnung prüfen: Umbruch nur zwischen Wörtern (UI8) */
 table.abr tbody th{hyphens:manual;-webkit-hyphens:manual}
-/* Jahr: Tabellenkopf ohne Fläche, Monate in Grundschrift (UI14) */
-table.yr thead th,table.yr thead th:first-child{background:transparent}
+/* Jahr: Monate in Grundschrift (UI14) */
 table.yr.mon{font-size:var(--t3)}
-.naechste .day .dt{width:auto;min-width:76px}
+.naechste .day .dt{width:auto;min-width:72px}
 
 /* Daten als Listenzeilen (UI9): 48 px, Text links, Pfeil rechts; «Jahr leeren» rot zuunterst */
-#einst-daten.body{padding:0}
+#einst-daten.body{padding:0 0 6px}
 .lzliste{display:flex;flex-direction:column}
 .lz,.lzwert{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:var(--touch);
-  padding:0 14px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--text);
+  padding:0 var(--sp-4);border:0;background:transparent;color:var(--text);
   font-size:var(--t3);text-align:left;width:100%}
-.lzliste > :first-child{border-top:0}
 .lz{cursor:pointer}
 .lz::after{content:'';width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
   transform:rotate(-45deg);flex:0 0 auto}
@@ -449,7 +455,7 @@ table.yr.mon{font-size:var(--t3)}
 .lzwert span:first-child{color:var(--muted)}
 input[type=file][hidden]{display:none}
 /* Textfeld für Export und Import im Dialog */
-textarea.io{display:block;width:100%;height:160px;border-radius:8px;border:1px solid var(--feld-line);
+textarea.io{display:block;width:100%;height:160px;border-radius:var(--radius-s);border:1px solid var(--feld-line);
   background:var(--feld-bg);color:var(--text);padding:8px;font-size:var(--t1);
   font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 
@@ -458,5 +464,5 @@ textarea.io{display:block;width:100%;height:160px;border-radius:8px;border:1px s
 /* Anmeldung mit Icon (UI16) */
 .loginbox{text-align:center}
 .loginbox .lf,.loginbox .loginfehler{text-align:left}
-.loginicon{display:block;width:72px;height:72px;margin:0 auto var(--sp-3);border-radius:16px}
+.loginicon{display:block;width:96px;height:96px;margin:0 auto var(--sp-3);border-radius:22px}
 .loginbox h2{margin-bottom:var(--sp-4)}
