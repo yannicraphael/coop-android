@@ -2,6 +2,12 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 27.12.2026 – UI-Audit: alles umsetzen
+Yannic hat alle Befunde UI1–UI16 aus `docs/audit-2026-12-ui.md` gewählt (Backlog 13–23), dazu kurze Einblendungen für Dialog, Kurzmeldung, Klappblöcke und Tabwechsel. Der Monatswechsel bleibt ohne Bewegung. Umsetzung in 12 Schritten nach `docs/brief-ui.md`, ohne Änderung an Daten oder Rechnung.
+
+## 27.12.2026 – Standard beim Auf- und Zuklappen
+Im laufenden Monat ist ab Freitag auch die Folgewoche offen. «Abrechnung prüfen» ist im Vormonat offen, solange noch kein Wert eingetragen ist, und fehlt in künftigen Monaten. Alles andere bleibt auf- oder zugeklappt wie bisher.
+
 ## 26.12.2026 – Alltagstauglichkeit: Punkte 1 bis 8 gewählt
 Yannic hat anhand der Entwürfe die Punkte 1 bis 8 aus `docs/backlog.md` gewählt (T1–T9 aus `docs/audit-2026-12-alltag.md` und G2). Das hebt für G2 und G4–G10 den Entscheid vom 23.12.2026 auf. Als Brief dienen Audit und Entwürfe, gebaut wird ein PR pro Schritt. Datenmodell und Rechenregeln bleiben unverändert. Punkte 9 bis 12 sind nicht gewählt und bleiben im Backlog.
 
