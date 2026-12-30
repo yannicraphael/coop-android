@@ -1,7 +1,7 @@
 # Funktions-Audit Pesito – Claude (2027-q1)
 
 Playbook: `docs/vorlagen/functional-audit-playbook.md` (v4.1). Branch `audit/func-2027-q1`, abgezweigt von `origin/main` @ `4b9c8d9` am 30.12.2026.
-Stand: **Pass 0, Pass 1 und Pass 2A erledigt, Steckbrief am 30.12.2026 bestätigt.** Nächster Schritt: Pass 2B. Nächste Fund-ID: `FC-041`.
+Stand: **Pass 0, Pass 1, Pass 2A und Pass 2B erledigt, Steckbrief am 30.12.2026 bestätigt.** Nächster Schritt: Pass 3. Nächste Fund-ID: `FC-053`.
 
 <!-- START STECKBRIEF FÜR GEMINI -->
 ## Domänen-Steckbrief Pesito (bestätigt von Yannic am 30.12.2026)
@@ -456,3 +456,106 @@ Alle Werte erfunden (Grundwerte wie oben), gerechnet mit `src/rechnen.js`.
 13 Dateien: `src/rechnen.js` (vollständig), `src/main.js` (alle Rechen- und Anzeigestellen: `chf`, `std`, `sgn`, `pct`, `parseZeit`, `gutschrift`, `tagZustand`, `updateMonat`, `kachelNetto`, `kachelSaldo`, `zeitKarte`, `renderNaechste`, `abgleich`, `zeigeBetrag`, `renderJahr`, `ferienHtml`, `feldWert`, `renderParam`, Import, `pruneAlt`), `src/parameter.js`, `src/betrag.js`, `src/tage.js`, `src/wochen.js`, `test/rechnen.test.js`, `test/parameter.test.js`, `test/betrag.test.js`, `test/tage.test.js`, `test/vorschlag.test.js`, `test/wochen.test.js`, `test/sicherung.test.js`. Dazu als Soll: `CLAUDE.md`, `docs/entscheidungen.md`, `docs/ui-standards.md`, `docs/backlog.md`.
 
 Ergebnis Pass 2A: **19 Funde, FC-022 bis FC-040** (15 neu, 4 bekannt und neu geprüft). Fragen an Yannic: keine, die Pass 2B blockiert. Für Pass 4 vorgemerkt: FC-025 (welcher Zeitraum für «Netto bis …»), FC-029 (geplante Ferien als «Bezogen»), FC-035 (Lohnabzug bei «Unbezahlt»?). Nächste Fund-ID: `FC-041`.
+
+---
+
+## Pass 2B: Listen-Logik, Entitäten-Semantik, CRUD-Kaskaden, Eingaben und Backup/Migration
+
+Stand 30.12.2026, Agent claude, Branch `audit/func-2027-q1`. Kein App-Code geändert. `npm test`: 9 Dateien, 96 Tests grün.
+Vorgehen: Jede Liste (Tage pro Woche, «Frühere Wochen», «Nächste Einsätze», übliche Schichten der Tagesauswahl, Monatstabelle und Ferien in «Jahr», Abrechnungstabelle) von der Datenquelle über Filter, Sortierung und Gruppierung bis zu Zählern und Summen verfolgt. Dazu Erstellen → Bearbeiten → Löschen → Rückgängig eines Tages, die Kaskaden von «Jahr leeren», «Parameter JJJJ zurücksetzen», Import und «Sicherung zurückholen» sowie alle Eingabefelder (`parseZeit`/`autoFormat`, `leseBetrag`, `leseParameter`). Prüfskripte in `/tmp` mit **erfundenen Werten** (Vollzeit 5'000.00, Pensum 80 %, Wochenstunden 46.25), die `src/rechnen.js`, `src/parameter.js` und die Funktionen `parseZeit`/`autoFormat` aus `src/main.js` laden.
+Funde mit «bekannt: …» stehen schon in `docs/backlog.md` Abschnitt D und wurden hier neu am Code geprüft. Ursachen, die schon in Pass 1 oder 2A stehen, sind nur verwiesen.
+
+### 2B.1 Neue Funde
+
+**FC-041** · [Belegt] · Listen / Gruppensumme · `src/main.js` `tagZustand` (Zweig Schicht), `updateMonat` (Wochensumme)
+- Zitat: `` return {art: 'erfasst', text: `${ent.v}–${ent.b}`, std: t.total, zuschlag: t.zuschlag}; ``
+- Heute: Arbeitet man an einem Feiertag von Montag bis Samstag (z. B. Berchtoldstag oder Stephanstag), zeigt die Tageszeile nur die gearbeiteten Stunden. Die Wochensumme rechnet aber `t.total + gutschrift(t)` und zählt das Tagessoll für den Feiertag dazu. Skript, Freitag 2.1.2026, Schicht 08:00–16:30: Zeile «8.00 h», Beitrag zur Woche 15.40 h. Die sichtbaren Zeilen ergeben die Wochensumme nicht mehr. Der Zeitsaldo des Monats stimmt (gleiche Regel wie `monatsDaten`), nur die Zeile verschweigt die Gutschrift. Dasselbe gilt für einen Feiertag mit fehlerhafter Zeit («Ende fehlt»): Die Zeile zeigt keine Stunden, die Woche zählt 7.40 h. Ursache verwandt mit FC-032 (Gutschrift an zwei Orten), aber eigene Stelle.
+- Soll: Zeile und Woche zeigen für einen Feiertag mit Schicht dieselbe Zahl, z. B. Stunden plus «Feiertag 7.40 h» in der Zeile oder die Woche ohne unsichtbaren Anteil.
+
+**FC-042** · [Belegt] · Semantik / Vorzeichen · `src/main.js` `updateMonat` (Karte Lohnberechnung), `renderJahr` (Hochrechnung)
+- Zitat: `+ row('Pensionskasse', '−'+chf(M.pk))`
+- Heute: Abzüge erhalten ihr Minus als fest vorangestelltes Zeichen, auch wenn der Betrag 0 ist. Liegt der Jahreslohn unter der Eintrittsschwelle, zeigt die Lohnberechnung «Pensionskasse −0.00»; ohne geladene Parameter (FC-018) auch «Sozialabzüge −0.00»; in der Hochrechnung «Jahr» «Pensionskasse −0.00» und «Quellensteuer −0.00» (diese wird dort im Gegensatz zum Monat nicht ausgeblendet, wenn sie 0 ist). Ein Minus vor Null ist irreführend; anderes Codestück als FC-026 (dort `sgn`).
+- Soll: Abzug 0 ohne Minus zeigen («0.00») oder die Zeile weglassen wie die Quellensteuer im Monat.
+
+**FC-043** · [Belegt] · Semantik / Vorzeichen · `src/main.js` `abgleich`, `updateMonat` (Spalte Differenz), `renderMonat` (Tabellenkopf)
+- Zitat: `const d = (calc == null || v === undefined || v === null || v === '' || isNaN(v)) ? null : Number(v) - calc;`
+- Heute: Die Differenz in «Abrechnung prüfen» ist Abrechnung minus App. «+0.05» heisst also «die Abrechnung zeigt 5 Rappen mehr als die App». Die Spalte hat keine sichtbare Überschrift (nur für Vorleser: «Differenz»), und die Zeile «App» steht links. Wer von links nach rechts liest, versteht «+0.05» leicht als «die App rechnet 5 Rappen zu viel». Rot und das Vorzeichen sind über alle Zeilen einheitlich, nur die Richtung ist nirgends erkennbar.
+- Soll: Entscheid (Pass 4): Richtung beibehalten und die Spalte sichtbar benennen, oder Vorzeichen als «App minus Abrechnung». Kein neuer Hinweistext nötig, falls der Spaltenkopf reicht.
+
+**FC-044** · [Belegt] · Listen / Zähler · `src/main.js` `tagZustand`, `updateMonat` (Zähler «offen»)
+- Zitat: `return {art: t.d <= heuteD && !gesperrt ? 'offen' : 'leer', knoepfe: !gesperrt, text: '–', ruhig: true};`
+- Heute: Der heutige Tag ohne Eintrag gilt schon am Morgen als «offen» (Punkt beim Datum, Zähler «1 offen» in der Woche), auch wenn die Schicht erst am Abend ist. Der bestätigte Steckbrief nennt «offen» als «vergangen, ohne Eintrag».
+- Soll: Entscheid: «offen» erst ab dem Folgetag (`<`), oder heute bewusst mitzählen und den Steckbrief anpassen. P3.
+
+**FC-045** · [Belegt] · Daten / Kaskade / Semantik · `src/main.js` `renderMonat` (Feld `fent`), `renderParam` (`#rst` «Jahr leeren»)
+- Zitat: `S.ferienEntsch = Object.assign({}, S.ferienEntsch);`
+- Heute: «Abs.Entsch. Ferien» steht als erste Zeile in der Tabelle «Abrechnung prüfen», wird aber nicht wie die übrigen Abrechnungswerte in `abrechnung/JJJJ-MM` gespeichert, sondern in den Parametern (`settings/main`). Folgen: (1) «Jahr JJJJ leeren» löscht Tage und Abrechnungswerte (`A`), lässt aber `S.ferienEntsch` des Jahres stehen; nach dem Leeren steht der Betrag weiter im Feld, und Bruttolohn und Nettolohn der Monate enthalten ihn weiter. (2) Für diesen Wert gilt die Konfliktregel der Parameter (ganzes Dokument), nicht die der Abrechnung (pro Monat): Trägt ein Handy den Betrag ein, während das andere einen Lohnparameter ändert, kann einer der beiden Werte verloren gehen (selten, Konfliktregel als Soll akzeptiert). Verwandt mit bekannt: C1 (Text von «Jahr leeren»).
+- Soll: «Jahr leeren» entfernt auch `ferienEntsch` der Monate dieses Jahres (oder der Bestätigungstext sagt, dass der Betrag bleibt). Ein Umzug nach `abrechnung/` wäre eine Datenmodell-Änderung mit Migration und Rückfrage.
+
+**FC-046** · [Belegt] · Daten / Kaskade · `src/main.js` `renderParam` (`#pres` «Parameter JJJJ zurücksetzen»), `src/rechnen.js` `paramsFuer`
+- Zitat: `S.jahre = Object.assign({}, S.jahre); delete S.jahre[String(Y)];`
+- Heute: Das Zurücksetzen entfernt alle eigenen Werte des Jahres. Spätere Jahre, die einzelne Werte von diesem Jahr erben, ändern sich mit, ohne dass der Bestätigungstext das sagt («Eigene Werte für JJJJ entfernen. Das Jahr übernimmt wieder die Werte des Vorjahres.»). Skript mit erfundenen Werten: 2026 mit Vollzeitlohn, Pensum 80 %, Wochenstunden 46.25; 2027 nur mit eigenem Vollzeit- und Monatslohn. Nach «Parameter 2026 zurücksetzen» rechnet 2027 mit Pensum 0 und Wochenstunden 41 aus den Grundwerten: Tagessoll 0.00 h, Soll März 0.00 h statt 170.20 h, Bruttolohn unverändert 4'160.00. Im ersten Jahr (2026) gibt es kein Vorjahr; es gelten die Stammwerte in `S` (je nach Datenstand leer). Abgefedert durch die Sicherung davor (aber siehe FC-005). Verwandt mit bekannt: C12 (Wortlaut im ersten Jahr) und FC-027.
+- Soll: Bestätigungstext nennt die betroffenen Folgejahre, oder die geerbten Werte werden vor dem Entfernen in das nächste Jahr mit eigenen Werten übernommen. Entscheid in Pass 4.
+
+**FC-047** · [Wahrscheinlich] · Eingabe / Wirkung · `src/main.js` `renderParam` (Block Ferien), `ferienHtml`
+- Zitat: `${fld('ferienTage','Ferientage pro Jahr','','1')}`
+- Heute: Hat ein Jahr einen abweichenden Anspruch in `S.ferienJahr` (Eintrittsjahr, GAV Art. 41.3; nur per Import oder alter Migration gesetzt, in der App nicht änderbar), ändert das Feld «Ferientage pro Jahr» für dieses Jahr weder «Anspruch JJJJ» noch «Rest» in «Jahr». Die Eingabe wird gespeichert und als gültig angezeigt, wirkt aber erst ab dem Folgejahr. Ob `S.ferienJahr` für 2026 gesetzt ist, ist ohne die echten Daten nicht beurteilbar; der Code-Weg ist belegt. Verwandt mit FC-033 (Anspruch doppelt gerechnet).
+- Soll: In einem Jahr mit abweichendem Anspruch zeigt das Feld diesen Anspruch und ändert ihn, oder das Feld ist für dieses Jahr gesperrt.
+
+**FC-048** · [Belegt] · Eingabe / Zeit · `src/main.js` `parseZeit`, `autoFormat`, `felderVerbinden`
+- Zitat: `else if (dig.length === 3){ h = +dig.slice(0,1); m = +dig.slice(1); }`
+- Heute: Beim Tippen setzt `autoFormat` den Doppelpunkt nach zwei Ziffern, `parseZeit` liest drei Ziffern aber als H:MM. Was man sieht, ist nicht, was gespeichert wird. Skript: «143» → Anzeige «14:3» → gespeichert 01:43; «223» → «22:3» → 02:23; «930» → «93:0» → 09:30 (richtig gemeint, aber unlesbar angezeigt). Mit FC-011 (Speichern beim Verlassen) wird eine angefangene Eingabe «14:3» als 01:43 gespeichert. Das Feld zeigt danach «01:43», der Fehler ist also sichtbar; bei einem Ende wie 02:23 erscheint «Endzeit zu früh».
+- Soll: Anzeige und Lesart gleich: entweder `autoFormat` setzt bei drei Ziffern «9:30», oder `parseZeit` lehnt «14:3» als unvollständig ab (rot statt Speichern).
+
+**FC-049** · [Belegt] · Eingabe / Plausibilität · `src/parameter.js` `leseParameter`
+- Zitat: `if (prozent && v > 100) return null;`
+- Heute: Ausser Prozenten (höchstens 100) und «Monat 13. Lohn» (1–12, ganz) haben die Felder keine Obergrenze und keine Ganzzahl-Prüfung. Angenommen werden z. B. «Pause pro Schicht» 8 h (alle Schichten fast 0 h), «Wochenstunden» 4625 (vergessener Punkt; Tagessoll 740 h), «Lohnzahlungen» 12.5, «Teilzeitfaktor» 0.8 (gemeint 80 %, gespeichert 0.8 %, Monatslohn 40.00). Jede solche Eingabe rechnet sofort alle Monate des Jahres und der erbenden Folgejahre neu. Die Sicherung vor Parameteränderungen fängt das ab (siehe FC-005).
+- Soll: Einfache Grenzen je Feld (z. B. Pause 0–2 h, Wochenstunden 1–60, Lohnzahlungen 12 oder 13, Teilzeitfaktor ab 10 %), sonst «Ungültiger Wert, nicht gespeichert.» wie heute. P2.
+
+### 2B.2 Bekannte Punkte, neu geprüft
+
+**FC-050** · [Belegt] · Daten / Import · bekannt: D11 · `src/main.js` `renderParam` (`#imp`)
+- Zitat: `const neu = d.E ? Object.keys(d.E).length : 0;`
+- Heute: Enthält die Datei keine Tage (`E` fehlt), meldet die Bestätigung «Neu: 0 Tageseinträge», obwohl die Tage unverändert bleiben (`if (d.E) E = d.E;`). Bestätigt.
+- Soll: wie Backlog D11.
+
+**FC-051** · [Belegt] · Daten / Import / Absturz · bekannt: D12 · `src/main.js` `renderParam` (`#imp`), Start (`localLoad` → `renderAll`), `src/rechnen.js` `hhmm`
+- Zitat: `export function hhmm(t){ if(!t) return null; const [h,m]=t.split(':').map(Number); return h + m/60; }`
+- Heute: Der Import prüft nur, ob `S`, `E` oder `A` vorhanden sind, nicht ihre Form. Skript mit erfundenen Tagen: Ein Tag `{v: 800, b: 1630}` (Zahl statt Text) bricht `zeitkonto` mit «t.split is not a function» ab; ein Tag `{v: '8', b: '16:30'}` ergibt Zeitkonto `NaN`. Der Import speichert vorher schon (`push` ruft `localSave`), und `renderAll()` steht beim Start auf oberster Ebene vor `initLogin()` und `startFirebase()`. Folge [Belegt am Code, auf dem Handy nicht geprüft]: Die App bleibt bei jedem Start leer, auch die Einstellungen mit «Sicherung zurückholen» erscheinen nicht, und über Firestore erreicht der kaputte Tag auch das andere Handy. Nur bei einer von Hand bearbeiteten oder fremden Datei wahrscheinlich, dann aber schwer zu beheben. Höhere Wirkung als im alten Audit (P3) angenommen.
+- Soll: wie Backlog D12 (Formprüfung vor dem Überschreiben: `E` nur Tage `JJJJ-MM-TT` mit `v`/`b` im Format `HH:MM` oder leer und `t` aus den bekannten Arten); dazu `hhmm` robust gegen Nicht-Text.
+
+**FC-052** · [Belegt] · Daten / Import · bekannt: D10 · `src/main.js` `pruneAlt`, Import, `startSync` (Empfang `monate`)
+- Zitat: `Object.keys(E).forEach(k => { if (k < S.datenAb){ delete E[k]; w = true; } });`
+- Heute: Tage vor `datenAb` werden nur beim Start lokal entfernt. Ein Import oder der Empfang von Firestore bringt sie wieder zurück, und sie werden auch in `monate/JJJJ-MM` geschrieben. Auf Summen wirkt das nicht, weil diese Monate leer gerechnet werden (`leerMonat`). Bestätigt, ohne Folgen für Zahlen.
+- Soll: wie Backlog D10.
+
+### 2B.3 Klartext-Filter- und Sortier-Regeln (für den Formel-Spiegel)
+
+| Liste | Quelle | Filter | Sortierung / Tie-Breaker | Gruppierung / Grenzen | Zähler und Summen |
+|---|---|---|---|---|---|
+| Tage im Monat | `monatsDaten().tage` | alle Kalendertage 1. bis Monatsende | Datum aufsteigend (Schleife über die Tage), kein Gleichstand möglich | ISO-Kalenderwoche (`kw`), angeschnittene Wochen am Monatsrand nur mit den Tagen dieses Monats; jeder Tag genau einmal | Woche = Σ (Stunden + Gutschrift) ungerundet (FC-038, FC-041); «n prüfen» = Tage mit fehlerhafter Zeit; «n offen» = Tage bis und mit heute ohne Eintrag, ohne Feiertag (FC-044) |
+| Frühere Wochen | Wochen vor der Woche mit heute | nur im laufenden Monat und erst ab zwei früheren Wochen | wie oben | Klappblock enthält die Wochen-Klappblöcke; Tage zählen in ihre Woche **und** in «Frühere Wochen» (gewollt, zwei getrennte Anzeigen) | Σ aller Tage der früheren Wochen |
+| Nächste Einsätze | Tage ab heute | höchstens 21 Tage voraus, Art «Arbeit» mit Stunden > 0; die heutige Schicht nur bis zu ihrem Ende; ganze Liste weg, wenn die erste Schicht in einer offenen Woche sichtbar ist | Datum aufsteigend, höchstens 3 | über Monats- und Jahresgrenze | Stunden wie die Tageszeile (`t.total`), ohne Feiertagsgutschrift |
+| Übliche Schichten (Tagesauswahl) | 56 Tage vor dem Tag | nur vollständige Schichten (`HH:MM`, Ende nach Beginn), keine Absenzen | zuerst die jüngste Schicht (= Vorschlag der Zeile), dann nach Häufigkeit; Gleichstand: jüngere zuerst (stabile Sortierung, getestet) | – | höchstens 3, jede einmal |
+| Monate im Jahr | `jahresDaten().monate` | Monate vor dem Erfassungsbeginn (`leer`) ausgeblendet | Januar bis Dezember | – | Netto nur für gezählte Monate (`zaehltMonat`), Zeitsaldo nur bis Kachel-Monat `kmi` und nicht historisch; Σ der sichtbaren Netto = Kachel (ausgeblendete Monate haben 0), Zeitraum der Kachel siehe FC-025 |
+| Ferien | `jahresDaten().ferienTage` | Ferien Mo–Fr ohne Feiertag, ganzes Jahr inkl. künftiger (FC-029) | – | Kalenderjahr | Rest = Anspruch − Bezogen; Anspruch siehe FC-033, FC-047 |
+| Abrechnung prüfen | feste Liste von 8 Posten | nur bis laufender Monat (FC-019), auch vor Erfassungsbeginn (FC-020) | feste Reihenfolge | – | Differenz = Abrechnung − App, ✓ unter 0.005 (FC-043) |
+
+### 2B.4 Geprüft und in Ordnung (Kandidaten für «Explizit entkräftet»)
+- **Suche, Filter, Sortierwahl:** Die App hat keine Suche, keine Filter und keine wählbare Sortierung; «0 Treffer» gegen «0 Daten» ist N/A. Leere Woche zeigt «–», leere «Nächste Einsätze» verschwinden.
+- **Gruppengrenzen:** Jeder Tag gehört genau einer Kalenderwoche; Wochen über den Monatswechsel erscheinen in beiden Monaten nur mit den eigenen Tagen (Spanne im Kopf, z. B. «29.–31.12.»). Kein Tag fällt heraus oder erscheint doppelt (ausser gewollt in «Frühere Wochen»).
+- **Tageszeile, Woche und Monat bei Absenzen:** Ferien und Krankheit Mo–Fr = Tagessoll, Sa/So 0; Ferien oder Krankheit an einem Feiertag = nur die Feiertagsgutschrift, zählt nicht als Ferientag (GAV Art. 41.2). Zeile, Woche, Monat und «Bezogen» stimmen überein. Ausnahmen: «Unbezahlt» (FC-037) und Schicht am Feiertag (FC-041).
+- **Einheitliche Identität:** Schichten, Absenzen und Feiertage werden in Tageszeile, Tagesauswahl (Stunden neben dem Titel), «Nächste Einsätze» und Lohnberechnung aus derselben Funktion `tagDaten` gelesen; die Farbe der Pillen ist für alle Schichten gleich (Entscheid 27.12.2026), Fehler rot mit Text. Ferien-Rest negativ rot mit «−».
+- **Erstellen → Bearbeiten → Löschen → Rückgängig (Tag):** Pille, «Frei», übliche Schicht, Art und «Eintrag löschen» laufen alle über `tagSetzen` mit «Rückgängig» (Ausnahme FC-011). Ein Wechsel von einer Art zurück zu einer Schicht setzt `t: 'arbeit'` (`mitSchicht`); ein Eintrag ohne Zeiten und ohne Art wird gelöscht statt leer gespeichert. Rückgängig stellt genau den alten Wert her (Kopie `tagWert`), auch nach einem Tabwechsel (FC-013).
+- **Kaskade Import / Zurückholen / Jahr leeren für Tage und Abrechnung:** Geschrieben werden alle Monate von vorher **und** nachher (`monate`-Set, `abrechnungsMonate`), entfernte Monate werden in Firestore geleert und kommen nicht vom anderen Handy zurück. Vorher wird gesichert. Ausnahme `ferienEntsch` (FC-045).
+- **Keine Kategorien oder Konten:** Es gibt keine übergeordneten Objekte mit Verknüpfungen (Kategorie, Konto); verwaiste Referenzen sind N/A. Einzige Vererbung: Lohnparameter von Jahr zu Jahr (FC-046, FC-027).
+- **Export → Import (Rundreise):** Skript mit erfundenen Werten (Schicht, Ferien, Frei, `ferienEntsch`, eigene Werte 2027, ein Abrechnungswert): `JSON.stringify` und Import (`Object.assign({}, DEFAULTS, d.S)`) ergeben dasselbe Netto Dezember, dasselbe Zeitkonto und denselben Bruttolohn Januar 2027. Der Export enthält alle Felder von `S`, `E`, `A`; nicht enthalten sind die Sicherung und die Darstellung (nur pro Handy, gewollt).
+- **Import älterer Sicherungen:** `migriere()` hebt `S.v` auf 8; ältere Stände behalten eigenen Lohn, eigene Positionen und eigenen Ferienanspruch (getestet in `test/parameter.test.js`). `S.jahr` wird nach dem Import auf die Ansicht gesetzt. Import ohne Verbindung: gleiche Ursache wie FC-002.
+- **Beträge eintippen (`leseBetrag`):** «1'000.50», «1’000.50», «12,50», «12.60-», «−12.60», «CHF 12» werden richtig gelesen (getestet); «1,000.50» und «1.234,50» werden rot abgelehnt statt falsch gelesen. Leer = Wert entfernen.
+- **Lohnparameter eintippen (`leseParameter`):** Apostroph (auch «’»), Leerzeichen, Komma; leer, negativ, Text und unerlaubte 0 werden nicht gespeichert, der alte Wert kommt zurück (getestet). Grenzen siehe FC-049.
+- **Sonderzeichen und Länge:** Zeitfelder haben `maxlength="5"` und lesen nur Ziffern (Emojis und Buchstaben fallen weg, ohne Ziffern rot). Freitexte gibt es nur im Import-Textfeld; angezeigte Texte aus den Daten (Art, Feiertag, Sonderposten) laufen durch `esc`.
+
+### 2B.5 Geprüfte Dateien Pass 2B
+16 Dateien: `src/main.js` (vollständig), `src/rechnen.js` (vollständig), `src/tage.js`, `src/parameter.js`, `src/betrag.js`, `src/sicherung.js`, `src/wochen.js`, `src/firebase.js`, `src/style.css` (Zustand «offen»), `index.html`, `firebase/firestore.rules`, `test/tage.test.js`, `test/vorschlag.test.js`, `test/parameter.test.js`, `test/betrag.test.js`, `test/sicherung.test.js`. Dazu als Soll: `CLAUDE.md`, `docs/entscheidungen.md`, `docs/ui-standards.md`, `docs/backlog.md`.
+
+Ergebnis Pass 2B: **12 Funde, FC-041 bis FC-052** (9 neu, 3 bekannt und neu geprüft). Fragen an Yannic: keine, die Pass 3 blockiert. Für Pass 4 vorgemerkt: FC-043 (Richtung der Differenz), FC-044 (zählt heute als «offen»?), FC-046 (Zurücksetzen mit erbenden Folgejahren). Nächste Fund-ID: `FC-053`.
