@@ -2,7 +2,7 @@
 
 Playbook: `docs/vorlagen/functional-audit-playbook.md` (v4.1), Pass 5. Branch `audit/func-2027-q1`. Grundlage: `docs/func-audit-claude.md` (FC-001 bis FC-081) und `docs/func-audit-gemini.md` (FG-001 bis FG-038, unverändert übernommen am 30.12.2026). Kein App-Code geändert. Alle Beträge und Stunden in diesem Bericht sind erfunden.
 
-Stand: **Pass 5A erledigt, Pass 5B läuft** (alle 6 Blöcke geprüft).
+Stand: **Pass 5A, 5B und 5C erledigt** (30.12.2026). Ergebnis: 85 Master-Funde, davon **70 [VERIFIZIERT]**, **2 [ENTKRÄFTET]** und **13 offen** (4 [OFFEN – Gerätetest], 9 [OFFEN – Entscheid]). Verifiziert nach Prio: P0 = 2, P1 = 15, P2 = 41, P3 = 12. Wichtigstes zuerst: FM-27Q1-001 (leere Grundwerte können die Parameter auf dem Server überschreiben) und FM-27Q1-002 (Schicht direkt nach dem Öffnen verschwindet). Nächster Schritt: Yannic beantwortet die fünf Challenge-Fragen und wählt die PR-Pakete (unten).
 
 ## So liest du diesen Bericht
 
@@ -341,3 +341,59 @@ davon verifiziert: P0 = 2, P1 = 15, P2 = 41, P3 = 12
 ```
 
 Ergebnis: Alle 85 Master-Funde haben genau einen Status. 2 Funde sind entkräftet und stehen unten unter «Explizit entkräftet».
+
+## Pass 5C: Abschluss
+
+### Explizit entkräftet
+
+| Master-ID | Quelle | Behauptung | Gegenbeweis |
+|---|---|---|---|
+| FM-27Q1-023 | FG-014 | Abmelden innert 600 ms nach einer Eingabe wirft einen unbehandelten `TypeError`, die Änderung geht verloren. | `src/main.js:1285` und `src/main.js:1304` fangen den Fehler ab; Abmelden braucht einen Bestätigungsdialog (`src/main.js:1425`), die 600 ms sind so nicht erreichbar. Die Restfrage steht als Gerätetest FM-27Q1-027. |
+| FM-27Q1-085 | FG-021 | Die pauschale Pause von 0.50 h bei kurzen Schichten ist ein Fehler. | `src/rechnen.js:194` entspricht dem von Yannic am 30.12.2026 bestätigten Steckbrief («Pause pauschal 0.50 h pro Schicht, auch bei kurzen Schichten»). Bleibt Prüfpunkt, falls ein Monatsjournal etwas anderes zeigt. |
+
+Dazu bleiben die im Code geprüften Stellen ohne Fund aus beiden Berichten gültig (Claude E1–E33 in `docs/func-audit-claude.md`, Gemini «Explizit entkräftet» in `docs/func-audit-gemini.md`): Schweizer «ss», Locale-sichere Speicherung, Ferienbalken über 100 %, Tages-Merge beim gleichzeitigen Erfassen, Betragseingabe «12.60-», Feiertage und Kalenderwochen. Stichproben dazu in Pass 5B: `src/tage.js:16-23`, `src/main.js:703`.
+
+### Challenge-Fragen an Yannic (höchstens 5)
+
+Diese fünf Fragen ersetzen die fünf offenen Fragen aus Pass 4 und enthalten alle 9 Punkte mit `[OFFEN – Entscheid]`.
+
+1. **Geplant oder schon geschehen?** (FM-27Q1-014, FM-27Q1-039, FM-27Q1-042, FM-27Q1-050) Wenn ihr künftige Schichten oder Ferien eintragt: Sollen «Netto bis …», «Bezogen» bei den Ferien und die Zeitsaldo-Kachel nur zählen, was schon war, und Geplantes getrennt oder gar nicht zeigen? Und soll ein künftiger Monat mit wenigen Schichten «–» zeigen statt eines stark negativen «Plan»? *Empfehlung:* nur Geschehenes zählen, künftiger Monat «–».
+2. **Schutz bei grossen Aktionen** (FM-27Q1-005, FM-27Q1-017) Soll die Sicherung vor Import, «Jahr leeren» oder Zurückholen erhalten bleiben, bis wieder eine grosse Aktion kommt (statt von der nächsten Parameteränderung ersetzt zu werden)? Und soll «Parameter zurücksetzen» die geerbten Werte zuerst ins nächste Jahr übernehmen, damit dieses sich nicht still ändert? *Empfehlung:* beides ja, beides klein.
+3. **Was zeigt die echte Abrechnung?** (FM-27Q1-012, FM-27Q1-036, FM-27Q1-038, FM-27Q1-058, FM-27Q1-060, FM-27Q1-070, FM-27Q1-074) Bitte bei der nächsten Abrechnung bzw. dem Monatsjournal nachsehen: Gab es je einen Monat über 10'000.00 Brutto (z. B. November)? Wie heissen die Posten für Sonntagsstunden und für die Ferien-/Feiertagsentschädigung? Gibt es an einem Sonntag mit Schicht nach 23:00 eine Nacht-Zeitgutschrift? Steht ein Rappenbetrag (z. B. 12.63) in der Ferienentschädigung? Hat Coop für einen unbezahlten Tag Lohn abgezogen? Und wird eine Nacht-Zeitgutschrift von genau einer halben Minute (z. B. Schichtende 23:05) auf- oder abgerundet?
+4. **Zurück-Taste und Lohnwechsel** (FM-27Q1-006, FM-27Q1-043) Soll die Zurück-Taste nach einem Monat, den du in «Jahr» geöffnet hast, wieder zu «Jahr» führen? Und reicht es, dass Lohnparameter fürs ganze Jahr gelten, oder braucht ihr «gültig ab Monat» (gross, mit Migration)? *Empfehlung:* Zurück zu «Jahr» ja (klein); Jahresparameter so lassen.
+5. **Drei kleine Anzeige-Entscheide** (FM-27Q1-045, FM-27Q1-076, FM-27Q1-084) (a) Differenz in «Abrechnung prüfen» als «Abrechnung − App» lassen und sichtbar beschriften? (b) Heute ohne Eintrag schon am Morgen als «offen» zählen oder erst ab morgen? (c) Prozent «80.00%» lassen oder «80.00 %»? *Empfehlung:* (a) ja, (b) erst ab morgen, (c) so lassen.
+
+## Offene Gerätetests
+
+Für das 15-Minuten-Geräte-Gate (Technik-Playbook). Tests mit Sync nur mit einem Testkonto, nie mit den echten Konten.
+
+| Master-ID | Testschritt | Erwartet |
+|---|---|---|
+| FM-27Q1-026 | Einstellungen › Daten › Import: gültigen Export-Text einfügen, «Importieren» schnell zweimal antippen. | Die Bestätigung bleibt offen, nichts wird importiert. |
+| FM-27Q1-027 | Testkonto: Flugmodus an, eine Schicht eintragen (● sichtbar), abmelden, Flugmodus aus, wieder anmelden. | Die Schicht ist da, auch auf dem zweiten Handy. |
+| FM-27Q1-032 | Einstellungen › Lohnparameter: einen Wert ändern, ohne das Feld zu verlassen die Zurück-Taste drücken, wieder zu Einstellungen. | Der neue Wert ist gespeichert. |
+| FM-27Q1-047 | Einstellungen › Jahr 2026: «Ferientage pro Jahr» um 1 ändern, Anzeige «Anspruch 2026» ansehen, danach zurückstellen. | «Anspruch 2026» ändert sich mit. |
+| FM-27Q1-001 (Zusatz) | Testkonto auf einem frisch installierten Test-Handy: anmelden und sofort Flugmodus an, App schliessen und öffnen, Flugmodus aus. | Die Parameter des Testkontos auf dem Server bleiben unverändert. |
+
+## PR-Pakete (verifizierte P0–P2)
+
+Ein Paket = ein oder mehrere kleine PRs, P0 zuerst. Alle 58 verifizierten P0–P2-Funde sind genau einem Paket zugeordnet. Rechenregeln ändern sich nur mit Beleg (siehe Frage 3).
+
+| Paket | Inhalt (Master-IDs) | Pflicht-Regressionstests |
+|---|---|---|
+| **1 Daten und Sync** (zuerst, enthält beide P0) | FM-27Q1-001, 002, 005, 017, 019, 025, 029, 030, 031, 068 | `test/sync.test.js` oder neu `test/start.test.js`: kein Schreiben der Grundwerte, solange nur der Zwischenspeicher antwortet (Hülle in `src/firebase.js` gibt `fromCache` weiter); Eingabe vor der Verbindung wird nachgeschickt; `test/sicherung.test.js`: Sicherung vor Import bleibt nach Parameteränderung; Formprüfung beim Import und `hhmm` mit Zahl statt Text; «Parameter zurücksetzen» lässt Folgejahre gleich. FM-27Q1-031 erst nach Gerätetest FM-27Q1-027; FM-27Q1-005 und 017 nach Frage 2. |
+| **2 Zahlen** | FM-27Q1-003, 011, 012, 013, 014, 015, 016, 034, 036, 037, 039, 040, 041, 044, 046, 048 | `test/rechnen.test.js`: Gutschrift pro Tag nur noch in `src/rechnen.js` (Unbezahlt = 0, Feiertag mit Schicht, Monat vor Erfassungsbeginn = 0); Wochensumme = Summe der gerundeten Tage; `vollstaendig` mit Feiertag ohne Eintrag; Halbwerte (8.075, 23:05, 23:25); Vorzeichen bei 0; Quellensteuer über 10'000; Monatslohn nach Pensum-Änderung im Vorjahr. FM-27Q1-012 und 036 erst nach Frage 3, FM-27Q1-014 und 039 nach Frage 1. Prüfung «Update über Vorgängerversion»: alle Monate und Zeitkonto unverändert, ausser den belegten Korrekturen. |
+| **3 Verdrahtung und Eingabe** | FM-27Q1-007, 008, 009, 010, 018, 024, 028, 033, 035 | Neu `test/zeit.test.js` für `parseZeit`/`autoFormat` («1», «143», «14:3»), dafür die zwei Funktionen in eine eigene Datei; `test/zurueck.test.js` erweitern, falls Frage 4 «ja» ergibt (FM-27Q1-006). Doppeltipp, Wischen im Fenster und Tabwechsel per Gerätetest. |
+| **4 Wording** | FM-27Q1-004, 020, 021, 022, 049, 050, 051, 052, 053, 054, 055, 056, 057, 058, 059, 060, 061, 062, 063, 064, 065, 066, 067 | Keine Rechenänderung; Prüfung per Screenshot mit erfundenen Daten. FM-27Q1-058 und 060 nach Frage 3. Die verifizierten P3-Texte FM-27Q1-078 bis 083 können mitlaufen. |
+
+Verifizierte P3 ohne Paket (bleiben im Backlog): FM-27Q1-069, 071, 072, 073, 075, 077 sowie 078 bis 083, falls sie nicht mit Paket 4 kommen.
+
+### Wo die zwei Berichte beim Text verschiedene Vorschläge machen
+
+| Master-ID | Claude | Gemini | Empfehlung |
+|---|---|---|---|
+| FM-27Q1-021 | «1 Fehler» | «1 unvollständig» / «1 Ende fehlt» | «1 Fehler» (passt auch zu «Endzeit zu früh») |
+| FM-27Q1-060 | Wort der Abrechnung (Frage 3) | «Ferienentschädigung» | Wort der Abrechnung |
+| FM-27Q1-061 | «Krank» überall | «Krankheit» überall | «Krank» (Knopfbreite) |
+| FM-27Q1-062 | «Nächste Schichten», Pille «Schicht», «Tag leeren» | «Nächste Schichten», «+ Schicht», «Tag leeren» | wie Claude, ohne «+» |
+| FM-27Q1-082 | Punkt statt Strich | einheitlich «–» | Punkt («Import erfolgreich. Stand vom … gesichert.») |
