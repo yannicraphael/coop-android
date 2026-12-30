@@ -1,6 +1,6 @@
 # Backlog
 
-Stand 30.12.2026. Erledigtes steht in `docs/backlog-erledigt.md`. Details zu den Kürzeln: UI = `audit-2026-12-ui.md`, T = `audit-2026-12-alltag.md`, G = `audit-2026-12-gesamt.md`, O = `optimierung-2026-12-25.md`.
+Stand 30.12.2026. Erledigte Punkte und die alten Audits mit den Kürzeln (UI, T, G, O) wurden am 30.12.2026 aus `docs/` entfernt und stehen in der Git-Historie (Stand `1740bc4`).
 Status: **offen** = Yannic entscheidet, **gewählt** = wird gebaut, **nein** = kommt nach `entscheidungen.md`.
 
 ## A. Zur Entscheidung
@@ -14,7 +14,7 @@ Status: **offen** = Yannic entscheidet, **gewählt** = wird gebaut, **nein** = k
 | 11 | Programmpakete aktualisieren (O6) | klein | klein | Später | offen |
 | 12 | Kurze Bewegung beim Monatswechsel (O7, Geschmack) | klein | klein | Nein | offen |
 
-Punkte 1 bis 8 sind am 26.12.2026 gebaut worden. Punkte 13 bis 23 (UI-Audit) sind am 27.12.2026 gebaut worden. Punkte 24 bis 27 (Look, `brief-look.md`) sind am 27.12.2026 gebaut worden. Punkt 9 wurde am 23.12.2026 schon einmal abgelehnt (G3).
+Punkte 1 bis 8 sind am 26.12.2026 gebaut worden. Punkte 13 bis 23 (UI-Audit) sind am 27.12.2026 gebaut worden. Punkte 24 bis 27 (Look) sind am 27.12.2026 gebaut worden. Punkt 9 wurde am 23.12.2026 schon einmal abgelehnt (G3).
 
 ## B. Zu erledigen, keine Entscheidung nötig
 
@@ -30,7 +30,7 @@ Punkte 1 bis 8 sind am 26.12.2026 gebaut worden. Punkte 13 bis 23 (UI-Audit) sin
 
 ## D. Aus dem abgebrochenen Audit (30.12.2026)
 
-Funde aus `docs/audit-claude.md` (Branch `audit/full-review`, Pass 1–4). Noch von niemandem bestätigt; ein neuer Audit prüft sie neu und vermerkt «bekannt: [alte ID]». Nicht übernommen: A3 und A4 (schon entschieden, siehe `entscheidungen.md` 17.12. und 23.12.2026) und D16 (steht schon in B als F5). Prio nach altem Audit: P0 sofort, P1 wichtig, P2 Verbesserung, P3 Feinschliff oder Prüfung.
+Funde aus dem abgebrochenen Audit (Pass 1–4; der Bericht wurde mit dem Branch `audit/full-review` am 30.12.2026 gelöscht). Noch von niemandem bestätigt; ein neuer Audit prüft sie neu und vermerkt «bekannt: [alte ID]». Nicht übernommen: A3 und A4 (schon entschieden, siehe `entscheidungen.md` 17.12. und 23.12.2026) und D16 (steht schon in B als F5). Prio nach altem Audit: P0 sofort, P1 wichtig, P2 Verbesserung, P3 Feinschliff oder Prüfung.
 
 | Alte ID | Prio | Wo | Heute | Neu | Aufwand | Vermerk |
 |---|---|---|---|---|---|---|
