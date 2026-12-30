@@ -1,7 +1,7 @@
 # Funktions-Audit Pesito – Claude (2027-q1)
 
 Playbook: `docs/vorlagen/functional-audit-playbook.md` (v4.1). Branch `audit/func-2027-q1`, abgezweigt von `origin/main` @ `4b9c8d9` am 30.12.2026.
-Stand: **Pass 0, Pass 1, Pass 2A und Pass 2B erledigt, Steckbrief am 30.12.2026 bestätigt.** Nächster Schritt: Pass 3. Nächste Fund-ID: `FC-053`.
+Stand: **Pass 0, Pass 1, Pass 2A, Pass 2B und Pass 3 erledigt, Steckbrief am 30.12.2026 bestätigt.** Nächster Schritt: Pass 4. Nächste Fund-ID: `FC-082`.
 
 <!-- START STECKBRIEF FÜR GEMINI -->
 ## Domänen-Steckbrief Pesito (bestätigt von Yannic am 30.12.2026)
@@ -559,3 +559,196 @@ Funde mit «bekannt: …» stehen schon in `docs/backlog.md` Abschnitt D und wur
 16 Dateien: `src/main.js` (vollständig), `src/rechnen.js` (vollständig), `src/tage.js`, `src/parameter.js`, `src/betrag.js`, `src/sicherung.js`, `src/wochen.js`, `src/firebase.js`, `src/style.css` (Zustand «offen»), `index.html`, `firebase/firestore.rules`, `test/tage.test.js`, `test/vorschlag.test.js`, `test/parameter.test.js`, `test/betrag.test.js`, `test/sicherung.test.js`. Dazu als Soll: `CLAUDE.md`, `docs/entscheidungen.md`, `docs/ui-standards.md`, `docs/backlog.md`.
 
 Ergebnis Pass 2B: **12 Funde, FC-041 bis FC-052** (9 neu, 3 bekannt und neu geprüft). Fragen an Yannic: keine, die Pass 3 blockiert. Für Pass 4 vorgemerkt: FC-043 (Richtung der Differenz), FC-044 (zählt heute als «offen»?), FC-046 (Zurücksetzen mit erbenden Folgejahren). Nächste Fund-ID: `FC-053`.
+
+---
+
+## Pass 3: Wording, Bedeutungs-Wahrheit, Terminologie, Schweizer «ss» und Lokalisierung
+
+Stand 30.12.2026, Agent claude, Branch `audit/func-2027-q1`. Kein App-Code geändert. `npm test`: 9 Dateien, 96 Tests grün.
+Vorgehen: Alle sichtbaren Texte (Labels, Knöpfe, Titel, Kurzmeldungen, Bestätigungen, Fehlertexte, Platzhalter, Vorlesetexte `aria-label`) in `index.html`, `src/*.js`, `android/app/src/main/res/values/strings.xml` und `capacitor.config.json` gesammelt und jeder Text gegen den Code-Weg dahinter geprüft (was passiert wirklich, für welchen Zeitraum, mit welchem Umfang). Ein `AUTO-FUNC-PRESCAN` liegt nicht vor; das scharfe S (U+00DF), «Sie/Ihr/du», Striche «—»/«–» und Plural per Suche geprüft. Die Regel «Aufgeräumt: keine zusätzlichen Hinweistexte» gilt: Textvorschläge ersetzen bestehende Texte und fügen keine neuen Hinweiszeilen hinzu.
+Funde mit «bekannt: …» stehen schon in `docs/backlog.md` Abschnitt D und wurden hier neu am Code geprüft. Ursachen aus Pass 1–2B sind nur verwiesen (Abschnitt 3.3).
+
+### 3.1 Neue Funde
+
+**FC-053** · [Belegt] · Wording / Zeitraum · `src/main.js` `kachelSaldo`, `src/rechnen.js` `saldoKachel`
+- Zitat: ``return kpi('Zeitsaldo', sgn(k.wert)+' h', k.notiz === 'Plan' ? k.notiz : `Konto ${sgn(konto)} h`);``
+- Heute: `saldoKachel` liefert die Notiz «Monatsende», «bis heute» oder «Plan». Die Kachel zeigt nur «Plan»; «bis heute» und «Monatsende» ersetzt sie durch «Konto …» (seit T4, 26.12.2026). Im laufenden Monat steht damit unter demselben Titel «Zeitsaldo» einmal der Saldo bis heute (Monat unvollständig) und einmal der Saldo des ganzen Monats mit den geplanten Schichten (Monat vollständig, siehe FC-024), ohne dass man den Unterschied sieht. Die Karte Arbeitszeit darunter sagt dagegen «Zeitsaldo bis heute» (Entscheid 16.12.2026: «wie die Kachel»).
+- Soll: Der Zeitraum ist in der Kachel erkennbar, ohne neue Zeile.
+- Textvorschlag: Unterzeile im laufenden, unvollständigen Monat «bis heute · Konto +12.50 h» (erfundener Wert), sonst unverändert «Konto +12.50 h». Entscheid nötig, weil T4 die Notiz bewusst ersetzt hat.
+
+**FC-054** · [Belegt] · Wording / Plan vs. Ist · `src/main.js` `zeitKarte`
+- Zitat: `+ row(heute ? 'Zeitkonto bis heute' : 'Zeitkonto',`
+- Heute: In einem künftigen Monat mit Einträgen zeigt die Kachel nur «Plan» (ohne Konto). Die Karte Arbeitszeit nennt dieselben Werte aber «Zeitsaldo Monat» und «Zeitkonto», wie in einem abgeschlossenen Monat. Das «Zeitkonto» dort ist das Konto am Ende des künftigen Monats, gerechnet mit dem vollen Soll aller Monate dazwischen (oft stark negativ, vgl. FC-039).
+- Soll: Planwerte heissen in der Karte gleich wie in der Kachel.
+- Textvorschlag: in Plan-Monaten «Zeitsaldo Plan» und «Zeitkonto Plan» statt «Zeitsaldo Monat» und «Zeitkonto».
+
+**FC-055** · [Belegt] · Wording / Herleitung · `src/main.js` `zeitKarte`
+- Zitat: `+ (Z.feiertagStd ? row('Feiertage', std(Z.feiertagStd), String(Z.ftRed)) : '')`
+- Heute: In der Karte Arbeitszeit steht in der Spalte «Herleitung» eine nackte Zahl (z. B. «2») ohne Einheit. Die Zuschlagszeilen der Lohnberechnung zeigen dort «12.00 h × 3.25». Die «2» ist die Anzahl Feiertage Mo–Sa, die je ein Tagessoll gutgeschrieben bekommen; das ist aus dem Text nicht ablesbar.
+- Soll: Herleitung im selben Muster wie die Zuschläge.
+- Textvorschlag: «2 × 7.40 h» (Anzahl × Tagessoll, erfundene Werte).
+
+**FC-056** · [Belegt] · Wording / Bedeutungs-Wahrheit · `src/main.js` `renderJahr` (Klappblock «Brutto und Abzüge (Hochrechnung)»), `src/rechnen.js` `jahresDaten`
+- Zitat: `${row('davon Zuschläge', chf(J.zuschlagVoll))}`
+- Heute: Die «Hochrechnung» summiert alle 12 Monate (`bruttoVoll`, `zuschlagVoll`). Künftige Monate ohne Einträge haben den vollen Monatslohn, aber keine Zuschläge. «davon Zuschläge» und damit Brutto, Abzüge und Nettolohn der Hochrechnung enthalten also nur die bisher erfassten Zuschläge und keine Schätzung für den Rest des Jahres. Wer im Januar schaut, sieht ein Jahr ohne Abend-, Nacht- und Sonntagszuschläge.
+- Soll: Der Text sagt, dass die Zuschläge nur erfasste Schichten enthalten.
+- Textvorschlag: Zeile «davon Zuschläge (erfasst)»; Titel unverändert.
+
+**FC-057** · [Belegt] · Wording / Fehlertext · `src/main.js` `initLogin`
+- Zitat: `? 'Keine Verbindung. Für die erste Anmeldung braucht es Internet.'`
+- Heute: Die Maske erscheint nur abgemeldet, und jede Anmeldung mit Passwort braucht Internet (`signIn`, Fehler `auth/network-request-failed`), nicht nur die erste. Der Abmelden-Dialog sagt das auch so («Für die nächste Anmeldung brauchst du … Internet»). «erste» lässt vermuten, eine spätere Anmeldung ginge offline.
+- Textvorschlag: «Keine Verbindung. Für die Anmeldung braucht es Internet.»
+
+**FC-058** · [Belegt] · Wording / Fehlertext · `src/main.js` `applyReadOnly`, `schreibFehler`
+- Zitat: `if (!roGemeldet){ roGemeldet = true; snackbar('Nur Lesezugriff'); }`
+- Heute: Die Meldung erscheint, wenn der Server eine Änderung abgelehnt hat (`permission-denied`). Sie sagt nicht, was das für die eben gemachte Eingabe heisst: Die abgelehnte Änderung bleibt auf diesem Handy stehen, kommt aber nie beim Server an (FC-014, bekannt D9). Der Text ist nicht handlungsorientiert.
+- Textvorschlag: «Nur Lesen: Änderungen werden nicht gespeichert.» (gilt erst ganz, wenn FC-014 und FC-004 behoben sind; bis dahin «Nur Lesen: Die letzte Änderung wurde nicht gespeichert.»)
+
+**FC-059** · [Belegt] · Wording / destruktive Bestätigung · `src/main.js` `zurueckholen`
+- Zitat: ``+ `Der aktuelle Stand wird vorher gesichert.`, 'Zurückholen')) return;``
+- Heute: «Sicherung zurückholen» ersetzt Parameter, alle Tage und alle Abrechnungswerte und schreibt sie auf den Server (`saveSettings`, `saveMonth`, `saveAbr`), also auf beiden Handys; alles seit der Sicherung Erfasste ist danach weg (nur über die neue Sicherung wieder holbar, siehe FC-005). Der Dialog sagt nur «Stand vom … wiederherstellen» und hat einen normalen Hauptknopf (`bestaetigen` ohne `gefaehrlich`). Import und «Jahr leeren» mit vergleichbarer Wirkung nennen «beide Handys» bzw. «das andere Handy» und haben einen roten Knopf.
+- Soll: Umfang und Folge wie beim Import nennen.
+- Textvorschlag: «Stand vom 30.12.2026, 14:05 (vor dem Import) zurückholen. Überschreibt die Daten auf beiden Handys.\n\nDer aktuelle Stand wird vorher gesichert.» (erfundenes Datum), Knopf «Zurückholen» rot wie bei Import.
+
+**FC-060** · [Belegt] · Terminologie · `src/main.js` `zurueckholen`, `renderParam` (`#bkr`)
+- Zitat: `setStatus('Stand wiederhergestellt.');`
+- Zitat: `const vorher = sichern('vor dem Wiederherstellen');`
+- Heute: Dieselbe Aktion heisst im Knopf und Dialogtitel «Sicherung zurückholen», im Dialogtext «wiederherstellen», in der Kurzmeldung «Stand wiederhergestellt» und als Grund der neuen Sicherung «vor dem Wiederherstellen» (erscheint später in «Stand vom … (vor dem Wiederherstellen)»).
+- Textvorschlag: überall «zurückholen»: Dialog «Stand vom … zurückholen.», Kurzmeldung «Sicherung zurückgeholt.», Grund «vor dem Zurückholen».
+
+**FC-061** · [Belegt] · Terminologie · `src/main.js` `SYNCTEXT` (Tipp auf ●, `schreibFehler`)
+- Zitat: `const SYNCTEXT = 'Nicht synchronisiert – lokal gesichert.';`
+- Heute: «gesichert» heisst hier «im Speicher dieses Handys» (`localSave`). Überall sonst in der App heisst «Sicherung/gesichert» die eine Sicherung zum Zurückholen («Der Stand wird vorher gesichert», «Letzte Sicherung»). Wer ● antippt, kann meinen, es sei eine Sicherung entstanden. «synchronisiert» ist zudem ein Fachwort.
+- Textvorschlag: «Noch nicht übertragen, auf diesem Handy gespeichert.»
+
+**FC-062** · [Belegt] · Plural · `src/main.js` `renderParam` (`#imp`)
+- Zitat: ``  `Überschreibt die Daten auf beiden Handys.\n\nBisher: ${alt} Tageseinträge\nNeu: ${neu} Tageseinträge\n\n` ``
+- Heute: Bei genau einem Tag steht «Bisher: 1 Tageseinträge» bzw. «Neu: 1 Tageseinträge». Selten (eine Datei mit einem Tag), aber falsch.
+- Textvorschlag: «1 Tageseintrag», sonst «n Tageseinträge». Zusammen mit FC-050 (bekannt D11) ändern.
+
+**FC-063** · [Belegt] · Terminologie · `src/main.js` `renderParam` (Block «Lohn und Pensum»)
+- Zitat: `${fld('pensum','Teilzeitfaktor','','0.01','%')}`
+- Heute: Der Block heisst «Lohn und Pensum», das Feld darin «Teilzeitfaktor», der Schlüssel im Code `pensum`, `CLAUDE.md` und der Steckbrief sagen «Pensum». In der Lohnberechnung steht der Wert ohne Namen als Prozent neben «Monatslohn». Zwei Wörter für denselben Wert.
+- Textvorschlag: Feld «Pensum» (Block bleibt «Lohn und Pensum»).
+
+**FC-064** · [Belegt] · Terminologie · `src/main.js` `renderParam` (Block «Lohn und Pensum»)
+- Zitat: `${fld('dreizehnterMonat','Monat 13. Lohn','','1')}`
+- Heute: Das Feld heisst «Monat 13. Lohn», drei Zeilen tiefer und in der Lohnberechnung heisst derselbe Posten «13. Monatslohn». «Monat 13. Lohn» liest sich auch als «13. Lohnmonat». Gemeint ist die Nummer des Auszahlungsmonats (11 = November).
+- Textvorschlag: «13. Monatslohn im Monat».
+
+**FC-065** · [Belegt] · Terminologie · `src/main.js` `renderParam` (Zuschläge), `updateMonat` (Lohnberechnung), `renderMonat` (Abgleich)
+- Zitat: `${fld('zSonntag','Sonn- und Feiertag','','0.01','%')}`
+- Zitat: `['soft','Sonntagsstunden'],['brutto','Bruttolohn'],['netto','Nettolohn'],`
+- Heute: Der Zuschlag heisst in den Parametern «Sonn- und Feiertag», in der Lohnberechnung «Sonntag», als Ansatz «Ansatz Sonntag» und im Abgleich «Sonntagsstunden». Gerechnet werden überall Sonn- **und** Feiertagsstunden (`istSoFt` in `tagDaten`). Wer an einem Feiertag arbeitet, sucht die Stunden unter «Sonntag» nicht. Falls die Coop-Abrechnung den Posten «Sonntag…» nennt, ist das für den Abgleich ein Grund, dort beim Abrechnungswort zu bleiben [Nicht beurteilbar ohne Abrechnung].
+- Textvorschlag: Lohnberechnung «Sonn-/Feiertag», Parameter «Ansatz Sonn-/Feiertag»; im Abgleich das Wort der Abrechnung.
+
+**FC-066** · [Belegt] · Wording / Einheit · `src/main.js` `renderParam` (Block Pensionskasse), `src/rechnen.js` `pkAbzug`
+- Zitat: `${fld('pkSchwelle','Eintrittsschwelle','','10')}`
+- Heute: Das Feld zeigt einen Betrag ohne Bezug; der Code vergleicht ihn mit dem **Jahres**lohn (`if (jahreslohn() <= P.pkSchwelle) return 0;`). Die übrigen Beträge in den Lohnparametern sind Monatswerte (Vollzeitlohn, Monatslohn brutto). Ein Monatsbetrag im Feld würde still den PK-Abzug einschalten.
+- Textvorschlag: «Eintrittsschwelle (Jahreslohn)».
+
+**FC-067** · [Belegt] · Lokalisierung · `index.html`
+- Zitat: `<html lang="de">`
+- Heute: Die Seite ist als allgemeines Deutsch ausgezeichnet, nicht als de-CH. Die Texte nutzen Silbentrennung (`hyphens:auto` in `src/style.css`, z. B. `.row .l`) und Vorlesen nach dieser Sprache. Wirkung klein [Wahrscheinlich]; Beträge sind davon nicht betroffen (`toLocaleString('de-CH')` ist fest).
+- Soll: `lang="de-CH"`, passend zur Zielregion im Steckbrief.
+
+### 3.2 Bekannte Punkte, neu geprüft
+
+**FC-068** · [Belegt] · Wording / destruktive Bestätigung · bekannt: C1 · `src/main.js` `renderParam` (`#rst`)
+- Zitat: ``  `Alle Einträge für ${Y} löschen, auch auf dem anderen Handy.\n\nDer Stand wird vorher gesichert.`, ``
+- Heute: Der Code löscht Tage **und** Abrechnungswerte des Jahres (`A` gefiltert, `saveAbr`), der Text nennt nur «Einträge». «Abs.Entsch. Ferien» bleibt stehen (FC-045). Bestätigt.
+- Textvorschlag: «Alle Schichten, Absenzen und Abrechnungswerte für 2027 löschen, auch auf dem anderen Handy.\n\nDer Stand wird vorher gesichert.» Bleibt `ferienEntsch` nach dem Entscheid zu FC-045 stehen, zusätzlich «Abs.Entsch. Ferien bleibt.» anhängen.
+
+**FC-069** · [Belegt] · Terminologie · bekannt: C2 · `src/main.js` `renderMonat` (Abgleich), `updateMonat` (Lohnberechnung)
+- Zitat: `+ (M.ferienEntsch ? row('Abs.Entsch. Ferien/Feiertage', chf(M.ferienEntsch)) : '')`
+- Heute: Drei Schreibweisen für denselben Wert: «Abs.Entsch. Ferien» (Zeile im Abgleich), «Abs.Entsch. Ferien / Feiertage» (Vorlesetext des Feldes), «Abs.Entsch. Ferien/Feiertage» (Lohnberechnung). Bestätigt.
+- Textvorschlag: überall «Abs.Entsch. Ferien/Feiertage», weil der Abgleich das Wort der Abrechnung braucht [Wahrscheinlich, so auf der Coop-Abrechnung]; Alternative aus dem alten Audit «Ferienentschädigung».
+
+**FC-070** · [Belegt] · Terminologie · bekannt: C3 · `src/main.js` `ARTEN`, `ARTNAME`
+- Zitat: `const ARTNAME = {frei:'Frei', ferien:'Ferien', krankheit:'Krankheit', unbezahlt:'Unbezahlt'};`
+- Heute: Knopf «Krank», Tageszeile und Kurzmeldung «Krankheit». «Unbez.» gegenüber «Unbezahlt» ist eine Kürzung wegen der Breite (Entscheid 17.12.2026) und kein Bruch. Bestätigt.
+- Textvorschlag: `ARTNAME.krankheit` = «Krank» (Zeile «Krank», Kurzmeldung «5.1. Krank»); in «Jahr» bleibt die Zeile «Krankheit» als Sammelbegriff.
+
+**FC-071** · [Belegt] · Terminologie · bekannt: C4 · `src/main.js` `tagZeichnen`, `renderNaechste`, `tagAuswahl`
+- Zitat: ``: `<button data-auf aria-label="${dat} Schicht eintragen"><span class="pille neu">Eintragen</span></button>`)``
+- Heute: Dieselbe Sache heisst «Schicht» (Vorlesetext, Tagesauswahl), «Einsatz» («Nächste Einsätze») und «Eintrag» («Eintrag löschen», «Tageseinträge»). Die Pille «Eintragen» trägt nichts ein, sondern öffnet die Auswahl. Bestätigt.
+- Textvorschlag: «Nächste Schichten»; Pille «Schicht» (das «+» davor kommt aus dem Stil); «Eintrag löschen» → «Tag leeren».
+
+**FC-072** · [Belegt] · Terminologie · bekannt: C5 · `src/main.js` `updateMonat` (Wochenzeile)
+- Zitat: ``el.innerHTML = (x.f ? `<i class="e">${x.f} prüfen</i>` : '') + (x.o ? `<i class="w">${x.o} offen</i>` : '')``
+- Heute: Die Woche sagt «1 prüfen», die Zeile darin «Ende fehlt», «Beginn fehlt» oder «Endzeit zu früh». Bestätigt.
+- Textvorschlag: «1 Fehler» / «2 Fehler» (deckt alle drei Zeilentexte ab, gleiche Form in Ein- und Mehrzahl).
+
+**FC-073** · [Belegt] · Wording / Datum · bekannt: C6 · `src/main.js` `kachelNetto`
+- Zitat: `const note = !M.vorNetto ? '' : nb('25.: '+chf(M.vorNetto))`
+- Heute: «25.: … · 10.: …» ohne Monat; der 10. ist im Folgemonat. Bestätigt.
+- Textvorschlag: «25.12. 3'100.00 · 10.1. 40.70» (erfundene Beträge, Monat aus dem angezeigten Monat bzw. Folgemonat).
+
+**FC-074** · [Belegt] · Format / Datum · bekannt: C7 · `src/main.js` `tagKlick`, `bkDatum`, `renderNaechste`, `renderJahr`
+- Zitat: ``const ds = zl.id.slice(2), dat = `${+ds.slice(8)}.${ds.slice(5,7)}.`, ent = E[ds] || {};``
+- Heute: Kurzmeldung und Vorlesetext «5.01.», «Nächste Einsätze» «5.01.», Wochenspanne «29.–31.12.», Tagesauswahl «Montag, 5. Januar», Sicherung «05.01.2027, 14:05», Kachel Zeitkonto «Ende Nov». Bestätigt.
+- Textvorschlag: Kurzformat überall «5.1.», mit Jahr «5.1.2027, 14:05»; ausgeschriebene Monate nur in Titeln.
+
+**FC-075** · [Belegt] · Format / Vorzeichen · bekannt: C8 · `src/main.js` `chf`
+- Zitat: `const chf = n => (n==null||isNaN(n)) ? '–' : n.toLocaleString('de-CH',`
+- Heute: `toLocaleString('de-CH')` gibt negativen Beträgen einen Bindestrich «-12.60» (Node-Skript, ICU 78). Sichtbar bei negativer Restzahlung (Kachel «10.:», Zeile «Restzahlung»), negativer Abs.Entsch. Ferien («12.60-» ist erlaubt) und negativen Sonderposten. `std()` ersetzt den Strich schon durch «−». Bestätigt.
+- Soll: wie `std()`: `.replace('-', '−')`.
+
+**FC-076** · [Belegt] · Satzzeichen · bekannt: C9 · `src/main.js` `updateMonat`, `renderParam`, `SYNCTEXT`
+- Zitat: `'Vor dem Anstellungsbeginn — dieser Monat wird nicht gerechnet.';`
+- Heute: Geviertstrich «—» in drei Texten (dazu «Import erfolgreich — …», «Jahr geleert — …»), Halbgeviertstrich «–» in `SYNCTEXT`. Bestätigt.
+- Textvorschlag: Punkt statt Strich: «Vor dem Anstellungsbeginn. Dieser Monat wird nicht gerechnet.», «Import erfolgreich. Stand vom … gesichert.», «Jahr geleert. Stand vom … gesichert.»; `SYNCTEXT` siehe FC-061.
+
+**FC-077** · [Belegt] · Fehlertext · bekannt: C10 · `src/main.js` `renderParam` (`#imp`)
+- Zitat: `catch(e){ setStatus('Import fehlgeschlagen: kein gültiges JSON.'); return; }`
+- Heute: Fachwort «JSON» in der Meldung. Bestätigt.
+- Textvorschlag: «Import fehlgeschlagen: Der Text ist keine Pesito-Sicherung.»
+
+**FC-078** · [Belegt] · Fehlertext · bekannt: C11 · `src/main.js` `initLogin`
+- Zitat: `: 'Anmeldung fehlgeschlagen. E-Mail oder Passwort stimmt nicht.';`
+- Heute: Jeder Fehler ausser `auth/network-request-failed` ergibt «E-Mail oder Passwort stimmt nicht», auch eine Sperre nach zu vielen Versuchen (`auth/too-many-requests`) oder ein gesperrtes Konto (`auth/user-disabled`). Wer dann das richtige Passwort nochmals tippt, bekommt wieder dieselbe falsche Erklärung. Bestätigt.
+- Textvorschlag: `auth/too-many-requests` «Zu viele Versuche. Bitte später nochmals versuchen.»; `auth/invalid-credential`, `auth/wrong-password`, `auth/user-not-found` wie heute; alle übrigen «Anmeldung fehlgeschlagen.».
+
+**FC-079** · [Belegt] · Wording / destruktive Bestätigung · bekannt: C12 · `src/main.js` `renderParam` (`#pres`)
+- Zitat: ``  `Eigene Werte für ${Y} entfernen. Das Jahr übernimmt wieder die Werte des Vorjahres.`, 'Zurücksetzen', true)) return;``
+- Heute: Im ersten Jahr (`minJahr`) gibt es kein Vorjahr; es gelten die Stammwerte in `S`. Ausserdem ändern sich spätere Jahre mit, die Werte dieses Jahres erben (FC-046). Bestätigt.
+- Textvorschlag: erstes Jahr «Eigene Werte für 2026 entfernen. Das Jahr übernimmt wieder die Grundwerte.»; sonst «… die Werte des Vorjahres.»; je nach Entscheid zu FC-046 zusätzlich «Folgejahre ohne eigene Werte ändern sich mit.»
+
+**FC-080** · [Belegt] · Wording / Regel · bekannt: C13 · `src/main.js` `renderParam` (Zuschläge), `src/rechnen.js` `splitStunden`
+- Zitat: `${fld('zAbend','Abend 20–23 Uhr','','0.01','%')}`
+- Zitat: `const aok = b > 21.5 ? 1 : 0;`
+- Heute: Der Abendzuschlag gilt nur, wenn die Schicht nach 21:30 endet; sonst zählen die Stunden 20–23 Uhr als normale Stunden. Das Label sagt nur «20–23 Uhr». Die Regel selbst ist durch Abrechnungen belegt und bleibt. Bestätigt.
+- Textvorschlag: «Abend 20–23 Uhr (Ende nach 21:30)».
+
+**FC-081** · [Belegt] · Format / Prozent · bekannt: C14 · `src/main.js` `pct`, `renderParam`
+- Zitat: `const pct = n => (n*100).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2}) + '%';`
+- Heute: «80.00%» ohne Abstand, ebenso «Vollzeitlohn (100%)»; die Eingabefelder zeigen «%» getrennt rechts. Bestätigt, bewusste Abwägung (Schweizer Praxis uneinheitlich).
+- Soll: Entscheid: so lassen oder «80.00 %» mit schmalem, nicht umbrechendem Leerzeichen.
+
+### 3.3 Wortlaut zu Funden aus Pass 2A und 2B (keine neue ID)
+- **FC-025** («Netto bis …» summiert Monate mit Lücken): Wird der Zeitraum auf «bis heute» festgelegt, Titel «Netto bis Dezember» bzw. «Netto 2027» unverändert lassen; bleibt die Summe wie heute, Titel «Netto gezählte Monate». Entscheid in Pass 4.
+- **FC-029** («Bezogen» zählt geplante Ferien): «Bezogen» → «Eingetragen» («Eingetragen 12 von 25 Tagen»), wenn die Zahl bleibt; oder zwei Zeilen «Bezogen» und «Geplant», wenn getrennt gerechnet wird.
+- **FC-036** (historische Monate): Zeile «Sozialabzüge» → «Übrige Abzüge».
+- **FC-043** (Richtung der Differenz): sichtbarer Spaltenkopf «Abr. − App» statt nur Vorlesetext «Differenz», falls die Richtung bleibt.
+- **FC-045** und **FC-046**: Textvorschläge siehe FC-068 und FC-079.
+- **FC-050** (bekannt D11): «Tage bleiben unverändert.» statt «Neu: 0 Tageseinträge», wenn die Datei keine Tage enthält.
+
+### 3.4 Geprüft und in Ordnung (Kandidaten für «Explizit entkräftet»)
+- **Schweizer «ss»:** Kein scharfes S (U+00DF) in `index.html`, `src/*.js`, `strings.xml` und `capacitor.config.json`; einziger Treffer ist die Buchstaben-Zeichenklasse im regulären Ausdruck von `row` (`src/main.js`), kein sichtbarer Text. «Schliessen», «Anmeldung», «gemäss» usw. richtig.
+- **Ansprache:** Kein «Sie/Ihr». Einzige direkte Ansprache ist «du» im Abmelden-Dialog; alle übrigen Texte sind unpersönlich. Einheitlich.
+- **Übersetzungen:** Nur Deutsch, keine Sprachdateien; `strings.xml` enthält nur App-Name und Paket-ID, `capacitor.config.json` nur `appName` «Pesito». Fehlende oder verwaiste Schlüssel: N/A.
+- **Plural:** Ferien «1 Tag» / «n Tage» (`tage` in `ferienHtml`); Zähler «n offen» ohne Hauptwort. «von 1 Tagen» und «Anspruch 1 Tage» wären falsch, ein Anspruch von 1 Tag kommt aber nicht vor. Einzige echte Lücke: FC-062.
+- **Validierung:** «Ungültiger Wert, nicht gespeichert.» stimmt mit dem Code (alter Wert kommt zurück, `defaultValue`); Zeit- und Betragsfelder werden nur rot, ohne Text (Entscheid «Aufgeräumt»). «Endzeit zu früh», «Ende fehlt», «Beginn fehlt» decken alle Fehlerzweige von `tagZustand` ab und stimmen mit `splitStunden` (Ende ≤ Beginn = 0 h).
+- **Destruktive Dialoge:** Titel nennen Objekt und Jahr («Jahr 2027 leeren», «Parameter 2027 zurücksetzen», «Daten importieren»), Knöpfe nennen die Aktion statt «OK»; Import und Leeren sind rot. Ausnahmen: FC-059, FC-068, FC-079.
+- **Navigation und Vorlesetexte:** ‹ › heissen auf «Monat» «Vormonat/Folgemonat», auf «Jahr» «Vorjahr/Folgejahr» (`kopfSetzen`); Tabellenzeilen in «Jahr» «Juli 2027 öffnen». Tageszeilen mit Datum im Vorlesetext.
+- **Feiertagsnamen:** Kanton Bern vollständig und richtig geschrieben (Neujahr, Berchtoldstag, Karfreitag, Ostersonntag, Ostermontag, Auffahrt, Pfingstmontag, Bundesfeier, Bettag, Weihnachten, Stephanstag).
+- **Beträge:** `toLocaleString('de-CH')` gibt mit ICU 78 «1'234.50» mit geradem Apostroph wie im Soll `5'294.05`. Ob die WebView auf dem Handy dasselbe Zeichen nimmt (ältere ICU-Stände nutzten «’»), ist [Nicht beurteilbar]; `leseBetrag` und `leseParameter` lesen beide Zeichen. «CHF» nur in Kacheln (`kpi`), Abzüge mit «−» (ausser bei 0, FC-042).
+- **Kurzmeldungen der Tagesänderung:** «5.01. 08:00–16:30», «5.01. Frei», «5.01. gelöscht» nennen Tag und Wirkung, jeweils mit «Rückgängig» (Datumsformat siehe FC-074).
+- **Monat vor dem Erfassungsbeginn:** «Kein Arbeitsverhältnis» / «Vor dem Anstellungsbeginn» stimmt mit dem Entscheid 16.12.2026 überein, der den Beginn der Daten als Anstellungsbeginn behandelt (Monate mit Stundenlohn stehen in `historie`).
+- **Leerzustände:** Leere Woche «–», künftiger Monat ohne Einträge Zeitsaldo «–» ohne Unterzeile, Jahr ohne gezählte Monate «Netto –», «Nächste Einsätze» verschwinden ohne Schicht, «Sicherung zurückholen» ohne Sicherung gesperrt, Konto «Nicht angemeldet». Kein `null`, `NaN` oder roher Fehlercode sichtbar (`chf`/`std` geben «–»). Leerer Start mit «CHF 0.00» ist FC-018 (bekannt D7).
+- Nicht in Pass 3: C15 (toter Stil) ist Code-Hygiene ohne Text, gehört zu Guide 3.
+
+### 3.5 Geprüfte Dateien Pass 3
+14 Dateien: `index.html`, `src/main.js` (vollständig), `src/rechnen.js` (Feiertagsnamen, Notizen von `saldoKachel`, `splitStunden`, `pkAbzug`, `jahresDaten`), `src/parameter.js`, `src/sicherung.js`, `src/tage.js`, `src/sync.js`, `src/wochen.js`, `src/zurueck.js`, `src/betrag.js`, `src/firebase.js`, `src/style.css` (`content:`-Texte, `hyphens`), `android/app/src/main/res/values/strings.xml`, `capacitor.config.json`. Dazu als Soll: `CLAUDE.md`, `docs/entscheidungen.md`, `docs/ui-standards.md`, `docs/backlog.md`.
+
+Ergebnis Pass 3: **29 Funde, FC-053 bis FC-081** (15 neu, 14 bekannt und neu geprüft). Fragen an Yannic: keine, die Pass 4 blockiert. Für Pass 4 vorgemerkt: FC-053 (Zeitraum in der Kachel trotz T4?), FC-065 und FC-069 (Wortlaut der Coop-Abrechnung massgebend?), FC-081 (Prozent mit Abstand?). Nächste Fund-ID: `FC-082`.
