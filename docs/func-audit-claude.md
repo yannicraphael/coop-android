@@ -1,7 +1,7 @@
 # Funktions-Audit Pesito – Claude (2027-q1)
 
 Playbook: `docs/vorlagen/functional-audit-playbook.md` (v4.1). Branch `audit/func-2027-q1`, abgezweigt von `origin/main` @ `4b9c8d9` am 30.12.2026.
-Stand: **Pass 0 bis Pass 4 erledigt, Steckbrief am 30.12.2026 bestätigt.** Nächster Schritt: Pass 5 in einer neuen Claude-Session; der Gemini-Bericht `docs/func-audit-gemini.md` fehlt noch. Vergebene Fund-IDs: `FC-001` bis `FC-081` (Pass 4 vergibt keine neuen).
+Stand: **Pass 0 bis Pass 4 erledigt, Steckbrief am 30.12.2026 bestätigt.** Pass 5 (Zusammenführung mit `docs/func-audit-gemini.md`) ist erledigt, das Ergebnis steht in `docs/func-audit-master.md`. Vergebene Fund-IDs: `FC-001` bis `FC-081` (Pass 4 vergibt keine neuen).
 
 <!-- START STECKBRIEF FÜR GEMINI -->
 ## Domänen-Steckbrief Pesito (bestätigt von Yannic am 30.12.2026)
