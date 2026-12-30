@@ -1,9 +1,32 @@
 # Funktions-Audit Pesito – Claude (2027-q1)
 
 Playbook: `docs/vorlagen/functional-audit-playbook.md` (v4.1). Branch `audit/func-2027-q1`, abgezweigt von `origin/main` @ `4b9c8d9` am 30.12.2026.
-Stand: **Pass 0 erledigt.** Der Steckbrief wartet auf Yannics Bestätigung; erst danach kommt die bestätigte Fassung zuoberst zwischen die Gemini-Marker und Pass 1 startet.
+Stand: **Pass 0 erledigt, Steckbrief am 30.12.2026 bestätigt.** Nächster Schritt: Pass 1 auf Abruf. Nächste Fund-ID: `FC-001`.
+
+<!-- START STECKBRIEF FÜR GEMINI -->
+## Domänen-Steckbrief Pesito (bestätigt von Yannic am 30.12.2026)
+
+| Bereich | Inhalt |
+|---|---|
+| Entitäten | Tageseintrag (Arbeit mit Beginn/Ende, Frei, Ferien, Krankheit, Unbezahlt); Monat; Lohnparameter pro Jahr; Abrechnungswerte pro Monat; eine Sicherung; Feiertage (berechnet, Kanton Bern) |
+| Kennzahlen | Netto (Auszahlung am 25. als Vorauszahlung, Rest am 10.), Brutto, Zuschläge Abend/Nacht/Sonntag, Abzüge (Sozialversicherungen, Pensionskasse, Quellensteuer), Zeitsaldo Monat, Zeitkonto, Ferien bezogen/Rest, Krankheitstage |
+| Ziele/Limits | Ferienanspruch pro Jahr; Soll 7.40 h je Werktag Mo–Fr, Sa/So ohne Soll; Grenzen 24 Nächte / 6 Sonntage werden heute nicht gerechnet |
+| Listen/Perioden | Tage pro Kalenderwoche im Monat, «Frühere Wochen», «Nächste Einsätze» (höchstens 3, bis 21 Tage voraus), Monate im Jahr, Abrechnungstabelle pro Monat |
+| Zustände Tag | leer → offen (vergangen, ohne Eintrag) → erfasst oder fehlerhaft (Beginn oder Ende fehlt, Ende vor Beginn) |
+| Zustände Monat | vor Erfassungsbeginn (leer) / historisch (Werte direkt aus der Abrechnung) / vergangen / laufend («bis heute») / künftig («Plan») |
+| Rollen | Zwei gleichberechtigte Konten, beide lesen und schreiben, sonst niemand; Nur-Lesen nur bei abgelehnter Berechtigung |
+| Sync-Grenzen | Firebase Auth (E-Mail/Passwort) und Firestore-Echtzeit; lokaler Zwischenspeicher, offline nutzbar |
+| Konfliktregel | Tag: letzte Änderung gewinnt pro Tag; Lohnparameter: letzte Änderung gewinnt für das ganze Parameter-Dokument; Abrechnung: pro Monat. Bestätigt als Soll (kommt selten bis nie vor) |
+| Invarianten | Ende > Beginn; Schichten über Mitternacht kommen nie vor (Schichtende spätestens 23:30, Beginn frühestens 05:00), «Endzeit zu früh» ist darum richtig; Pause pauschal 0.50 h pro Schicht, auch bei kurzen Schichten (Annahme von Yannic, nicht zu 100 % belegt); Brutto und Zuschlagsbeträge auf 5 Rappen, Ansätze auf Rappen; Lohnparameter nie leer gespeichert, Lohn/Pensum/Wochenstunden/Lohnzahlungen nie 0 |
+| Lohnregeln | Berechnung stimmt auf den Rappen mit den Coop-Abrechnungen und auf die Minute mit den Monatsjournalen; Feiertag Mo–Sa = ein Tagessoll gutgeschrieben; Nacht-Zeitgutschrift 10 % pro Schicht auf ganze Minuten gerundet; Zeitkonto ab 1.9.2026 bei 0; 13. Monatslohn im November; Quellensteuer nach Berner Tabelle des Jahres (ohne Tabelle: letzte frühere); Parameter pro Jahr, ein Jahr ohne eigene Werte übernimmt das Vorjahr |
+| Zeitgesteuertes | N/A (keine Erinnerung, kein Widget, kein Hintergrund-Job); «heute» kommt aus der Geräteuhr |
+| Kauf/Abo | N/A |
+| Hardware/Sensoren | N/A (nur Android-Zurück-Taste) |
+| Region/Sprache | de-CH, Kanton Bern, nur Deutsch; Beträge `5'294.05`, «CHF» nur in Kacheln, Abzüge mit Minus, Farbe nie allein |
+<!-- ENDE STECKBRIEF FÜR GEMINI -->
 
 ---
+
 
 ## Pass 0
 
@@ -32,7 +55,8 @@ Nicht umsetzen (entschieden):
 - Abgelehnt am 23.12.2026: «Rest frei», Tipp auf «Monat» springt zu heute (später doch gebaut, T9), mehrere Sicherungen (heute Backlog Nr. 9), Export in die Zwischenablage, Kalender-Sync, Fingerabdruck-Sperre.
 - Backlog Abschnitt D enthält 50+ unbestätigte Funde aus dem abgebrochenen Audit; sie werden ab Pass 1 neu geprüft und mit «bekannt: [alte ID]» vermerkt.
 
-### 0.3 Domänen-Steckbrief (Entwurf, wartet auf Bestätigung) (Punkt 3)
+### 0.3 Domänen-Steckbrief, Entwurf (Punkt 3)
+Bestätigte Fassung: siehe oben zwischen den Gemini-Markern.
 
 | Bereich | Inhalt |
 |---|---|
@@ -123,5 +147,8 @@ Die App hat keinen Router; Screens sind drei `<section>` in `index.html`, umgesc
 8. Zwei Handys gleichzeitig, offline und wieder online: Änderungen pro Tag, Sync-Punkt ●, Nur-Lesen bei abgelehnter Berechtigung.
 9. Anmelden und Abmelden: Anmeldemaske → Fehlertexte → Daten laden; Abmelden mit Bestätigung.
 
-### 0.6 Offene Fragen an Yannic zum Steckbrief
-Siehe Chat. Die mit [Aus Code abgeleitet] markierten Regeln gelten erst nach Bestätigung als Soll.
+### 0.6 Antworten von Yannic zum Steckbrief (30.12.2026)
+1. Schichten über Mitternacht kommen nie vor (Ende spätestens 23:30, Beginn frühestens 05:00). «Endzeit zu früh» ist richtig.
+2. Pause: Yannic geht davon aus, dass es immer 30 Minuten sind, auch bei kurzen Schichten, ist aber nicht zu 100 % sicher. Gilt als Soll, bleibt mit Backlog D15 prüfbar.
+3. Konfliktregel «letzte Änderung gewinnt» (pro Tag, Parameter als Ganzes) ist in Ordnung, kommt selten bis nie vor.
+Die übrigen [Aus Code abgeleitet]-Regeln gelten mit der Bestätigung des Steckbriefs als Soll.
