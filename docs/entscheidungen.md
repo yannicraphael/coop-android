@@ -3,7 +3,10 @@
 Ein Eintrag pro Entscheid, neueste oben.
 
 ## 30.12.2026 – Audit «full-review» abgebrochen, neue Playbooks
-Der Audit nach dem alten `audit-playbook.md` wurde nach Pass 4 abgebrochen, der Gemini-Teil und Pass 5 entfallen. Künftige Audits folgen den drei Playbooks in `docs/vorlagen/` (UX/UI, Funktion, Technik). Die offenen Funde aus dem abgebrochenen Audit stehen in `docs/backlog.md` (Abschnitt D, unbestätigt); der Bericht selbst liegt auf dem Branch `audit/full-review`.
+Der Audit nach dem alten `audit-playbook.md` wurde nach Pass 4 abgebrochen, der Gemini-Teil und Pass 5 entfallen. Künftige Audits folgen den drei Playbooks in `docs/vorlagen/` (UX/UI, Funktion, Technik). Die offenen Funde aus dem abgebrochenen Audit stehen in `docs/backlog.md` (Abschnitt D, unbestätigt); der Bericht lag auf dem Branch `audit/full-review`, den Yannic am 30.12.2026 zum Löschen freigegeben hat.
+
+## 30.12.2026 – Alte Audits und Branches löschen
+Die früheren Audits, Briefs, `backlog-erledigt.md` und der Optimierungsbericht wurden aus `docs/` entfernt; ältere Einträge hier verweisen noch darauf. Sie stehen in der Git-Historie (Stand `1740bc4`). Alle alten Arbeits- und Audit-Branches werden gelöscht, PR 37 (Feature-Audit) ist geschlossen. `CLAUDE.md` Abschnitt 7 nennt weiterhin `backlog-erledigt.md`; die Datei entsteht neu, sobald wieder etwas erledigt wird.
 
 ## 27.12.2026 – Look «Warm & persönlich», Zeiterfassung B1
 Yannic hat Richtung B aus `docs/audit-2026-12-look.md` gewählt. Alle Schichten haben dieselbe Farbe, weil die Uhrzeit schon sagt, ob früh oder spät. Der Pfeil ↧ weicht einer gestrichelten Pille mit «+»; ein Tipp auf den Tag öffnet eine Auswahl mit den üblichen Schichten (ersetzt das Aufklappen in der Liste). Welche Schicht vorgeschlagen wird, bleibt gleich (Entscheid vom 26.12.2026). Umsetzung nach `docs/brief-look.md`. Ergänzt beim Bau: «Eintrag löschen» in der Auswahl, weil ein «Frei» sonst nicht mehr auf leer gesetzt werden könnte.
