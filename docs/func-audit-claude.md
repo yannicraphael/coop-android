@@ -1,7 +1,7 @@
 # Funktions-Audit Pesito – Claude (2027-q1)
 
 Playbook: `docs/vorlagen/functional-audit-playbook.md` (v4.1). Branch `audit/func-2027-q1`, abgezweigt von `origin/main` @ `4b9c8d9` am 30.12.2026.
-Stand: **Pass 0, Pass 1, Pass 2A, Pass 2B und Pass 3 erledigt, Steckbrief am 30.12.2026 bestätigt.** Nächster Schritt: Pass 4. Nächste Fund-ID: `FC-082`.
+Stand: **Pass 0 bis Pass 4 erledigt, Steckbrief am 30.12.2026 bestätigt.** Nächster Schritt: Pass 5 in einer neuen Claude-Session; der Gemini-Bericht `docs/func-audit-gemini.md` fehlt noch. Vergebene Fund-IDs: `FC-001` bis `FC-081` (Pass 4 vergibt keine neuen).
 
 <!-- START STECKBRIEF FÜR GEMINI -->
 ## Domänen-Steckbrief Pesito (bestätigt von Yannic am 30.12.2026)
@@ -27,6 +27,303 @@ Stand: **Pass 0, Pass 1, Pass 2A, Pass 2B und Pass 3 erledigt, Steckbrief am 30.
 
 ---
 
+## Pass 4: Konsolidierter Funktions- und Wording-Bericht
+
+Stand 30.12.2026, Agent claude, Branch `audit/func-2027-q1`. Kein App-Code geändert. Grundlage: Pass 0 bis Pass 3 im Anhang (FC-001 bis FC-081), dazu als Soll `CLAUDE.md`, `docs/entscheidungen.md`, `docs/ui-standards.md`, `docs/backlog.md`. Für die Prioritäten von FC-001, FC-002, FC-024 und FC-051 und für mehrere «Explizit entkräftet»-Punkte wurde der Code nochmals gelesen (`src/main.js` `startSync`, `saveTag`, `push`, Startablauf; `src/firebase.js` `wrap`; `src/rechnen.js` `vollstaendig`, `zaehltMonat`, `hhmm`; `src/parameter.js` `leseParameter`; `src/style.css` `.sheet`).
+Pass 4 vergibt keine neuen Fund-IDs. Die Prioritäten sind neu gesetzt; wo sie vom alten Audit (Backlog Abschnitt D) abweichen, steht der Grund in der Zeile.
+Alle Beträge und Stunden in diesem Bericht sind erfunden.
+
+### Pflicht-Output 1: End-to-End-Funktions- und Prüfmatrix
+
+**Abdeckungs-Übersicht**
+
+| Bereich | Geprüft |
+|---|---|
+| Screens | Monat (`#tab-monat`, `renderMonat`, `updateMonat`), Jahr (`#tab-jahr`, `renderJahr`, `ferienHtml`), Einstellungen (`#tab-einst`, `renderParam`, `renderDarstellung`), Anmeldung (`#login`, `initLogin`) |
+| Kopf und Navigation | ‹ › (`monatSchritt`, `jahrTabSchritt`), Sync-Punkt ●, Navigationsleiste, Wischen, Android-Zurück (`src/zurueck.js`) |
+| Fenster und Dialoge | Tagesauswahl (`tagAuswahl`, `felderVerbinden`), Export, Import (Text und Datei), alle Bestätigungen (`bestaetigen`), Kurzmeldung mit «Rückgängig» (`snackbar`, `tagSetzen`) |
+| Daten und Stores | `S` (`settings/main`), `E` (`monate/JJJJ-MM`), `A` (`abrechnung/JJJJ-MM`), Sicherung (`sicherung/auto`), Darstellung (`localStorage`), Migration `migriere()` |
+| Rechenkern | `src/rechnen.js` vollständig (`monatsDaten`, `jahresDaten`, `saldoKachel`, `zeitkonto`, `kontoBis`, `tagDaten`, `splitStunden`, `steuersatz`, `pkAbzug`, Feiertage) |
+| Hilfsmodule | `src/tage.js`, `src/betrag.js`, `src/parameter.js`, `src/sicherung.js`, `src/sync.js`, `src/wochen.js`, `src/zurueck.js`, `src/firebase.js` |
+| Listen | Tage pro Woche, «Frühere Wochen», «Nächste Einsätze», übliche Schichten, Monate im Jahr, Ferien, Abrechnung prüfen |
+| Texte | `index.html`, alle Texte in `src/*.js`, `src/style.css` (`content:`), `android/app/src/main/res/values/strings.xml`, `capacitor.config.json`; keine Sprachdateien (nur Deutsch) |
+| Android und Backend-Regeln | `AndroidManifest.xml`, `MainActivity.java`, `firebase/firestore.rules` |
+| Tests | 9 Testdateien, 96 Tests grün (`npm test`, 30.12.2026); `src/main.js` ohne Test |
+
+**Core-Journey-Matrix**
+
+| Journey | Start -> Schritte -> Ziel | Ergebnis | Fund-IDs |
+|---|---|---|---|
+| 1. Schicht erfassen | Monat -> leere Tageszeile -> Pille oder Tagesauswahl -> Kurzmeldung mit «Rückgängig» -> Woche, Kacheln, Lohn rechnen neu -> Firestore pro Tag | Teilweise | FC-002, FC-003, FC-010, FC-012, FC-013, FC-041, FC-044 |
+| 2. Andere Zeit eintippen | Tagesauswahl -> «Andere Zeit» -> Beginn und Ende -> Fertig | Fehlerhaft | FC-011, FC-048 |
+| 3. Frei, Ferien, Krank, Unbezahlt, Eintrag löschen | Tageszeile oder Tagesauswahl -> Gutschrift und Soll ändern -> Ferien im Jahr | Teilweise | FC-029, FC-032, FC-035, FC-037, FC-070, FC-071 |
+| 4. Abrechnung abgleichen | Monat (Vormonat) -> «Abrechnung prüfen» -> Werte eintippen -> ✓ oder Differenz | Teilweise | FC-019, FC-020, FC-022, FC-030, FC-043, FC-045, FC-065, FC-069 |
+| 5. Monat und Jahr prüfen | Kacheln -> Jahr -> Monatstabelle -> Tipp öffnet Monat -> Zurück | Fehlerhaft | FC-009, FC-024, FC-025, FC-026, FC-038, FC-039, FC-042, FC-053, FC-054, FC-055, FC-056, FC-073, FC-075 |
+| 6. Lohnparameter für ein Jahr ändern | Einstellungen -> Jahr wählen -> Feld ändern -> Sicherung -> alle Monate rechnen neu; «Parameter JJJJ zurücksetzen» | Fehlerhaft | FC-005, FC-017, FC-023, FC-027, FC-034, FC-040, FC-046, FC-047, FC-049, FC-063, FC-064, FC-066, FC-079, FC-080, FC-081 |
+| 7. Sicherung und Wiederherstellung | Export als Text -> Import aus Text oder Datei -> «Sicherung zurückholen» -> «Jahr leeren» | Fehlerhaft | FC-005, FC-006, FC-045, FC-050, FC-051, FC-052, FC-059, FC-060, FC-062, FC-068, FC-076, FC-077 |
+| 8. Zwei Handys, offline und wieder online | Änderung pro Tag -> Sync-Punkt ● -> Bestätigung; Nur-Lesen bei abgelehnter Berechtigung | Fehlerhaft | FC-001, FC-002, FC-004, FC-014, FC-015, FC-058, FC-061 |
+| 9. Anmelden und Abmelden | Anmeldemaske -> Fehlertext -> Daten laden; Abmelden mit Bestätigung | Teilweise | FC-008, FC-016, FC-018, FC-057, FC-078 |
+| Querschnitt Datum und Tageswechsel | App über Mitternacht offen oder am nächsten Tag zurück | Teilweise | FC-007, FC-021, FC-074 |
+| Querschnitt Sprache und Formate | Alle Screens | Teilweise | FC-067, FC-072, FC-076 |
+| Querschnitt Rechenlogik doppelt | Tageszeile, Woche, Monat, Ferien, Tagesfenster | Teilweise | FC-031, FC-032, FC-033, FC-036 |
+
+**Explizit entkräftet / sauber gelöst**
+
+Im Code aktiv geprüft und als korrekt bestätigt (aus Pass 1.3, 2A.3, 2B.4 und 3.4; keine eigene Fund-ID):
+
+| Nr. | Stelle | Warum in Ordnung |
+|---|---|---|
+| E1 | Doppeltipp auf Knöpfe im Fenster (`src/style.css` `.sheet`) | Geschlossenes Fenster hat `pointer-events:none`, ein zweiter Tipp geht ins Leere. Ausnahme: direkt folgendes zweites Fenster (FC-006). |
+| E2 | Doppeltipp auf «Anmelden» (`initLogin`) | Knopf ist während der Anmeldung gesperrt. |
+| E3 | Rückkehr-Aktualisierung (`zeigeTab`, `neuAufbauen`, `feldAktiv`) | Jeder Screen wird beim Zeigen neu aufgebaut; Empfang vom anderen Handy baut erst neu, wenn kein Feld aktiv ist. |
+| E4 | Eigenes Echo und offene Tage (`gleich`, `OFFEN`, `uebernimmMonat`) | Kein Neuaufbau ohne Änderung; Tage mit eigener offener Änderung bleiben stehen (getestet in `test/tage.test.js`). |
+| E5 | Idempotenz beim Speichern (`push`, `setzeTag`) | Nur `set` auf feste Pfade bzw. ein Tag pro Feld; Wiederholungen erzeugen keine doppelten Datensätze. |
+| E6 | Gesperrte Monate (`tagZeichnen`, `tagKlick`) | Vor dem Erfassungsbeginn, in historischen Monaten und bei Nur-Lesen sind Tageszeilen keine Knöpfe; ‹ im ersten Jahr gesperrt. |
+| E7 | Zurück-Taste (`zurueckZiel`) | Fenster zuerst, dann «Monat», dann Hintergrund; keine Schleife (getestet). Fehlende Rückkehr zu «Jahr» ist FC-009. |
+| E8 | OS-Einstiege, Berechtigungen, Pagination, Kauf/Abo | N/A: nur Start-Eintrag im Manifest, nur `INTERNET`, ganze Sammlungen, keine Käufe. |
+| E9 | Division durch 0 / `NaN` mit leeren Grundwerten | Alle Kennzahlen rechnen 0, nie `NaN` oder `Infinity`; `leseParameter` verhindert 0 bei Wochenstunden, Pensum, Lohnzahlungen. |
+| E10 | Locale-Leak beim Speichern und Export | Gespeichert werden nur JavaScript-Zahlen und ISO-Texte; `toLocaleString('de-CH')` nur für die Anzeige. |
+| E11 | Pause 0.50 h (`splitStunden`) | Wird nie negativ, kürzere Schicht = 0 h; entspricht dem bestätigten Soll (Pass 0.6). |
+| E12 | Ende vor Beginn, keine Schicht über Mitternacht (`parseZeit`, `splitStunden`) | «Endzeit zu früh» entspricht dem bestätigten Soll. |
+| E13 | Vorauszahlung + Rest = Netto | Rest = Netto − Vorauszahlung per Konstruktion; Grenze 15./16. richtig. |
+| E14 | Netto = Brutto − Sozialabzüge − PK − Quellensteuer | Alle Abzüge auf 5 Rappen, Netto exakt (Brutto-Zeilen siehe FC-030). |
+| E15 | Ferienbalken `Math.min(100, …)` | Deckelt nur die Balkenbreite; «Bezogen» und «Rest» zeigen den echten Wert, negativer Rest rot mit «−». |
+| E16 | Übrige `Math.min`/`Math.max` | `versicherterLohn` (Regel), `splitStunden` (Zeitfenster), `minJahr` (Navigation): kein stilles Abschneiden einer Kennzahl. |
+| E17 | Abgleich-Toleranz 0.005 | Differenzen unter einem halben Rappen bzw. 0.005 h zeigen ✓; Vorzeichen und Rot einheitlich (Richtung siehe FC-043). |
+| E18 | Datum und Perioden | Lokale Tage ohne UTC-Verschiebung, Februar und Schaltjahr 2028, ISO-Kalenderwoche (1.1.2027 = KW 53), Jahreswechsel im Zeitkonto, Ostern 2026–2030; Sommerzeit N/A (Schichten ab 05:00). |
+| E19 | Rückgängig (Netto-Zustand) | Setzen und Löschen ergibt exakt den Ausgangswert; Rückgängig stellt die Kopie `tagWert` her, auch nach Tabwechsel. |
+| E20 | Quellensteuer-Stufen (`steuersatz`) | Stufengrenzen in ganzen Franken, Brutto auf 5 Rappen: keine Gleitkomma-Abweichung an den Grenzen (Deckelung über 10'000 siehe FC-023). |
+| E21 | Konsistenz Netto und Zeitkonto über Screens | Kachel, Lohnberechnung, Jahr-Tabelle, Hochrechnung und Abgleich nutzen dieselbe Funktion; «bis heute» im laufenden Monat ist entschieden (16.12.2026). |
+| E22 | Suche, Filter, Sortierwahl | Gibt es nicht; «0 Treffer» gegen «0 Daten» N/A. |
+| E23 | Gruppengrenzen Woche/Monat | Jeder Tag genau einer Kalenderwoche; Wochen über den Monatswechsel nur mit eigenen Tagen; «Frühere Wochen» doppelt gewollt. |
+| E24 | Absenzen in Zeile, Woche, Monat, «Bezogen» | Ferien und Krankheit Mo–Fr = Tagessoll, an Feiertagen nur Feiertagsgutschrift; stimmt überall (Ausnahmen FC-037, FC-041). |
+| E25 | Kaskade Import / Zurückholen / Jahr leeren für Tage und Abrechnung | Alle Monate vorher und nachher werden geschrieben, entfernte geleert; vorher gesichert (Ausnahme `ferienEntsch`, FC-045). |
+| E26 | Export -> Import (Rundreise) | Skript mit erfundenen Werten: gleiches Netto, gleiches Zeitkonto, gleicher Bruttolohn; `migriere()` hebt ältere Stände auf `S.v` = 8 (getestet). |
+| E27 | Beträge und Parameter eintippen (`leseBetrag`, `leseParameter`) | Apostroph (auch «’»), Komma, «12.60-», Leerzeichen richtig; mehrdeutige Formate abgelehnt; leer/negativ/Text nicht gespeichert (getestet). Fehlende Obergrenzen siehe FC-049. |
+| E28 | Sonderzeichen und Länge | Zeitfelder `maxlength="5"`, nur Ziffern; angezeigte Datentexte laufen durch `esc`. |
+| E29 | Schweizer «ss» | Kein scharfes S in sichtbaren Texten; einziger Treffer ist eine Zeichenklasse im regulären Ausdruck von `row`. |
+| E30 | Ansprache, Übersetzungen, Plural | Kein «Sie»; nur Deutsch, keine verwaisten Schlüssel; Ferien «1 Tag»/«n Tage» (einzige Plural-Lücke FC-062). |
+| E31 | Validierungs- und Fehlertexte der Zeitfelder | «Ungültiger Wert, nicht gespeichert.», «Endzeit zu früh», «Ende fehlt», «Beginn fehlt» decken alle Code-Zweige ab. |
+| E32 | Destruktive Dialoge allgemein | Titel nennen Objekt und Jahr, Knöpfe die Aktion; Import und Leeren rot (Ausnahmen FC-059, FC-068, FC-079). |
+| E33 | Feiertagsnamen Kanton Bern, Vorlesetexte für ‹ ›, Leerzustände | Vollständig und richtig; kein `null`, `NaN` oder Fehlercode sichtbar (Start mit «CHF 0.00» ist FC-018). |
+
+**Blinde Flecken** (ohne Handy, Live-Backend oder echte Abrechnung nicht endgültig prüfbar)
+
+- Firestore-Verhalten offline: Ob der erste Empfang aus dem leeren Zwischenspeicher «Dokument fehlt» meldet (FC-001), ob Änderungen nach dem Abmelden erhalten bleiben (FC-008), wie schnell die Anmeldung nach dem Start zurückmeldet (Zeitfenster von FC-002).
+- WebView-Verhalten: `change` beim Zurück aus einem Parameterfeld (FC-017), `visibilitychange` beim Zurückkommen (Pass 1.4), Tausenderzeichen «'» oder «’» von `toLocaleString` auf dem Handy (Pass 3.4), Treffer eines Doppeltipps im zweiten Fenster (FC-006), Silbentrennung mit `lang="de"` (FC-067).
+- Coop-Regeln ohne Beleg im Repo: Rundung bei Halbwerten (FC-022), Quellensteuer über 10'000 Brutto (FC-023), Nacht-Zeitgutschrift an Sonn- und Feiertagen (FC-028), Rappenbeträge bei Abs.Entsch. Ferien (FC-030), Lohnabzug bei «Unbezahlt» (FC-035), Abzüge in historischen Monaten (FC-036), Wortlaut der Abrechnung (FC-065, FC-069), Pause bei kurzen Schichten (Backlog D15).
+- Echte Daten: Ob `S.ferienJahr` für ein Jahr gesetzt ist (FC-047), ob ein Monat über 10'000 Brutto kommt (FC-023); persönliche Werte liegen bewusst nicht im Repo.
+- Keine UI- oder Ende-zu-Ende-Tests; `src/main.js` (Tageszustand, Abgleich, Import, Sync-Empfang) ist ohne Test.
+
+### Pflicht-Output 2: Seitenübergreifender Zahlen-, Listen- und Klartext-Formel-Spiegel
+
+| Kennzahl / Liste | Klartext-Formel (was der Code buchstäblich rechnet bzw. filtert) | 4-Fälle-Check (Leer / Normal / Extrem / Gegenbewegung) | Konsistenz über Screens | Fund-IDs |
+|---|---|---|---|---|
+| Brutto Monat | 5-Rp-Rundung von Monatslohn + 13. Monatslohn (nur im Monat «Monat 13. Lohn») + Sonderposten + Abs.Entsch. Ferien + Σ je Zuschlagsart (Monatsstunden auf 2 Stellen × Ansatz, auf 5 Rp); Sonn-/Feiertag alle Stunden zum Sonntagsansatz | Leer 0.00 bzw. Monatslohn / Normal OK / 13. Monatslohn über 10'000 OK / Grenze 15./16. OK | Lohnberechnung, Abgleich, Hochrechnung gleich; Zeilen ≠ Total möglich | FC-022, FC-030, FC-034, FC-040 |
+| Netto Monat | Brutto − AHV, ALV, NBU, KTG (je 5 Rp) − PK (0 unter Eintrittsschwelle) − Quellensteuer (Brutto × Satz der Stufe, 5 Rp; 0 nach «qstBis») | 0.00 / OK / Satz über 10'000 gedeckelt / OK | Kachel, Lohnberechnung, Jahr-Tabelle, Abgleich gleich | FC-022, FC-023, FC-027, FC-042 |
+| Vorauszahlung / Rest | Vorauszahlung = Netto aus Brutto ohne Abs.Entsch. und nur mit Zuschlagsstunden 1.–15.; Rest = Netto − Vorauszahlung | Rest ausgeblendet unter 0.005 / OK / OK / Schicht am 16. nur im Rest | Kachel «25.: … · 10.: …» | FC-073, FC-075 |
+| Zuschlag pro Tag | Tagesfenster: Stunden je Art × Ansatz, ungerundet | – / «+ 14.25» je Tag / – / Summe der Tage ≠ Monatsbetrag um Rappen | Tagesfenster ↔ Lohnberechnung: zwei Rechenwege | FC-031 |
+| Ansätze | Vollzeitlohn / Monatsstunden × Zuschlag, auf Rappen (`r2`) | – / OK / Halbwert 8.075 → 8.07 / – | eine Stelle | FC-022 |
+| Stunden Tag / Woche | Zeile: Schicht nach Pause (`t.total`), Ferien/Krank Mo–Fr Tagessoll; Woche: Σ ungerundet (Stunden + Gutschrift) | leere Woche «–» / 3 × 7.33 = 22.00 / Feiertag mit Schicht: Zeile 8.00, Woche +15.40 / setzen + löschen OK | Zeile ≠ Woche bei Unbezahlt und Feiertag mit Schicht; Gutschrift doppelt programmiert | FC-020, FC-032, FC-037, FC-038, FC-041 |
+| Zeitsaldo Monat | Ist + Tagessoll × (Ferien + Krankheit Mo–Fr ohne Feiertag) + Tagessoll × Feiertage Mo–Sa + Nacht-Zeitgutschrift (pro Schicht, nicht an Sonn-/Feiertagen) − Tagessoll × (Werktage − unbezahlte Werktage); laufender Monat «bis heute», ausser Monat vollständig | Leer −Monatssoll / OK / exakt 0 zeigt «−0.00» / Feiertag ohne Eintrag verhindert «vollständig» | Kachel, Arbeitszeit, Jahr-Tabelle gleich; Zeitraum in der Kachel nicht sichtbar | FC-024, FC-026, FC-028, FC-035, FC-053 |
+| Zeitsaldo Plan (künftiger Monat) | Wie oben für den ganzen Monat, sobald ein Eintrag existiert | ohne Eintrag «–» / – / eine Schicht → stark negativ / – | Kachel «Plan», Karte ohne «Plan» | FC-039, FC-054 |
+| Zeitkonto | Σ Zeitsaldo ab «zeitkontoAb» bis und mit Monat; laufender Monat: Ende Vormonat + Saldo bis heute | 0.00 / OK / – / über Jahreswechsel fortlaufend | Kachel, Karte, Abgleich, Jahr gleich (Zeitpunkt benannt); Abgleich im laufenden Monat abweichend | FC-019, FC-024 |
+| Netto Jahr (Kachel) | Σ Netto der Monate, die erreicht sind oder einen Eintrag ausser «Frei» haben; Titel «Netto bis <letzter solcher Monat>» | künftiges Jahr «–» / ganzes Jahr OK / – / Januar + Juli geplant = 2 Monate unter «bis Juli» | Monatstabelle zeigt die Lücken grau | FC-025 |
+| Hochrechnung Jahr | Σ aller 12 Monate, künftige mit Monatslohn, aber nur mit erfassten Zuschlägen | – / OK / – / Zuschläge fehlen für künftige Monate | Quellensteuer 0 wird hier als «−0.00» gezeigt, im Monat ausgeblendet | FC-042, FC-056 |
+| Ferien | Rest = Anspruch des Jahres − Σ Ferientage Mo–Fr ohne Feiertag im ganzen Jahr (auch künftige) | Rest = Anspruch / OK / Rest negativ rot mit «−» / künftige Ferien zählen als «Bezogen» | Anspruch in Jahr und Einstellungen je eigen gerechnet | FC-029, FC-033, FC-047 |
+| Monatslohn | beim Ändern einmal `r5(Vollzeitlohn × Pensum)` gespeichert, im Jahr der Änderung | – / OK / – / veraltet, wenn ein früheres Jahr das Pensum ändert | Einstellungen und Lohnberechnung zeigen den gespeicherten Wert | FC-027, FC-046 |
+| Historischer Monat | Sozialabzüge = max(0, Brutto − Quellensteuer − Netto) | – / OK / Tippfehler → still 0 / – | Hochrechnung bucht alles unter «Sozialabzüge» | FC-036 |
+| Liste Tage im Monat | alle Kalendertage, Datum aufsteigend, gruppiert nach ISO-KW; «n prüfen» = fehlerhafte Zeit; «n offen» = bis und mit heute ohne Eintrag | – / OK / – / heute zählt am Morgen als «offen» | – | FC-038, FC-041, FC-044, FC-072 |
+| Liste Nächste Einsätze | ab heute, höchstens 21 Tage, nur Arbeit mit Stunden > 0, höchstens 3, aufsteigend | verschwindet / OK / über Jahreswechsel OK / – | Stunden ohne Feiertagsgutschrift; Zeilen ohne Tipp-Wirkung | FC-012, FC-071 |
+| Liste Übliche Schichten | 56 Tage zurück, nur vollständige Schichten, jüngste zuerst, dann Häufigkeit, Gleichstand jüngere zuerst | – / OK (getestet) / – / – | Vorschlag der Zeile = erster Eintrag | – |
+| Liste Monate im Jahr | Monate vor Erfassungsbeginn ausgeblendet, Januar bis Dezember; Netto nur gezählte Monate | – / OK / – / Lücken bei geplanten Einträgen | Σ sichtbare Netto = Kachel | FC-025 |
+| Liste Abrechnung prüfen | 8 feste Posten, sichtbar bis laufender Monat (auch vor Erfassungsbeginn); Differenz = Abrechnung − App, ✓ unter 0.005 | – / OK / – / laufender Monat ohne Abrechnung | Abs.Entsch. Ferien in den Parametern statt in `abrechnung/` | FC-019, FC-020, FC-043, FC-045 |
+| Vorzeichen | `sgn`: «+» bei > 0 vom ungerundeten Wert; Abzüge mit festem «−»; `chf` negativ mit Bindestrich; `std` mit «−» | 0 → «+0.00»/«−0.00» bzw. «−0.00» bei Abzug 0 / OK / – / – | `chf` und `std` uneinheitlich | FC-026, FC-042, FC-075 |
+
+### Pflicht-Output 3: Priorisiertes Funktions-, Logik- und Wording-Backlog
+
+Prio: P0 sofort, P1 wichtig, P2 Verbesserung, P3 Hygiene, Prüfung oder bewusste Abwägung. «bekannt: …» = schon in `docs/backlog.md` Abschnitt D (alte Prio in Klammern, wenn geändert).
+
+| ID | Prio | Nachweis | Kategorie | Wo (Screen & Datei) | Heute (Ist-Verhalten) | Soll (beabsichtigtes Verhalten) | Aufwand |
+|---|---|---|---|---|---|---|---|
+| FC-001 | P0 | [Wahrscheinlich] | Sync / Daten | Start nach Neuinstallation; `src/main.js` `startSync`, `src/firebase.js` `wrap` | Meldet der erste Empfang «kein Parameter-Dokument» (z. B. offline aus dem leeren Zwischenspeicher), schreibt die App ihre leeren Grundwerte auf den Server und überschreibt die echten Parameter beider Handys, ohne vorher zu sichern. | Nur schreiben, wenn der Server selbst bestätigt, dass das Dokument fehlt; sonst auf den nächsten Empfang warten. Gerätetest nur mit Testkonto. | Klein |
+| FC-002 | P0 | [Belegt] | Sync / Daten | Monat, kurz nach dem Öffnen; `src/main.js` `saveTag`, `push`, `startSync` | Eine Schicht oder Änderung in den ersten Momenten nach dem Start (vor der Rückmeldung der Anmeldung) wird nur lokal gespeichert und vom ersten Empfang wieder überschrieben; sie verschwindet. | Änderungen vor der Verbindung werden nachgeschickt, sobald die Verbindung steht, oder die Eingabe ist so lange gesperrt. | Mittel |
+| FC-003 | P2 | [Belegt] | Verdrahtung | Tagesauswahl; `src/main.js` Wischen (`touchend`) | Waagrechtes Wischen im offenen Fenster wechselt dahinter den Monat; die Stunden im Fenster ziehen nicht mehr nach. | Bei offenem Fenster kein Monatswechsel durch Wischen. | Klein |
+| FC-004 | P2 | [Belegt] | Verdrahtung / Sync | Einstellungen › Daten bei Nur-Lesen; `src/main.js` `applyReadOnly` | Import, «Jahr leeren» und «Parameter zurücksetzen» bleiben bedienbar und melden Erfolg, obwohl nichts beim Server ankommt. | Bei Nur-Lesen alle Knöpfe sperren, die Daten ändern. | Klein |
+| FC-005 | P1 | [Belegt] | Daten / Fehler-Korrektur | Einstellungen › Sicherung; `src/sicherung.js` `parameterSicherungFaellig` | Die einzige Sicherung vor Import, «Jahr leeren» oder Zurückholen wird schon von der nächsten Parameteränderung (auch vom anderen Handy) ersetzt; der Fehler lässt sich dann nicht mehr rückgängig machen. | Eine Sicherung vor einer grossen Aktion bleibt erhalten, bis bewusst eine neue grosse Aktion kommt; Entscheid zusammen mit Backlog Nr. 9 (Challenge-Frage 2). | Mittel |
+| FC-006 | P2 | [Wahrscheinlich] | Verdrahtung / Doppeltipp | Import-Dialog; `src/main.js` `renderParam` (`#imp`), `bestaetigen` | Ein Doppeltipp auf «Importieren» trifft wahrscheinlich gleich den roten Knopf der Bestätigung. | Bestätigungsknopf reagiert erst nach kurzer Sperrzeit oder steht an anderer Stelle. | Klein |
+| FC-007 | P3 | [Belegt] | Verdrahtung / Zeit | Monat über Mitternacht offen; `src/main.js` `visibilitychange` | «heute», offene Wochen und «bis heute» bleiben beim alten Tag, bis man etwas ändert. | Beim Datumswechsel im Vordergrund neu aufbauen. | Klein |
+| FC-008 | P2 | [Nicht beurteilbar] | Sync / Auth | Abmelden; `src/main.js` `initLogin`, `stopSync` | Abmelden warnt nicht, wenn ● noch nicht übertragene Änderungen anzeigt; ob sie verloren gehen, hängt von Firebase ab. | Gerätetest (Flugmodus, Schicht, abmelden, wieder anmelden); falls verloren, im Bestätigungstext nennen. | Klein |
+| FC-009 | P1 | [Belegt] | Verdrahtung / Navigation | Zurück-Taste nach Monat aus «Jahr»; `src/zurueck.js` `zurueckZiel` (bekannt: A1) | Zurück schliesst die App, statt zu «Jahr» zurückzukehren. | Zurück führt zu «Jahr», wenn man von dort kam. | Klein |
+| FC-010 | P1 | [Belegt] | Verdrahtung / Doppeltipp | Monat, Tageszeile; `src/main.js` `tagKlick`, `tagZeichnen` (bekannt: D17) | Doppeltipp auf «Frei» oder die Pille öffnet zusätzlich die Tagesauswahl. | Zweiten Tipp kurz danach auf derselben Zeile ignorieren. | Klein |
+| FC-011 | P1 | [Belegt] | Verdrahtung / Fehler-Korrektur | Tagesauswahl › Andere Zeit; `src/main.js` `felderVerbinden` (bekannt: D18) | Eine halbe Zeit («1») wird beim Schliessen als 01:00 gespeichert, ohne «Rückgängig». | Halbe Zeit beim Schliessen verwerfen; gespeicherte Zeit mit «Rückgängig». | Klein |
+| FC-012 | P1 | [Belegt] | Verdrahtung | Monat › Nächste Einsätze; `src/main.js` `renderNaechste` (bekannt: L20) | Zeilen sehen antippbar aus, ein Tipp tut nichts. | Tipp öffnet die Tagesauswahl wie in der Liste. | Klein |
+| FC-013 | P2 | [Belegt] | Verdrahtung / State-Sync | Kurzmeldung; `src/main.js` `snackbar`, `zeigeTab` (bekannt: A5) | «Rückgängig» bleibt nach dem Tabwechsel bis 6 s sichtbar (wirkt aber richtig). | Kurzmeldung beim Tabwechsel schliessen. | Klein |
+| FC-014 | P2 | [Belegt] | Sync | Nur-Lesen; `src/main.js` `schreibFehler` (bekannt: D9) | Eine vom Server abgelehnte Änderung bleibt auf dem Handy stehen. | Änderung zurücknehmen und melden. | Klein |
+| FC-015 | P2 | [Belegt] | Sync / Fehlerzustand | Laden; `src/main.js` `startSync` (bekannt: D8) | Fehler beim Laden von Sicherung und Abrechnung werden verschluckt. | Gleiche Kurzmeldung wie bei Parametern und Zeiterfassung. | Klein |
+| FC-016 | P2 | [Belegt] | Daten / Auth | Abmelden; `src/main.js` `stopSync` (bekannt: D13) | Lokale Daten bleiben nach dem Abmelden auf dem Handy. | Beim Abmelden lokale Daten leeren (erst nach FC-008 klären). | Klein |
+| FC-017 | P2 | [Nicht beurteilbar] | Verdrahtung / Daten | Lohnparameter + Zurück-Taste; `src/main.js` `backButton`, `zeigeTab` (bekannt: D19) | Ob ein gerade getippter Parameter beim Zurück gespeichert wird, hängt von der WebView ab. | Gerätetest; falls verloren, Feld vor dem Wechsel verlassen. | Klein |
+| FC-018 | P1 | [Belegt] | Zahlen / Leerzustand | Erster Start; `src/main.js` `kachelNetto` (bekannt: D7) | Ohne geladene Daten «CHF 0.00» und «0.00 h» wie echte Werte. | «–», bis die Parameter geladen sind. | Klein |
+| FC-019 | P1 | [Belegt] | Zahlen / Verdrahtung | Monat › Abrechnung prüfen im laufenden Monat; `src/main.js` `renderMonat` (bekannt: D2) | Block erscheint ohne Abrechnung; Zeitkonto «App» weicht von der Kachel ab. | Block erst ab dem Vormonat. | Klein |
+| FC-020 | P2 | [Belegt] | Zahlen / Verdrahtung | Monat vor Erfassungsbeginn; `src/main.js` `renderMonat`, `gutschrift` (bekannt: D6) | «Abrechnung prüfen» bedienbar und speichert, Feiertage zählen in der Wochensumme. | Keine Gutschrift, kein Block. | Klein |
+| FC-021 | P2 | [Belegt] | State-Sync / Zeit | Jahr, Einstellungen, Monat am neuen Tag; `src/main.js` `visibilitychange` (bekannt: A2) | Nach Neujahr bleiben Jahr, Lohnparameter und (ausser auf «Monat») der Monat-Screen auf dem alten Stand. | Am neuen Tag alle Screens auf heute. | Klein |
+| FC-022 | P1 | [Belegt] | Zahlen / Rundung | Lohnberechnung, Arbeitszeit; `src/rechnen.js` `r5`, `r2`, Nacht-Zeitgutschrift | Beträge genau auf der Mitte runden wegen Gleitkomma oft ab statt auf (z. B. Ansatz 8.075 → 8.07, 5 Min. Nacht → 0 statt 1 Min.). Bisher keine echte Abweichung, weil kein Halbwert getroffen wurde. | Exakt runden (zuerst auf Zehntelrappen, dann auf 5 Rp/Rappen/Minuten), mit Test für die Halbwerte. Nicht P0, weil Coops Rundung bei Halbwerten nur wahrscheinlich ist. | Klein |
+| FC-023 | P2 | [Wahrscheinlich] | Zahlen / Kappung | Lohnberechnung; `src/rechnen.js` `steuersatz`, `TARIFE` | Über 10'000.00 Brutto bleibt der Quellensteuersatz still auf der letzten Stufe. | Tabelle über den höchsten möglichen Monat (November) erweitern. Wird P0, falls ein Monat über 10'000.00 kommt (Yannic prüft). | Klein |
+| FC-024 | P1 | [Belegt] | Zahlen / Periode | Monat-Kachel Zeitsaldo, Jahr; `src/rechnen.js` `vollstaendig` | Ein Feiertag ohne Eintrag macht den Monat nie «vollständig»; Kachel und Jahr rücken nicht auf «Monatsende» vor (betrifft jeden Monat mit Feiertag). | Feiertag ohne Eintrag zählt als erledigt, wie in der Tageszeile. | Klein |
+| FC-025 | P1 | [Belegt] | Zahlen / seitenübergreifend | Jahr › Kachel Netto; `src/main.js` `renderJahr`, `src/rechnen.js` `zaehltMonat` | «Netto bis Juli» summiert nur Monate mit Einträgen; mit geplanten Ferien fehlen die Monate dazwischen. Die Zahl passt zu keinem Zeitraum. | Entscheid (Challenge-Frage 1): bis heute summieren oder alle Monate bis zum genannten. | Klein |
+| FC-026 | P2 | [Belegt] | Zahlen / Vorzeichen | Kachel Zeitsaldo, Arbeitszeit, Jahr; `src/main.js` `sgn` | Saldo genau 0 zeigt je nach Rechenrauschen «+0.00 h» oder «−0.00 h». | Zuerst runden, dann Vorzeichen; 0.00 ohne Vorzeichen. | Klein |
+| FC-027 | P1 | [Belegt] | Zahlen / Daten | Lohnparameter über mehrere Jahre; `src/main.js` `renderParam`, `src/rechnen.js` `paramsFuer` | Monatslohn ist gespeichert, nicht abgeleitet; ändert ein früheres Jahr das Pensum, passen Lohn und Soll im späteren Jahr nicht mehr zusammen. | Monatslohn aus den wirksamen Werten des Jahres ableiten; berührt das Datenmodell (Rückfrage vor dem Bau). | Mittel |
+| FC-028 | P2 | [Nicht beurteilbar] | Zahlen / Regel | Arbeitszeit an Sonn-/Feiertagen; `src/rechnen.js` `tagDaten` | Nacht-Zeitgutschrift an Sonn- und Feiertagen 0, weil dort nur der Geldzuschlag gilt. | Mit dem nächsten Monatsjournal prüfen (zusammen mit Backlog R3); erst mit Beleg ändern. | Klein |
+| FC-029 | P2 | [Belegt] | Zahlen / Plan vs. Ist | Jahr › Ferien; `src/rechnen.js` `jahresDaten`, `src/main.js` `ferienHtml` | «Bezogen» zählt auch künftige, nur eingetragene Ferien. | Entscheid (Challenge-Frage 1): getrennt zeigen oder Wort anpassen. | Klein |
+| FC-030 | P3 | [Belegt] | Zahlen / Teilbeträge | Lohnberechnung; `src/rechnen.js` `monatsDaten` | Mit einem Abs.Entsch.-Betrag, der kein Vielfaches von 5 Rp ist, ergeben die Zeilen nicht den Bruttolohn. | Erst mit einer echten Abrechnung entscheiden (Rechenregel). | Klein |
+| FC-031 | P3 | [Belegt] | Zahlen / doppelte Logik | Tagesfenster; `src/rechnen.js` `tagDaten`, `src/main.js` `auswahlNachfuehren` | Zuschlag pro Tag ungerundet, Monat gerundet; Summe der Tage weicht um Rappen ab. | Als Richtwert hinnehmen oder gleich runden. | Klein |
+| FC-032 | P2 | [Belegt] | Zahlen / doppelte Logik | Tageszeile, Woche; `src/main.js` `gutschrift`, `tagZustand` | Die Gutschrift pro Tag ist zweimal programmiert und läuft schon auseinander (Ursache von FC-020, FC-037, FC-041). | Gutschrift nur in `src/rechnen.js` rechnen, mit Test. | Mittel |
+| FC-033 | P3 | [Belegt] | Zahlen / doppelte Logik | Jahr, Einstellungen; `src/main.js` `ferienHtml`, `renderParam` | Ferienanspruch zweimal gerechnet (heute gleich). | Eine Funktion `ferienAnspruch(jahr)`. | Klein |
+| FC-034 | P3 | [Belegt] | Zahlen / Invariante | Lohnparameter; `src/rechnen.js` `monatsDaten`, `jahreslohn` | «Lohnzahlungen 12» und 13. Monatslohn widersprechen sich ohne Folge bei Coop. | Feld klar benennen oder koppeln. | Klein |
+| FC-035 | P3 | [Wahrscheinlich] | Zahlen / Regel | Monat mit «Unbezahlt»; `src/rechnen.js` `monatsDaten` | «Unbezahlt» senkt nur das Soll, der Lohn bleibt voll. | Mit Abrechnung klären (Challenge-Frage 4); erst mit Beleg ändern. | Klein |
+| FC-036 | P3 | [Nicht beurteilbar] | Zahlen / Kappung | Historische Monate, Hochrechnung; `src/rechnen.js` `monatsDaten` | Sozialabzüge = Rest, still auf 0 gedeckelt; mögliche PK darin. | Zeile «Übrige Abzüge», negativen Rest sichtbar machen. | Klein |
+| FC-037 | P1 | [Belegt] | Zahlen / Semantik | Monat, Tageszeile «Unbezahlt»; `src/main.js` `tagZustand` (bekannt: D1, alt P0) | Zeile zeigt das Tagessoll, Woche und Monat zählen 0. Von P0 auf P1, weil Saldo und Lohn stimmen. | Zeile ohne Stunden wie «Frei»; mit Test. | Klein |
+| FC-038 | P2 | [Belegt] | Zahlen / Rundung | Monat, Wochensumme; `src/main.js` `updateMonat` (bekannt: D4) | Woche summiert ungerundet (3 × 7.33 = 22.00). | Woche aus gerundeten Tageswerten. | Klein |
+| FC-039 | P2 | [Belegt] | Zahlen / Plan vs. Ist | Kachel Zeitsaldo künftiger Monat; `src/rechnen.js` `saldoKachel` (bekannt: D5) | Eine geplante Schicht ergibt ein stark negatives «Plan». | Plan nur bis zum letzten eingetragenen Tag oder «–». | Mittel |
+| FC-040 | P3 | [Belegt] | Zahlen / Periode | Lohnparameter; `src/rechnen.js` `paramsFuer` (bekannt: D3, alt P2) | Parameter gelten fürs ganze Jahr, auch rückwirkend. Bewusste Abwägung, darum P3. | Entscheid D3/I1 bleibt offen; neue Funktion nur auf Wunsch. | Gross |
+| FC-041 | P1 | [Belegt] | Listen / Gruppensumme | Monat, Feiertag mit Schicht; `src/main.js` `tagZustand`, `updateMonat` | Zeile zeigt nur die Arbeitsstunden, die Woche zählt das Tagessoll dazu; Zeilen ergeben die Wochensumme nicht. | Zeile und Woche zeigen dieselbe Zahl. | Klein |
+| FC-042 | P2 | [Belegt] | Semantik / Vorzeichen | Lohnberechnung, Hochrechnung; `src/main.js` `updateMonat`, `renderJahr` | Abzug 0 erscheint als «−0.00» (z. B. Pensionskasse unter der Schwelle). | 0.00 ohne Minus oder Zeile weglassen. | Klein |
+| FC-043 | P2 | [Belegt] | Semantik / Vorzeichen | Abrechnung prüfen; `src/main.js` `abgleich` | Differenz = Abrechnung − App, Richtung nirgends sichtbar. | Entscheid (Challenge-Frage 5): Spaltenkopf zeigen oder Richtung umdrehen. | Klein |
+| FC-044 | P3 | [Belegt] | Listen / Zähler | Monat, Wochenzeile; `src/main.js` `tagZustand` | Heute ohne Eintrag zählt schon am Morgen als «offen». | Entscheid (Challenge-Frage 5). | Klein |
+| FC-045 | P2 | [Belegt] | Daten / Kaskade | Abrechnung prüfen, «Jahr leeren»; `src/main.js` `renderMonat`, `renderParam` (`#rst`) | Abs.Entsch. Ferien liegt in den Parametern; «Jahr leeren» lässt ihn stehen, Brutto enthält ihn weiter. | «Jahr leeren» entfernt ihn auch (oder der Text sagt, dass er bleibt). | Klein |
+| FC-046 | P1 | [Belegt] | Daten / Kaskade | Einstellungen › Parameter zurücksetzen; `src/main.js` `renderParam` (`#pres`), `src/rechnen.js` `paramsFuer` | Zurücksetzen eines Jahres ändert still spätere Jahre, die Werte erben (Beispiel: Tagessoll 2027 wird 0.00 h). | Entscheid (Challenge-Frage 3): Folgejahre im Text nennen oder geerbte Werte vorher übertragen. | Mittel |
+| FC-047 | P2 | [Wahrscheinlich] | Daten / Eingabe | Lohnparameter › Ferien; `src/main.js` `renderParam`, `ferienHtml` | In einem Jahr mit abweichendem Anspruch wirkt «Ferientage pro Jahr» nicht, wird aber als gültig gespeichert. | Feld zeigt und ändert den Anspruch des Jahres, oder ist gesperrt. | Klein |
+| FC-048 | P1 | [Belegt] | Daten / Eingabe | Tagesauswahl › Andere Zeit; `src/main.js` `parseZeit`, `autoFormat` | Getippt «143» zeigt «14:3», gespeichert wird 01:43. Anzeige und Speicherung widersprechen sich. | Anzeige und Lesart gleich, oder «14:3» als unvollständig ablehnen. | Klein |
+| FC-049 | P2 | [Belegt] | Daten / Eingabe | Lohnparameter; `src/parameter.js` `leseParameter` | Keine Obergrenzen (z. B. Pause 8 h, Wochenstunden 4625, Pensum 0.8 statt 80). | Einfache Grenzen je Feld. | Klein |
+| FC-050 | P2 | [Belegt] | Daten / Import | Import-Dialog; `src/main.js` `#imp` (bekannt: D11) | Datei ohne Tage meldet «Neu: 0 Tageseinträge», die Tage bleiben aber. | «Tage bleiben unverändert.» | Klein |
+| FC-051 | P1 | [Belegt] | Daten / Import / Absturz | Import, Start; `src/main.js` `#imp`, Startablauf, `src/rechnen.js` `hhmm` (bekannt: D12, alt P3) | Ein falsch geformter Tag im Import macht die App bei jedem Start leer, auf beiden Handys, ohne Weg zum Zurückholen in der App. Wirkung wie P0, aber nur mit fremder oder bearbeiteter Datei, darum P1. | Formprüfung vor dem Überschreiben; `hhmm` robust. | Mittel |
+| FC-052 | P3 | [Belegt] | Daten / Import | Start, Import; `src/main.js` `pruneAlt` (bekannt: D10) | Alte Tage vor `datenAb` kommen über Import oder Firestore zurück, ohne Folgen für Zahlen. | So lassen oder auch in Firebase bereinigen. | Klein |
+| FC-053 | P2 | [Belegt] | Wording / Zeitraum | Monat › Kachel Zeitsaldo; `src/main.js` `kachelSaldo` | Unter «Zeitsaldo» steht einmal der Saldo bis heute, einmal der ganze Monat, ohne Unterschied. | Zeitraum erkennbar ohne neue Zeile (Challenge-Frage 1, wegen T4). | Klein |
+| FC-054 | P2 | [Belegt] | Wording / Plan vs. Ist | Monat › Arbeitszeit in Plan-Monaten; `src/main.js` `zeitKarte` | Karte nennt Planwerte «Zeitsaldo Monat» und «Zeitkonto». | «Zeitsaldo Plan», «Zeitkonto Plan». | Klein |
+| FC-055 | P3 | [Belegt] | Wording | Monat › Arbeitszeit; `src/main.js` `zeitKarte` | Herleitung Feiertage als nackte Zahl. | «2 × 7.40 h». | Klein |
+| FC-056 | P2 | [Belegt] | Wording / Bedeutung | Jahr › Hochrechnung; `src/main.js` `renderJahr` | «davon Zuschläge» enthält nur erfasste Zuschläge. | «davon Zuschläge (erfasst)». | Klein |
+| FC-057 | P3 | [Belegt] | Wording / Fehlertext | Anmeldung; `src/main.js` `initLogin` | «Für die erste Anmeldung braucht es Internet», gilt für jede. | «Für die Anmeldung braucht es Internet.» | Klein |
+| FC-058 | P2 | [Belegt] | Wording / Fehlertext | Kurzmeldung Nur-Lesen; `src/main.js` `applyReadOnly` | «Nur Lesezugriff» sagt nicht, dass die letzte Änderung nicht gespeichert wurde. | Siehe Pflicht-Output 4. | Klein |
+| FC-059 | P1 | [Belegt] | Wording / destruktiv | Einstellungen › Sicherung zurückholen; `src/main.js` `zurueckholen` | Dialog nennt nicht, dass beide Handys überschrieben werden; normaler statt roter Knopf. | Umfang nennen, roter Knopf wie beim Import. | Klein |
+| FC-060 | P2 | [Belegt] | Wording / Terminologie | Sicherung; `src/main.js` `zurueckholen`, `#bkr` | «zurückholen» und «wiederherstellen» gemischt. | Überall «zurückholen». | Klein |
+| FC-061 | P2 | [Belegt] | Wording / Terminologie | Tipp auf ●; `src/main.js` `SYNCTEXT` | «lokal gesichert» klingt nach Sicherung. | «Noch nicht übertragen, auf diesem Handy gespeichert.» | Klein |
+| FC-062 | P3 | [Belegt] | Wording / Plural | Import-Dialog; `src/main.js` `#imp` | «1 Tageseinträge». | «1 Tageseintrag». | Klein |
+| FC-063 | P2 | [Belegt] | Wording / Terminologie | Lohnparameter; `src/main.js` `renderParam` | «Teilzeitfaktor» im Block «Lohn und Pensum». | «Pensum». | Klein |
+| FC-064 | P2 | [Belegt] | Wording / Terminologie | Lohnparameter; `src/main.js` `renderParam` | «Monat 13. Lohn» gegenüber «13. Monatslohn». | «13. Monatslohn im Monat». | Klein |
+| FC-065 | P2 | [Belegt] | Wording / Terminologie | Parameter, Lohnberechnung, Abgleich; `src/main.js` | Sonn- und Feiertagszuschlag heisst meist nur «Sonntag». | Entscheid (Challenge-Frage 4): Wort der Abrechnung. | Klein |
+| FC-066 | P2 | [Belegt] | Wording / Einheit | Lohnparameter › PK; `src/main.js` `renderParam` | «Eintrittsschwelle» ohne Hinweis auf Jahreslohn. | «Eintrittsschwelle (Jahreslohn)». | Klein |
+| FC-067 | P3 | [Belegt] | Wording / Lokalisierung | `index.html` | `lang="de"` statt de-CH. | `lang="de-CH"`. | Klein |
+| FC-068 | P1 | [Belegt] | Wording / destruktiv | Einstellungen › Jahr leeren; `src/main.js` `#rst` (bekannt: C1, alt P0) | Text nennt nur «Einträge», gelöscht werden auch Abrechnungswerte. Von P0 auf P1, weil vorher gesichert wird (Grenze siehe FC-005). | Text nennt Schichten, Absenzen und Abrechnungswerte. | Klein |
+| FC-069 | P2 | [Belegt] | Wording / Terminologie | Abgleich, Lohnberechnung; `src/main.js` (bekannt: C2) | «Abs.Entsch. Ferien» in drei Schreibweisen. | Eine Schreibweise (Challenge-Frage 4). | Klein |
+| FC-070 | P2 | [Belegt] | Wording / Terminologie | Tagesauswahl, Tageszeile; `src/main.js` `ARTNAME` (bekannt: C3) | Knopf «Krank», Zeile «Krankheit». | «Krank» in Zeile und Kurzmeldung. | Klein |
+| FC-071 | P2 | [Belegt] | Wording / Terminologie | Monat; `src/main.js` `tagZeichnen`, `renderNaechste` (bekannt: C4) | «Schicht», «Einsatz», «Eintrag» gemischt; Pille «Eintragen» trägt nichts ein. | «Nächste Schichten», Pille «Schicht», «Tag leeren». | Klein |
+| FC-072 | P2 | [Belegt] | Wording / Terminologie | Monat, Wochenzeile; `src/main.js` `updateMonat` (bekannt: C5, alt P1) | «1 prüfen» gegenüber «Ende fehlt» in der Zeile. Reine Wortwahl, darum P2. | «1 Fehler». | Klein |
+| FC-073 | P2 | [Belegt] | Wording / Datum | Kachel Netto; `src/main.js` `kachelNetto` (bekannt: C6) | «25.: … · 10.: …» ohne Monat. | «25.12. … · 10.1. …». | Klein |
+| FC-074 | P2 | [Belegt] | Wording / Datum | Ganze App; `src/main.js` (bekannt: C7) | Datumsformate gemischt («5.01.», «05.01.2027»). | «5.1.» bzw. «5.1.2027, 14:05». | Klein |
+| FC-075 | P1 | [Belegt] | Semantik / Vorzeichen | Ganze App; `src/main.js` `chf` (bekannt: C8) | Negative Beträge mit Bindestrich statt «−» (Regel `CLAUDE.md`). | Wie `std()`: echtes Minus. | Klein |
+| FC-076 | P3 | [Belegt] | Wording / Satzzeichen | Meldungen; `src/main.js` (bekannt: C9) | «—» und «–» gemischt. | Punkt statt Strich. | Klein |
+| FC-077 | P3 | [Belegt] | Wording / Fehlertext | Import-Meldung; `src/main.js` `#imp` (bekannt: C10) | «kein gültiges JSON». | «Der Text ist keine Pesito-Sicherung.» | Klein |
+| FC-078 | P2 | [Belegt] | Wording / Fehlertext | Anmeldung; `src/main.js` `initLogin` (bekannt: C11) | Jeder Fehler = «E-Mail oder Passwort stimmt nicht», auch bei zu vielen Versuchen. | Eigener Text für zu viele Versuche. | Klein |
+| FC-079 | P2 | [Belegt] | Wording / destruktiv | Parameter zurücksetzen; `src/main.js` `#pres` (bekannt: C12) | «Werte des Vorjahres» auch im ersten Jahr; Folgejahre nicht erwähnt. | Erstes Jahr «Grundwerte»; Folgejahre je nach FC-046. | Klein |
+| FC-080 | P2 | [Belegt] | Wording / Regel | Lohnparameter › Zuschläge; `src/main.js`, `src/rechnen.js` `splitStunden` (bekannt: C13) | «Abend 20–23 Uhr», gilt aber nur bei Ende nach 21:30. | «Abend 20–23 Uhr (Ende nach 21:30)». | Klein |
+| FC-081 | P3 | [Belegt] | Wording / Format | Prozente; `src/main.js` `pct` (bekannt: C14) | «80.00%» ohne Abstand. | Entscheid (Challenge-Frage 5). | Klein |
+
+Zusammenfassung: P0 = 2 (FC-001, FC-002), P1 = 19, P2 = 43, P3 = 17; zusammen 81.
+
+### Pflicht-Output 4: Terminologie- und Wording-Korrekturtabelle
+
+Nur Deutsch (de-CH), keine weiteren Sprachen. Alle Beispielwerte erfunden. Kein Vorschlag fügt eine neue Hinweiszeile hinzu.
+
+| ID | Wo (Screen & Datei/Key) | Aktuelles Wording | Problem / Abweichung zum Code | Exakter Textvorschlag (DE) |
+|---|---|---|---|---|
+| FC-025 | Jahr, Kachel Netto (`renderJahr`) | «Netto bis Juli» | Summe enthält nur Monate mit Einträgen | Nach Entscheid: Summe bis heute und Titel «Netto bis Dezember» bzw. «Netto 2027»; bleibt die Summe, «Netto gezählte Monate» |
+| FC-029 | Jahr, Ferien (`ferienHtml`) | «Bezogen» | Zählt auch künftige Ferien | «Eingetragen 12 von 25 Tagen», oder zwei Zeilen «Bezogen» und «Geplant» |
+| FC-036 | Monat und Hochrechnung, historische Monate | «Sozialabzüge» | Enthält alle übrigen Abzüge | «Übrige Abzüge» |
+| FC-043 | Abrechnung prüfen, Spalte Differenz (`renderMonat`) | nur Vorlesetext «Differenz» | Richtung Abrechnung − App nicht sichtbar | sichtbarer Spaltenkopf «Abr. − App» |
+| FC-050 | Import-Bestätigung (`#imp`) | «Neu: 0 Tageseinträge» | Tage bleiben unverändert | «Tage bleiben unverändert.» |
+| FC-053 | Kachel Zeitsaldo (`kachelSaldo`) | «Konto +12.50 h» | Zeitraum (bis heute / ganzer Monat) nicht sichtbar | im laufenden, unvollständigen Monat «bis heute · Konto +12.50 h», sonst unverändert |
+| FC-054 | Karte Arbeitszeit, Plan-Monat (`zeitKarte`) | «Zeitsaldo Monat», «Zeitkonto» | Planwerte wie Ist benannt | «Zeitsaldo Plan», «Zeitkonto Plan» |
+| FC-055 | Karte Arbeitszeit, Herleitung (`zeitKarte`) | «2» | Zahl ohne Einheit | «2 × 7.40 h» |
+| FC-056 | Jahr, Hochrechnung (`renderJahr`) | «davon Zuschläge» | Nur erfasste Zuschläge | «davon Zuschläge (erfasst)» |
+| FC-057 | Anmeldung (`initLogin`) | «Keine Verbindung. Für die erste Anmeldung braucht es Internet.» | Gilt für jede Anmeldung | «Keine Verbindung. Für die Anmeldung braucht es Internet.» |
+| FC-058 | Kurzmeldung (`applyReadOnly`) | «Nur Lesezugriff» | Sagt nicht, was mit der Änderung passiert | «Nur Lesen: Die letzte Änderung wurde nicht gespeichert.»; nach Behebung von FC-004 und FC-014 «Nur Lesen: Änderungen werden nicht gespeichert.» |
+| FC-059 | Dialog Sicherung zurückholen (`zurueckholen`) | «Stand vom … wiederherstellen …» | Nennt nicht beide Handys, Knopf nicht rot | «Stand vom 30.12.2026, 14:05 (vor dem Import) zurückholen. Überschreibt die Daten auf beiden Handys.\n\nDer aktuelle Stand wird vorher gesichert.», Knopf «Zurückholen» rot |
+| FC-060 | Sicherung (`zurueckholen`, `#bkr`) | «wiederherstellen», «Stand wiederhergestellt.», «vor dem Wiederherstellen» | Zwei Wörter für eine Aktion | «Stand vom … zurückholen.», «Sicherung zurückgeholt.», «vor dem Zurückholen» |
+| FC-061 | Tipp auf ● (`SYNCTEXT`) | «Nicht synchronisiert – lokal gesichert.» | «gesichert» verwechselbar mit der Sicherung, Fachwort | «Noch nicht übertragen, auf diesem Handy gespeichert.» |
+| FC-062 | Import-Bestätigung (`#imp`) | «1 Tageseinträge» | Plural | «1 Tageseintrag», sonst «n Tageseinträge» |
+| FC-063 | Lohnparameter (`renderParam`, Key `pensum`) | «Teilzeitfaktor» | Block und Doku sagen «Pensum» | «Pensum» |
+| FC-064 | Lohnparameter (Key `dreizehnterMonat`) | «Monat 13. Lohn» | Posten heisst sonst «13. Monatslohn» | «13. Monatslohn im Monat» |
+| FC-065 | Parameter, Lohnberechnung, Abgleich (Key `zSonntag`, `soft`) | «Sonn- und Feiertag», «Sonntag», «Ansatz Sonntag», «Sonntagsstunden» | Gerechnet werden Sonn- und Feiertage | Lohnberechnung «Sonn-/Feiertag», Parameter «Ansatz Sonn-/Feiertag»; im Abgleich das Wort der Coop-Abrechnung (Challenge-Frage 4) |
+| FC-066 | Lohnparameter (Key `pkSchwelle`) | «Eintrittsschwelle» | Vergleich mit Jahreslohn | «Eintrittsschwelle (Jahreslohn)» |
+| FC-067 | `index.html` | `lang="de"` | Zielregion de-CH | `lang="de-CH"` |
+| FC-068 | Dialog Jahr leeren (`#rst`) | «Alle Einträge für 2027 löschen, auch auf dem anderen Handy.» | Löscht auch Abrechnungswerte | «Alle Schichten, Absenzen und Abrechnungswerte für 2027 löschen, auch auf dem anderen Handy.\n\nDer Stand wird vorher gesichert.»; bleibt Abs.Entsch. stehen (FC-045), zusätzlich «Abs.Entsch. Ferien bleibt.» |
+| FC-069 | Abgleich, Lohnberechnung (Key `fent`) | «Abs.Entsch. Ferien», «Abs.Entsch. Ferien / Feiertage», «Abs.Entsch. Ferien/Feiertage» | Drei Schreibweisen | überall «Abs.Entsch. Ferien/Feiertage» (oder Wort der Abrechnung, Challenge-Frage 4) |
+| FC-070 | Tageszeile, Kurzmeldung (`ARTNAME.krankheit`) | «Krankheit» | Knopf heisst «Krank» | «Krank»; in «Jahr» bleibt «Krankheit» als Sammelbegriff |
+| FC-071 | Monat (`renderNaechste`, Pille, Tagesauswahl) | «Nächste Einsätze», «Eintragen», «Eintrag löschen» | Drei Wörter für dieselbe Sache; Pille trägt nichts ein | «Nächste Schichten», Pille «Schicht», «Tag leeren» |
+| FC-072 | Wochenzeile (`updateMonat`) | «1 prüfen» | Zeile sagt «Ende fehlt» usw. | «1 Fehler» / «2 Fehler» |
+| FC-073 | Kachel Netto (`kachelNetto`) | «25.: 3'100.00 · 10.: 40.70» | Monat fehlt, 10. ist im Folgemonat | «25.12. 3'100.00 · 10.1. 40.70» |
+| FC-074 | Ganze App (`tagKlick`, `bkDatum`, `renderNaechste`) | «5.01.», «05.01.2027, 14:05», «Ende Nov» | Gemischte Formate | «5.1.», mit Jahr «5.1.2027, 14:05» |
+| FC-075 | Ganze App (`chf`) | «-12.60» | Bindestrich statt Minus | «−12.60» |
+| FC-076 | Meldungen (`updateMonat`, `renderParam`) | «Vor dem Anstellungsbeginn — dieser Monat wird nicht gerechnet.», «Import erfolgreich — …», «Jahr geleert — …» | Geviertstrich und Halbgeviertstrich gemischt | «Vor dem Anstellungsbeginn. Dieser Monat wird nicht gerechnet.», «Import erfolgreich. Stand vom … gesichert.», «Jahr geleert. Stand vom … gesichert.» |
+| FC-077 | Import-Meldung (`#imp`) | «Import fehlgeschlagen: kein gültiges JSON.» | Fachwort | «Import fehlgeschlagen: Der Text ist keine Pesito-Sicherung.» |
+| FC-078 | Anmeldung (`initLogin`) | «Anmeldung fehlgeschlagen. E-Mail oder Passwort stimmt nicht.» | Auch bei Sperre nach vielen Versuchen | `auth/too-many-requests`: «Zu viele Versuche. Bitte später nochmals versuchen.»; falsches Passwort wie heute; übrige «Anmeldung fehlgeschlagen.» |
+| FC-079 | Dialog Parameter zurücksetzen (`#pres`) | «Eigene Werte für 2026 entfernen. Das Jahr übernimmt wieder die Werte des Vorjahres.» | Im ersten Jahr gibt es kein Vorjahr; Folgejahre ändern mit | erstes Jahr «… Das Jahr übernimmt wieder die Grundwerte.»; je nach Entscheid zu FC-046 «Folgejahre ohne eigene Werte ändern sich mit.» |
+| FC-080 | Lohnparameter (Key `zAbend`) | «Abend 20–23 Uhr» | Gilt nur bei Ende nach 21:30 | «Abend 20–23 Uhr (Ende nach 21:30)» |
+| FC-081 | Prozente (`pct`) | «80.00%» | Ohne Abstand, Felder mit Abstand | Nach Entscheid «80.00 %» mit schmalem, festem Leerzeichen oder so lassen |
+
+### Pflicht-Output 5: Produkt- und Logik-Challenge-Fragen (noch kein Code)
+
+1. **Geplant oder schon geschehen? (FC-025, FC-029, FC-053)** Wenn ihr künftige Schichten oder Ferien eintragt: Sollen «Netto bis …» im Jahr, «Bezogen» bei den Ferien und die Kachel «Zeitsaldo» nur zählen, was schon war (bis heute), und das Geplante getrennt oder gar nicht zeigen? Heute mischen alle drei Stellen Geplantes und Geschehenes je anders.
+2. **Wie lange soll eine Sicherung halten? (FC-005, Backlog Nr. 9)** Heute ersetzt schon die nächste Änderung eines Lohnparameters die Sicherung vor einem Import oder einem geleerten Jahr. Reicht es, wenn diese «grosse» Sicherung nur von einer neuen grossen Aktion ersetzt wird (klein), oder wollt ihr doch mehrere Sicherungen (Backlog Nr. 9, mittel)?
+3. **Parameter eines Jahres zurücksetzen (FC-046, FC-079)** Erbt 2027 Werte von 2026 und ihr setzt 2026 zurück, ändert sich 2027 heute still mit (bis Tagessoll 0). Soll die App die geerbten Werte vorher in 2027 übernehmen, oder genügt ein Satz im Bestätigungstext?
+4. **Was steht auf der Coop-Abrechnung? (FC-035, FC-065, FC-069)** Bitte bei der nächsten Abrechnung nachsehen: Wie heissen dort die Posten für Sonntagsstunden und für die Ferien-/Feiertagsentschädigung (dieses Wort übernimmt die App dann überall)? Und falls ihr je einen unbezahlten Tag hattet: Hat Coop dafür Lohn abgezogen? Heute senkt «Unbezahlt» nur die Sollzeit.
+5. **Drei kleine Anzeige-Entscheide (FC-043, FC-044, FC-081)** (a) Soll die Differenz in «Abrechnung prüfen» als «Abrechnung minus App» bleiben (mit sichtbarem Spaltenkopf) oder umgekehrt? (b) Soll der heutige Tag ohne Eintrag schon am Morgen als «offen» zählen oder erst ab morgen? (c) Prozent als «80.00%» lassen oder «80.00 %»?
+
+### ID-Prüfung (Skript)
+
+Geprüft am 30.12.2026 mit dem Python-Skript unten (lief aus `/tmp`, nicht im Repo): alle fett gesetzten Fund-IDs im Anhang gegen die Zeilen von Pflicht-Output 3 und die Liste «Explizit entkräftet». `FC-082` im Anhang ist nur der Hinweis «Nächste Fund-ID» am Schluss von Pass 3, kein Fund.
+
+```python
+import re, sys, collections
+t = open(sys.argv[1], encoding='utf-8').read()
+anh = t[t.index('## Anhang: Rohfunde Pass 0–3'):]
+bl = t[t.index('### Pflicht-Output 3'):t.index('### Pflicht-Output 4')]
+ent = t[t.index('**Explizit entkräftet'):t.index('**Blinde Flecken**')]
+roh = sorted(set(re.findall(r'\*\*(FC-\d{3})\*\*', anh)))
+alle_anh = sorted(set(re.findall(r'FC-\d{3}', anh)))
+rows = re.findall(r'^\| (FC-\d{3}) \| (P[0-3]) \|', bl, re.M)
+bl_ids = [r[0] for r in rows]
+print('Rohfunde im Anhang (fett gesetzte Fund-IDs):', len(roh), roh[0], 'bis', roh[-1])
+soll = ['FC-%03d' % i for i in range(1, 82)]
+print('Lücken in der Spanne FC-001..FC-081:', [i for i in soll if i not in roh] or 'keine')
+print('IDs im Anhang ausserhalb der Spanne:', [i for i in alle_anh if i not in soll] or 'keine')
+print('Zeilen im Backlog:', len(bl_ids), '| doppelt:', [k for k,v in collections.Counter(bl_ids).items() if v>1] or 'keine')
+print('Unter «Explizit entkräftet» als eigene Fund-ID geführt: 0 (E1–E33 sind geprüfte Stellen ohne Fund-ID)')
+fehlt = [i for i in roh if i not in bl_ids]
+print('Fehlend (weder Backlog noch entkräftet):', fehlt or 'keine')
+print('Im Backlog, aber nicht im Anhang:', [i for i in bl_ids if i not in roh] or 'keine')
+c = collections.Counter(r[1] for r in rows)
+print('Prio:', ', '.join(f'{p} = {c.get(p,0)}' for p in ['P0','P1','P2','P3']))
+```
+
+Ausgabe:
+
+```text
+Rohfunde im Anhang (fett gesetzte Fund-IDs): 81 FC-001 bis FC-081
+Lücken in der Spanne FC-001..FC-081: keine
+IDs im Anhang ausserhalb der Spanne: ['FC-082']
+Zeilen im Backlog: 81 | doppelt: keine
+Unter «Explizit entkräftet» als eigene Fund-ID geführt: 0 (E1–E33 sind geprüfte Stellen ohne Fund-ID)
+Fehlend (weder Backlog noch entkräftet): keine
+Im Backlog, aber nicht im Anhang: keine
+Prio: P0 = 2, P1 = 19, P2 = 43, P3 = 17
+```
+
+---
+
+## Anhang: Rohfunde Pass 0–3
+
+Wortlaut von Pass 0 bis Pass 3 unverändert.
 
 ## Pass 0
 
