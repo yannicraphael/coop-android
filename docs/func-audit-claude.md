@@ -1,7 +1,7 @@
 # Funktions-Audit Pesito – Claude (2027-q1)
 
 Playbook: `docs/vorlagen/functional-audit-playbook.md` (v4.1). Branch `audit/func-2027-q1`, abgezweigt von `origin/main` @ `4b9c8d9` am 30.12.2026.
-Stand: **Pass 0 und Pass 1 erledigt, Steckbrief am 30.12.2026 bestätigt.** Nächster Schritt: Pass 2A. Nächste Fund-ID: `FC-022`.
+Stand: **Pass 0, Pass 1 und Pass 2A erledigt, Steckbrief am 30.12.2026 bestätigt.** Nächster Schritt: Pass 2B. Nächste Fund-ID: `FC-041`.
 
 <!-- START STECKBRIEF FÜR GEMINI -->
 ## Domänen-Steckbrief Pesito (bestätigt von Yannic am 30.12.2026)
@@ -296,3 +296,163 @@ Funde mit «bekannt: …» stehen schon in `docs/backlog.md` Abschnitt D und wur
 17 Code-Dateien: `index.html`, `src/main.js`, `src/firebase.js`, `src/sync.js`, `src/zurueck.js`, `src/wochen.js`, `src/tage.js`, `src/sicherung.js`, `src/parameter.js`, `src/betrag.js`, `src/rechnen.js` (Laden, Parameter, `monatsDaten`-Zweige `leer`/`historisch`), `src/style.css` (Fenster, Kurzmeldung, Anmeldung, Tageszeile), `firebase/firestore.rules`, `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/java/ch/payday/app/MainActivity.java`, `capacitor.config.json`, `test/sicherung.test.js`. Dazu als Soll: `CLAUDE.md`, `docs/entscheidungen.md`, `docs/ui-standards.md`, `docs/backlog.md`.
 
 Ergebnis Pass 1: **21 Funde, FC-001 bis FC-021** (8 neu, 13 bekannt und neu geprüft). Fragen an Yannic: keine; FC-005 braucht später einen Entscheid zusammen mit Backlog Nr. 9. Nächste Fund-ID: `FC-022`.
+
+---
+
+## Pass 2A: Zahlen-Konsistenz, Arithmetik, Clamping, 4-Fälle-Stresstest und Formel-Spiegel
+
+Stand 30.12.2026, Agent claude, Branch `audit/func-2027-q1`. Kein App-Code geändert. `npm test`: 9 Dateien, 96 Tests grün.
+Vorgehen: Jede Kennzahl aus dem Steckbrief von der Formel in `src/rechnen.js` bis zur Anzeige in `src/main.js` verfolgt (Kacheln, Lohnberechnung, Arbeitszeit, Wochensumme, Tagesfenster, Jahr-Tabelle, Hochrechnung, Ferien, Abgleich). Alle Rechenbeispiele mit **erfundenen Werten** (Vollzeit 5'000.00, Pensum 80 %, Wochenstunden 46.25, Tagessoll 7.40 h, Sätze wie in `test/rechnen.test.js`), gerechnet mit Node-Skripten in `/tmp`, die `src/rechnen.js` direkt laden. Ein `AUTO-FUNC-PRESCAN` liegt nicht vor; `Math.min`/`Math.max`/`Math.round`/`toFixed`/`toLocaleString` per Suche vollständig geprüft.
+Belegte Rechenregeln (Tagessoll, Nacht-Zeitgutschrift pro Schicht, 13. Monatslohn im November, Zuschlag-Ansätze auf dem Vollzeitlohn, Brutto auf 5 Rappen, Vorauszahlung ohne Zuschläge ab dem 16., Pause 0.50 h) gelten als Soll und werden nicht in Frage gestellt.
+
+### 2A.1 Neue Funde
+
+**FC-022** · [Belegt] · Zahlen / Rundung · `src/rechnen.js` `r5`, `r2` (verwendet in `monatsDaten` für Sozialabzüge, Quellensteuer, Zuschläge, Brutto; in `satzAbend`/`satzNacht`/`satzSonntag`)
+- Zitat: `export const r5 = x => Math.round(x * 20) / 20;`
+- Zitat: `export const r2 = x => Math.round(x * 100) / 100;`
+- Heute: Beide runden mit Gleitkommazahlen ohne Ausgleich. Liegt ein Betrag genau auf der Mitte (z. B. 170.925 oder 8.075), ist er im Rechner oft minimal kleiner gespeichert und wird **ab-** statt aufgerundet. Skript mit erfundenen Werten, alle Bruttolöhne 3'000.00–10'000.00 in 5-Rappen-Schritten: AHV 5.30 % → 15 Fälle (z. B. Brutto 3'225.00: App 170.90 statt 170.95), ALV 1.10 % → 37 Fälle (Brutto 3'075.00: 33.80 statt 33.85), NBU 1.07 % → 3 Fälle; KTG und zwei geprüfte Quellensteuersätze: 0. Bei den Ansätzen (`r2`): Stundenansatz 16.15 × 50 % = 8.075 → App 8.07 statt 8.08 (107 von 4'500 geprüften Ansätzen beim Sonntag, 52 bei der Nacht). Dasselbe bei der Nacht-Zeitgutschrift (`Math.round(t.nachtStd * 60 * (P.zNachtZeit || 0))`, Skript über alle Nachtanteile 1–60 Minuten): 5 Minuten Nacht (Beginn 05:55 oder Ende 23:05) ergeben 0 statt 1 Minute, 35 Minuten (Beginn 05:25 oder Ende 23:35) 3 statt 4 Minuten; 15, 25, 45 und 55 Minuten runden richtig auf. Die echten Abrechnungen und Journale stimmten bisher, weil kein Halbwert getroffen wurde; es kann aber in einem einzelnen Monat 5 Rappen (bzw. beim Ansatz jeden Monat 1 Rappen pro Stunde) Abweichung geben. Dass Coop bei Halbwerten aufrundet, ist [Wahrscheinlich] (kaufmännische Rundung), nicht belegt.
+- Soll: Rundung auf exakte Rappen, z. B. erst auf ganze Zehntelrappen runden (`Math.round(x * 1000) / 1000`) und danach auf 5 Rappen bzw. Rappen; mit Test für die Halbwerte oben (auch 5 und 35 Minuten Nacht).
+
+**FC-023** · [Wahrscheinlich] · Zahlen / Kappung · `src/rechnen.js` `steuersatz`, `TARIFE`
+- Zitat: `const i = Math.min(T.length - 1, Math.ceil((brutto - 1650) / 50));`
+- Heute: Die Tabellen haben 168 Stufen bis 10'000.00 Brutto. Darüber bleibt der Satz still auf der letzten Stufe (2026: 16.59 %, 2027: 16.45 %). Fall C mit erfundenem Monatslohn 7'000.00: November mit 13. Monatslohn = Brutto 14'000.00, gerechnet mit 16.59 %. Die Berner Tabellen gehen über 10'000 hinaus und steigen weiter [Wahrscheinlich]; ob ein echter Monat (vor allem der November) über 10'000 kommt, ist hier nicht beurteilbar (persönliche Werte nicht im Repo).
+- Soll: Tabelle über den höchsten möglichen Monatsbrutto (November) hinaus erfassen oder bei Überschreitung sichtbar warnen statt still zu deckeln.
+
+**FC-024** · [Belegt] · Zahlen / Periodenlogik · `src/rechnen.js` `vollstaendig`, `src/main.js` `tagZustand`, `renderJahr` (`kmi`)
+- Zitat: `if ((e.t || 'arbeit') === 'arbeit' && !(e.v && e.b)) return false;`
+- Zitat: `if (t.feiertag) return {art: 'leer', ruhig: true, text: t.feiertag, std: gutschrift(t)};`
+- Heute: Die Tageszeile behandelt einen Feiertag ohne Eintrag als erledigt (nicht «offen», kein Knopf «Frei»). `vollstaendig()` verlangt dagegen für jeden Tag einen Eintrag (Zeile davor: `if (!e) return false;`). Ein Monat mit Feiertag wird darum nie «vollständig», solange man den Feiertag nicht von Hand auf «Frei» setzt. Skript, Dezember 2026, alle Tage erfasst ausser 25./26.: `vollstaendig` = false, Kachel «bis heute» +17.90 h; mit «Frei» an beiden Feiertagen: true, «Monatsende» +18.40 h. Folge: Im laufenden Monat springt die Kachel nicht auf «Monatsende», und in «Jahr» rückt Kachel Zeitkonto («Ende …») und die Spalte Zeitsaldo nicht auf diesen Monat vor.
+- Soll: Ein Feiertag ohne Eintrag zählt für `vollstaendig` wie ein erfasster Tag (gleiche Regel wie in der Tageszeile).
+
+**FC-025** · [Belegt] · Zahlen / seitenübergreifend · `src/main.js` `renderJahr` (Kachel Netto), `src/rechnen.js` `jahresDaten`, `zaehltMonat`, `hatEintraege`
+- Zitat: `for (let i = 0; i < 12; i++) if (zaehltMonat(Y, i)) bis = i;`
+- Zitat: `const bis = m.filter((x,i) => zaehltMonat(jahr, i));`
+- Heute: Die Kachel heisst «Netto bis <letzter gezählter Monat>», summiert aber nur die gezählten Monate. Ein künftiger Monat zählt, sobald er einen Eintrag hat, der nicht «Frei» ist, also auch geplante **Ferien**. Skript, Jahr 2027 aus Sicht Dezember 2026: Schicht im Januar, Ferientag im Juli → gezählt werden Januar und Juli, Kachel «Netto bis Juli» = Netto Januar + Netto Juli; Februar bis Juni fehlen. In der Monatstabelle stehen Februar–Juni grau mit «–», Juli mit Betrag. Die Zahl auf der Kachel passt zu keinem Zeitraum.
+- Soll: Entweder alle Monate bis und mit dem genannten Monat summieren oder nur bis heute (laufender Monat) und eine geplante Absenz zieht keinen Monat in die laufende Summe. Entscheid in Pass 4 (Challenge-Frage).
+
+**FC-026** · [Belegt] · Zahlen / Vorzeichen · `src/main.js` `sgn`, `std` (Kachel Zeitsaldo, Arbeitszeit, Jahr-Tabelle, Abgleich Zeitkonto)
+- Zitat: `const sgn = n => (n>0?'+':'') + std(n);`
+- Heute: Das Vorzeichen kommt vom ungerundeten Wert. Saldo, der rechnerisch genau 0 ist, zeigt je nach Rechenrauschen «+0.00 h», «0.00 h» oder «−0.00 h». Skript Februar 2026 (20 Werktage, Soll 148.00 h): 20 Schichten 08:00–15:54 → Saldo 5.7·10⁻¹⁴ → «+0.00 h»; 10 × 08:00–15:57 und 10 × 08:00–15:51 → Saldo −2.8·10⁻¹⁴ → «−0.00 h». Ein Minus bei null ist irreführend (Regel «Abzüge/negative Werte mit Minus»).
+- Soll: Zuerst auf 2 Stellen runden, dann Vorzeichen setzen (0.00 ohne Vorzeichen).
+
+**FC-027** · [Belegt] · Zahlen / Daten · `src/main.js` `renderParam` (Parameterfeld `change`), `src/rechnen.js` `paramsFuer`
+- Zitat: `neu.monatslohn = r5(vz * pe);`
+- Heute: Der Monatslohn wird beim Ändern von Vollzeitlohn oder Teilzeitfaktor einmal ausgerechnet und **im Jahr der Änderung** gespeichert. Ein späteres Jahr mit eigenem Monatslohn, das den Teilzeitfaktor vom Vorjahr erbt, rechnet danach mit zwei Ständen. Skript: 2026 Vollzeit 5'000.00 / 80 %, 2027 eigener Vollzeitlohn 5'200.00 (Monatslohn 4'160.00). Wird danach der Teilzeitfaktor 2026 auf 60 % gesetzt, erbt 2027 60 % (Tagessoll 5.55 h), behält aber Monatslohn 4'160.00 statt 3'120.00. Sollzeit und Lohn 2027 passen nicht mehr zusammen, ohne dass etwas angezeigt wird.
+- Soll: Monatslohn aus den wirksamen Werten des Jahres ableiten (oder beim Ändern alle späteren Jahre mit eigenem Monatslohn nachführen). Berührt das Datenmodell, also Rückfrage vor dem Bau.
+
+**FC-028** · [Nicht beurteilbar] · Zahlen / Regel · `src/rechnen.js` `tagDaten`, `monatsDaten` (`zeitNacht`, `naechte`)
+- Zitat: `const nachtStd = istSoFt ? 0 : sp.nt;`
+- Heute: An Sonn- und Feiertagen setzt `tagDaten` die Nachtstunden auf 0, weil nur der höchste **Geld**zuschlag gilt (GAV Art. 39.1, im Code so begründet). `zeitNacht` (Nacht-Zeitgutschrift, GAV Art. 37.1) und der Zähler `naechte` lesen aber denselben Wert. Folge: Eine Frühschicht 05:00–13:00 am 1.1.2027 (Neujahr) oder am Samstag-Feiertag 26.12.2026 bekommt 0 statt 6 Minuten Zeitgutschrift; eine Sonntagsschicht bis 23:30 0 statt 3 Minuten. Ob Coop die Zeitgutschrift an Sonn- und Feiertagen gibt, ist im Repo nicht belegt (die belegten Journale Sep–Nov 2026 hatten nur den Bettag, einen Sonntag).
+- Soll: Mit dem nächsten Monatsjournal prüfen, das eine Schicht vor 06:00 oder nach 23:00 an einem Sonn- oder Feiertag zeigt (z. B. Dezember 2026/Januar 2027). Gibt Coop die Gutschrift, muss `zeitNacht` die Nachtstunden vor der Sonntagsregel (`sp.nt`) nehmen. Verwandt mit Backlog B «R3» (Samstag-Feiertag 26.12.2026) und F5 (Grenze 24 Nächte).
+
+**FC-029** · [Belegt] · Zahlen / Plan vs. Ist · `src/rechnen.js` `jahresDaten`, `src/main.js` `ferienHtml`
+- Zitat: `ferienTage: sum('ferienTage'), krankTage: sum('krankTage'), krankKT: sum('krankKT')};`
+- Heute: «Bezogen» und «Rest» im Block Ferien zählen alle Ferientage des ganzen Jahres, auch eingetragene künftige. Netto, Zeitsaldo und Zeitkonto im selben Screen zählen dagegen nur bis heute bzw. bis zum letzten gezählten Monat. Wer im Januar Ferien für den Sommer einträgt, sieht sie schon als «Bezogen». Der Rest stimmt als «noch nicht verplant», das Wort «Bezogen» aber nicht.
+- Soll: Entscheid: bezogen und geplant getrennt zeigen (z. B. «Bezogen 3, geplant 10 von 25») oder das Wort an die Zahl anpassen (Wortlaut in Pass 3).
+
+**FC-030** · [Belegt] · Zahlen / Teilbeträge = Total · `src/rechnen.js` `monatsDaten`, `src/main.js` `updateMonat` (Karte Lohnberechnung)
+- Zitat: `const brutto = r5(grundlohn + dreizehn + sonderBetrag + ferienEntsch + zuschlag);`
+- Heute: Grundlohn, 13. Monatslohn und Zuschläge sind schon auf 5 Rappen gerundet, Abs.Entsch. Ferien (`fent`, aus `leseBetrag` auf 2 Stellen) und Sonderposten nicht. Ist ein solcher Wert kein Vielfaches von 5 Rappen, ergeben die Zeilen der Lohnberechnung nicht den Bruttolohn: erfunden 4'000.00 + 123.42 → Zeilensumme 4'123.42, Bruttolohn 4'123.40; Netto und Abgleich weichen dann ebenfalls ab. Ob Coop solche Beträge je mit 1 oder 2 Rappen ausweist, ist nicht beurteilbar.
+- Soll: Brutto als exakte Summe der gezeigten Zeilen (nur die einzelnen Zuschlagsbeträge auf 5 Rappen), oder Abs.Entsch. beim Eintippen auf 5 Rappen runden. Erst mit einer echten Abrechnung ändern (Rechenregel).
+
+**FC-031** · [Belegt] · Zahlen / doppelte Rechenlogik · `src/rechnen.js` `tagDaten`, `src/main.js` `auswahlNachfuehren`
+- Zitat: `const zuschlag = abendStd * satzAbend() + nachtStd * satzNacht() + soFtStd * satzSonntag();`
+- Heute: Das Tagesfenster zeigt neben den Stunden den Zuschlag des Tages ungerundet («+ 14.25»), die Lohnberechnung rechnet pro Kategorie mit der auf 2 Stellen gerundeten Monatssumme der Stunden und rundet den Betrag auf 5 Rappen. Skript: 8 Schichten 14:07–22:52 → je «+ 14.25» (Summe 114.00), Lohnberechnung Abend 113.95. Zwei Rechenwege für denselben Zuschlag.
+- Soll: Hinnehmbar als Richtwert; sonst den Tageswert gleich runden wie die Monatsrechnung oder nur die Stunden zeigen. P3.
+
+**FC-032** · [Belegt] · Zahlen / doppelte Rechenlogik · `src/main.js` `gutschrift`, `tagZustand` gegenüber `src/rechnen.js` `monatsDaten`
+- Zitat: `return (t.typ === 'ferien' || t.typ === 'krankheit') && wd >= 1 && wd <= 5 ? tagStunden() : 0;`
+- Heute: Welche Tage ein Tagessoll gutgeschrieben bekommen, steht zweimal: in `monatsDaten` (Saldo, Kachel, Arbeitszeit) und in `gutschrift`/`tagZustand` (Tageszeile, Wochensumme). `src/main.js` hat keinen Test. Die beiden Stellen laufen heute schon auseinander: «Unbezahlt» in der Tageszeile (FC-037, bekannt D1) und Feiertage vor dem Erfassungsbeginn (FC-020, bekannt D6).
+- Soll: Gutschrift pro Tag nur in `src/rechnen.js` rechnen (z. B. Feld in `tagDaten`) und in Zeile, Woche und Monat dieselbe Zahl verwenden; mit Test.
+
+**FC-033** · [Belegt] · Zahlen / doppelte Rechenlogik · `src/main.js` `ferienHtml`, `renderParam` (Block Ferien)
+- Zitat: `(S.ferienJahr&&S.ferienJahr[String(Y)]!=null)?S.ferienJahr[String(Y)]:P.ferienTage`
+- Heute: Der Ferienanspruch des Jahres wird in «Jahr» (`ferienHtml`, `const anspruchT = (perJahr != null) ? perJahr : P.ferienTage;`) und in den Einstellungen («Anspruch JJJJ») je eigen ausgerechnet. Ergebnis heute gleich, aber die Regel steht zweimal.
+- Soll: eine Funktion `ferienAnspruch(jahr)` in `src/rechnen.js`. P3.
+
+**FC-034** · [Belegt] · Zahlen / Invariante · `src/rechnen.js` `monatsDaten`, `jahreslohn`
+- Zitat: `const dreizehn = ((mi + 1) === P.dreizehnterMonat) ? r5(dreizehnter(jahr)) : 0;`
+- Heute: Der 13. Monatslohn hängt nur an «Monat 13. Lohn», nicht an «Lohnzahlungen». Skript: Lohnzahlungen 12 → November trotzdem mit 13. Monatslohn 4'000.00, während die Pensionskasse mit einem Jahreslohn von 12 Monatslöhnen rechnet. Bei Coop heute ohne Folge (immer 13), aber die beiden Felder können sich widersprechen.
+- Soll: entweder Lohnzahlungen 12 = kein 13. Monatslohn, oder das Feld «Lohnzahlungen» nur für die PK benennen. P3.
+
+**FC-035** · [Wahrscheinlich] · Zahlen / Regel · `src/rechnen.js` `monatsDaten` (`unbezahltWT`, `grundlohn`)
+- Zitat: `const soll = (wtage - unbezahltWT) * tag;`
+- Heute: Ein Tag «Unbezahlt» senkt nur das Soll; der Monatslohn bleibt voll. Skript März 2026: ohne Einträge Brutto 4'000.00, Soll 162.80 h; mit 3 Tagen unbezahlt Brutto 4'000.00, Soll 140.60 h. Rechnerisch wirkt «Unbezahlt» damit wie ein bezahlter freier Tag. Bei Monatslohn zieht der Arbeitgeber unbezahlten Urlaub üblicherweise vom Lohn ab [Wahrscheinlich]; eine Abrechnung mit unbezahltem Tag liegt im Repo nicht vor.
+- Soll: Frage an Yannic (nicht dringend, für Pass 4): Kommt «Unbezahlt» vor, und zeigt die Coop-Abrechnung dann einen Lohnabzug? Erst mit Beleg ändern.
+
+**FC-036** · [Nicht beurteilbar] · Zahlen / Kappung · `src/rechnen.js` `monatsDaten` (Zweig `historisch`), `src/main.js` `updateMonat`, `renderJahr` (Hochrechnung)
+- Zitat: `soz: Math.max(0, hist.b - hist.q - hist.n), steuer: hist.q, netto: hist.n,`
+- Heute: In Monaten aus der Stundenlohn-Zeit sind «Sozialabzüge» der Rest aus Brutto − Quellensteuer − Netto. Darin stecken alle übrigen Abzüge (auch eine allfällige Pensionskasse), und in der Hochrechnung «Jahr» landen sie unter «Sozialabzüge» statt «Pensionskasse». Wäre Netto + Quellensteuer grösser als Brutto (Tippfehler im Import), deckelt `Math.max` still auf 0, und die Zeilen ergeben nicht mehr den Nettolohn. Ob in diesen Monaten PK abgezogen wurde, ist ohne Abrechnung nicht beurteilbar.
+- Soll: Zeile im historischen Monat «Übrige Abzüge» nennen oder PK getrennt erfassen; bei negativem Rest nicht deckeln, sondern sichtbar machen. P3.
+
+### 2A.2 Bekannte Punkte, neu geprüft
+
+**FC-037** · [Belegt] · Zahlen / Semantik · bekannt: D1 · `src/main.js` `tagZustand`
+- Zitat: `const h = t.feiertag || t.typ === 'frei' ? gutschrift(t) : (wd >= 1 && wd <= 5 ? tagStunden() : 0);`
+- Heute: «Unbezahlt» an einem Werktag zeigt in der Zeile das Tagessoll (mit erfundenen Werten 7.40 h), `gutschrift` und `monatsDaten` schreiben 0 gut; die Wochensumme zählt den Tag mit 0. Zeile und Woche widersprechen sich. Bestätigt. Ursache siehe FC-032.
+- Soll: wie Backlog D1.
+
+**FC-038** · [Belegt] · Zahlen / Rundung · bekannt: D4 · `src/main.js` `updateMonat` (Wochensumme)
+- Zitat: `wsum[w].h += t.total + gutschrift(t);`
+- Heute: Die Woche summiert ungerundete Tageswerte, die Zeilen zeigen gerundete. 3 Schichten 08:00–15:50 → je «7.33 h», Woche «22.00 h». Bestätigt.
+- Soll: wie Backlog D4.
+
+**FC-039** · [Belegt] · Zahlen / Plan vs. Ist · bekannt: D5 · `src/rechnen.js` `saldoKachel`
+- Zitat: `if (ym > hym) return hatEintraege(jahr, mi) ? {wert: M.saldo, notiz: 'Plan'} : {wert: null, notiz: ''};`
+- Heute: Ein künftiger Monat mit einer einzigen Schicht (06:00–14:30) zeigt «Plan» −154.80 h, weil das ganze Monatssoll gegen eine Schicht steht. Bestätigt.
+- Soll: wie Backlog D5.
+
+**FC-040** · [Belegt] · Zahlen / Periodengültigkeit · bekannt: D3 · `src/rechnen.js` `paramsFuer`
+- Zitat: `Object.keys(S.jahre || {}).map(Number).filter(y => !isNaN(y) && y <= jahr).sort((a,b) => a-b)`
+- Heute: Parameter gelten pro ganzes Jahr; eine Lohn- oder Pensumänderung im Juni rechnet Januar–Mai rückwirkend neu (Netto, Zeitsaldo, Zeitkonto, Abgleich). Bestätigt; Entscheid zu D3/I1 weiter offen.
+- Soll: wie Backlog D3.
+
+### 2A.3 Geprüft und in Ordnung (Kandidaten für «Explizit entkräftet»)
+- **Division durch 0 / NaN:** Mit den leeren Grundwerten (`DEFAULTS`, Lohn 0, Pensum 0) rechnen Monat, Zeitkonto, Jahr, Stundenansatz und Tagessoll überall 0, nie `NaN` oder `Infinity` (Skript Fall A). Ferienbalken prüft `anspruchT ? … : 0`, Quellensteuersatz im historischen Monat `hist.b ? … : 0`; Wochenstunden, Pensum, Lohnzahlungen können nicht 0 gespeichert werden (`leseParameter`). Die «CHF 0.00»-Anzeige ist FC-018.
+- **Locale-Leak:** Gespeichert und exportiert werden nur JavaScript-Zahlen und ISO-Texte (`JSON.stringify`, `toISOString`, Schlüssel `JJJJ-MM-TT`). `toLocaleString('de-CH')` und `toFixed` nur für die Anzeige. Rücklesen aus Feldern über `leseBetrag` / `leseParameter`, die Apostroph (auch «’»), Leerzeichen und Komma entfernen. Kein Fund.
+- **Pause:** `splitStunden` zieht 0.50 h zuerst von Normal-, dann Abend-, dann Nachtstunden ab und wird nie negativ (Schicht kürzer als die Pause = 0 h). Entspricht dem Soll (Pass 0.6, Backlog D15 bleibt als Prüfung).
+- **Ende vor Beginn / 24:00:** `parseZeit` lässt nur 00:00–23:59 zu, `splitStunden` gibt bei Ende ≤ Beginn 0, die Zeile zeigt «Endzeit zu früh». Entspricht dem Soll (keine Schichten über Mitternacht).
+- **Vorauszahlung + Restzahlung = Netto:** `restNetto = netto - vorNetto` per Konstruktion; Kachel blendet Rest < 0.005 aus. Grenze 15./16.: Schicht am 15. zählt in die Vorauszahlung, am 16. nur in den Rest (Skript Fall D: Rest 0.00 bzw. 10.65).
+- **Netto = Brutto − Sozialabzüge − PK − Quellensteuer:** alle drei Abzüge auf 5 Rappen, Netto exakt; Zeilen der Lohnberechnung ergeben das Netto (ausser FC-030 beim Brutto).
+- **Zahlen-Deckelung beim Ferienbalken:** `Math.min(100, …)` deckelt nur die Balkenbreite; «Bezogen» und «Rest» zeigen den echten Wert, Rest negativ rot und mit «−». In Ordnung.
+- **Weitere `Math.min`/`Math.max`:** `versicherterLohn` (Mindestens zwei Drittel, Regel), `splitStunden` (Zeitfenster), `ANSICHT`-Jahr ≥ `minJahr` (Navigation): kein stilles Abschneiden einer angezeigten Kennzahl.
+- **Abgleich mit der Abrechnung:** Toleranz 0.005; Stunden werden ungerundet mit dem zweistelligen Abrechnungswert verglichen, Differenzen unter einem halben Rappen bzw. 0.005 h zeigen ✓. In Ordnung.
+- **Nacht-Zeitgutschrift pro Schicht:** Rundung auf ganze Minuten geprüft für alle Nachtanteile 1–60 Minuten (früh vor 06:00 und spät nach 23:00). 15, 25, 45, 55 Minuten runden richtig auf; 5 und 35 Minuten nicht (siehe FC-022).
+- **Datum und Perioden:** Alle Tage lokal (`new Date(… + 'T00:00:00')`, `setDate`), keine UTC-Verschiebung; Monatslänge über `new Date(jahr, mi+1, 0)` (Februar, Schaltjahr 2028 korrekt). Kalenderwoche ISO (1.1.2027 = KW 53, Gruppierung im Monat stimmt). Vormonat im Januar = Dezember des Vorjahres. Zeitkonto läuft über den Jahreswechsel (`zeitkonto` Schleife über Jahre). «Nächste Einsätze» über den Jahreswechsel mit den Parametern des Folgejahres (`tagDaten`) und zurückgesetztem `P`. Sommerzeit: N/A, Schichten beginnen frühestens 05:00. Ostern 2026–2030 geprüft (5.4., 28.3., 16.4., 1.4., 21.4.).
+- **Rückgängig (Netto-Zustand):** Eintrag setzen und wieder löschen ergibt exakt den Ausgangswert (Skript Fall D: −154.80 → −162.80 h = leer).
+- **Quellensteuer-Stufen:** `Math.ceil((brutto − 1650) / 50)` mit Brutto auf 5 Rappen: an den Stufengrenzen keine Gleitkomma-Abweichung (Grenzen sind ganze Franken). Stufenzuordnung selbst ist durch echte Abrechnungen belegt.
+- **Konsistenz Netto:** Kachel Monat, Lohnberechnung, Jahr-Tabelle und Hochrechnung nutzen dieselbe `monatsDaten`-Zahl; Kachel «Jahr» siehe FC-025.
+- **Konsistenz Zeitsaldo/Zeitkonto:** Kachel, Karte Arbeitszeit und Abgleich nutzen `saldoKachel`, `zeitkonto`, `kontoBis`; die bewusste Abweichung «bis heute» im laufenden Monat ist entschieden (16.12.2026). Abgleich im laufenden Monat ist FC-019 (bekannt D2).
+- Nicht in Pass 2A: Bindestrich statt «−» bei negativen Beträgen (`chf`, bekannt C8) und Wortlaut «Bezogen» folgen in Pass 2B/3.
+
+### 2A.4 Seitenübergreifender Zahlen-Abgleich
+
+| Kennzahl | Stellen | Rechenweg | Ergebnis |
+|---|---|---|---|
+| Netto Monat | Kachel Monat, Lohnberechnung, Jahr-Tabelle, Abgleich | `monatsDaten().netto` überall | gleich |
+| Netto Jahr | Kachel Jahr, Hochrechnung | `jahresDaten().netto` (gezählte Monate) bzw. `nettoVoll` (alle 12) | Kachel mit Lücken: FC-025 |
+| Brutto | Lohnberechnung, Abgleich, Hochrechnung | `monatsDaten().brutto` | Zeilen ≠ Total möglich: FC-030 |
+| Zuschlag | Tagesfenster ↔ Lohnberechnung | `tagDaten().zuschlag` ↔ `zAbendBetrag` usw. | zwei Wege: FC-031 |
+| Stunden Tag/Woche/Monat | Tageszeile, Wochensumme, «Nächste Einsätze», Arbeitszeit | `t.total` + `gutschrift` (main.js) ↔ `monatsDaten` | doppelt: FC-032, FC-037, FC-038, FC-020 |
+| Zeitsaldo Monat | Kachel, Arbeitszeit, Jahr-Tabelle | `saldoKachel` / `M.saldo` | gleich; Vorzeichen bei 0: FC-026; «vollständig» mit Feiertag: FC-024 |
+| Zeitkonto | Kachel-Unterzeile, Arbeitszeit, Abgleich, Kachel Jahr | `zeitkonto` / `kontoBis` | gleich (Zeitpunkt je Screen benannt) |
+| Ferien | Jahr «Bezogen/Rest», Einstellungen «Anspruch» | `jahresDaten().ferienTage`, Anspruch doppelt | FC-029, FC-033 |
+| Monatslohn | Einstellungen, Lohnberechnung | gespeicherter Wert aus `r5(vz * pe)` | kann veralten: FC-027 |
+
+### 2A.5 4-Fälle-Stresstest und Klartext-Formel-Spiegel
+Alle Werte erfunden (Grundwerte wie oben), gerechnet mit `src/rechnen.js`.
+
+| Kennzahl | Klartext-Formel (was der Code buchstäblich rechnet) | A Leer/Null | B Normal | C Extrem | D Gegenbewegung/Grenze |
+|---|---|---|---|---|---|
+| Brutto Monat | 5-Rp-Rundung von (Monatslohn, falls ab Startmonat) + 13. Monatslohn (nur im Monat «Monat 13. Lohn», = (Grundlöhne vorher + Anzahl Monatslohn-Monate × Monatslohn) / 12, auf 5 Rp) + Sonderposten + Abs.Entsch. Ferien + Σ je Kategorie (Monatsstunden auf 2 Stellen × Ansatz, auf 5 Rp); Sonn-/Feiertag: alle Stunden zum Sonntagsansatz | Grundwerte: 0.00; ohne Einträge: 4'000.00 | März 2026, gemischte Früh-/Spät-/Samstagsschichten, 1 Ferien-, 1 Krankheitstag: 4'154.05 | November, Monatslohn 7'000.00: 14'000.00 (mit 13.) | 1 Schicht 15. + 1 Schicht 16.: 4'105.00; nur 15. (Sonntag): 4'087.00 |
+| Netto Monat | Brutto − (AHV, ALV, NBU, KTG je auf 5 Rp) − PK (0 unter Eintrittsschwelle, sonst versicherter Lohn × (Satz × Anteil + Spar) / 12 auf 5 Rp) − Quellensteuer (Brutto × Satz der Stufe, auf 5 Rp; 0 ab Monat nach «qstBis») | 0.00 / 3'100.50 | 3'206.60 | 10'066.90 (Satz bei 16.59 % gedeckelt, FC-023) | 3'172.50 |
+| Vorauszahlung / Rest | Vorauszahlung = Netto aus (Brutto ohne Abs.Entsch. und nur mit Zuschlagsstunden vom 1.–15.); Rest = Netto − Vorauszahlung | 0.00 / 3'100.50 + 0.00 | 3'165.90 + 40.70 | 10'066.90 + 0.00 | 3'161.85 + 10.65 (Schicht am 16. nur im Rest) |
+| Zeitsaldo Monat | Ist (Σ Stunden nach Pause) + Tagessoll × (Ferien- + Krankheitstage Mo–Fr ohne Feiertag) + Tagessoll × Feiertage Mo–Sa + Nacht-Zeitgutschrift (pro Schicht 10 % der Nachtstunden auf ganze Minuten, nicht an Sonn-/Feiertagen) − Tagessoll × (Werktage Mo–Fr − unbezahlte Werktage); «bis heute» = dasselbe nur bis und mit heute | 0.00 / −162.80 h (bis 15.3.: −74.00 h) | +25.00 h (Monat vollständig → «Monatsende») | Schicht kürzer als Pause = 0 h; Saldo genau 0 → «±0.00»: FC-026 | 31.12. Spätschicht bis 23:30: Nacht 3 Min. gutgeschrieben; 1.1. (Feiertag) 05:00–13:00: 0 Min. (FC-028); setzen + löschen = Ausgangswert |
+| Zeitkonto | Σ Zeitsaldo aller Monate ab «zeitkontoAb» bis und mit Monat; im laufenden Monat: Konto Ende Vormonat + Saldo bis heute | 0.00 | Ende März −271.00 h (Januar und Februar ohne Einträge) | – | über den Jahreswechsel fortlaufend |
+| Netto Jahr (Kachel) | Σ Netto der Monate, die schon erreicht sind oder einen Eintrag haben, der nicht «Frei» ist; Titel «Netto bis <letzter solcher Monat>» | Grundwerte 0.00; künftiges Jahr ohne Einträge «–» | Jahr 2026 komplett: alle 12 Monate | – | Januar + Juli (Ferien geplant): «Netto bis Juli» = 2 Monate (FC-025) |
+| Ferien Rest | Anspruch (Ferientage pro Jahr bzw. abweichender Anspruch des Jahres) − Σ Ferientage Mo–Fr ohne Feiertag im ganzen Jahr (auch künftige) | Anspruch = Rest | 25 − 1 = 24 Tage | mehr Ferien als Anspruch: Rest negativ, rot mit «−», Balken bei 100 % | künftige Ferien zählen schon als «Bezogen» (FC-029) |
+
+### 2A.6 Geprüfte Dateien Pass 2A
+13 Dateien: `src/rechnen.js` (vollständig), `src/main.js` (alle Rechen- und Anzeigestellen: `chf`, `std`, `sgn`, `pct`, `parseZeit`, `gutschrift`, `tagZustand`, `updateMonat`, `kachelNetto`, `kachelSaldo`, `zeitKarte`, `renderNaechste`, `abgleich`, `zeigeBetrag`, `renderJahr`, `ferienHtml`, `feldWert`, `renderParam`, Import, `pruneAlt`), `src/parameter.js`, `src/betrag.js`, `src/tage.js`, `src/wochen.js`, `test/rechnen.test.js`, `test/parameter.test.js`, `test/betrag.test.js`, `test/tage.test.js`, `test/vorschlag.test.js`, `test/wochen.test.js`, `test/sicherung.test.js`. Dazu als Soll: `CLAUDE.md`, `docs/entscheidungen.md`, `docs/ui-standards.md`, `docs/backlog.md`.
+
+Ergebnis Pass 2A: **19 Funde, FC-022 bis FC-040** (15 neu, 4 bekannt und neu geprüft). Fragen an Yannic: keine, die Pass 2B blockiert. Für Pass 4 vorgemerkt: FC-025 (welcher Zeitraum für «Netto bis …»), FC-029 (geplante Ferien als «Bezogen»), FC-035 (Lohnabzug bei «Unbezahlt»?). Nächste Fund-ID: `FC-041`.
