@@ -2,8 +2,14 @@
 
 Ein Eintrag pro Entscheid, neueste oben.
 
+## 30.12.2026 – Audit «full-review» abgebrochen, neue Playbooks
+Der Audit nach dem alten `audit-playbook.md` wurde nach Pass 4 abgebrochen, der Gemini-Teil und Pass 5 entfallen. Künftige Audits folgen den drei Playbooks in `docs/vorlagen/` (UX/UI, Funktion, Technik). Die offenen Funde aus dem abgebrochenen Audit stehen in `docs/backlog.md` (Abschnitt D, unbestätigt); der Bericht selbst liegt auf dem Branch `audit/full-review`.
+
 ## 27.12.2026 – Look «Warm & persönlich», Zeiterfassung B1
 Yannic hat Richtung B aus `docs/audit-2026-12-look.md` gewählt. Alle Schichten haben dieselbe Farbe, weil die Uhrzeit schon sagt, ob früh oder spät. Der Pfeil ↧ weicht einer gestrichelten Pille mit «+»; ein Tipp auf den Tag öffnet eine Auswahl mit den üblichen Schichten (ersetzt das Aufklappen in der Liste). Welche Schicht vorgeschlagen wird, bleibt gleich (Entscheid vom 26.12.2026). Umsetzung nach `docs/brief-look.md`. Ergänzt beim Bau: «Eintrag löschen» in der Auswahl, weil ein «Frei» sonst nicht mehr auf leer gesetzt werden könnte.
+
+## 27.12.2026 – Look: Schrift als Datei, kein Balken oben, keine Balken im Jahr
+Die Schrift Nunito ist als Schriftdatei in die App kopiert (Lizenz OFL), nicht als npm-Paket, damit keine neue Abhängigkeit entsteht. Der dunkelblaue Balken oben entfällt, der Titel steht auf der Fläche. Die Balken unter dem Netto im Screen «Jahr» aus dem Audit werden nicht gebaut, weil die Monatslöhne zu nahe beieinander liegen.
 
 ## 27.12.2026 – Farbwelten entfallen
 Die sechs Farbwelten in den Einstellungen kommen weg, es bleibt eine Palette mit System, Hell und Dunkel. Grund: Der neue Look hat eine eigene Farbstimmung, die Auswahl braucht es nicht mehr.
@@ -33,7 +39,10 @@ Yannic hat das Repo öffentlich gestellt, damit GitHub Actions trotz Zahlungspro
 Der ↧-Knopf zeigt die Schicht vom Vortag; war der Vortag frei oder leer, die letzte Schicht davor (auch über den Monatswechsel, höchstens 8 Wochen zurück). Ersetzt die «häufigste Schicht des Wochentags» vom 16.12.2026 (Brief Schritt 9), weil deren Vorschläge im Alltag nicht nachvollziehbar waren.
 
 ## 23.12.2026 – Gesamtaudit: keine Umsetzung
-Yannic hat entschieden, keinen der Punkte aus `docs/audit-2026-12-gesamt.md` umzusetzen (Datensicherheit G1–G3, freie Tage G4, Anzeige-Bereinigung G5–G9). Die App bleibt, wie sie ist; es gibt keinen Brief dazu. Die Befunde bleiben im Audit dokumentiert.
+Yannic hat entschieden, keinen der Punkte aus `docs/audit-2026-12-gesamt.md` umzusetzen (Datensicherheit G1–G3, freie Tage G4, Anzeige-Bereinigung G5–G9). Abgelehnt wurden auch die Funktionsideen daraus: «Rest frei» im Wochenkopf (F1), Tipp auf «Monat» springt zu heute (F2), mehrere Sicherungen (F3), Export direkt in die Zwischenablage (F4) sowie Kalender-Sync und Fingerabdruck-Sperre (F11). Die App bleibt, wie sie ist; es gibt keinen Brief dazu. Für G1, G2 und G4–G10 ist dieser Entscheid am 26.12.2026 aufgehoben worden, damit kamen auch Teile von F1 und F2 in die App (siehe Einträge vom 26.12.2026). Mehrere Sicherungen (G3, F3) bleiben als Backlog-Punkt 9 offen.
+
+## 17.12.2026 – Feature-Audit: keine neuen Funktionen
+Yannic hat keine der vorgeschlagenen Funktionen X1–X8 gewählt, darunter mehrere Tage auf einmal erfassen (X1, z. B. Ferien am Stück) und ✓/≠ pro Monat im Screen «Jahr» (X2). Die App gilt damit als fertig; neue Funktionen kommen nur auf ausdrücklichen Wunsch.
 
 ## 17.12.2026 – Quellensteuer-Tabelle pro Jahr
 Die Quellensteuer rechnet mit der Berner Tabelle des jeweiligen Jahres (2026 und 2027, aus den offiziellen Excel-Dateien, gleiche Tarifspalte wie bisher). Ein Jahr ohne eigene Tabelle nimmt die letzte frühere. Neue Jahrestabellen kommen jeweils im Dezember als kleiner PR dazu; kein Eingabefeld in der App.
@@ -72,6 +81,9 @@ Der Monat-Screen hat sein eigenes Jahr (‹ › und Wischen laufen über den Jah
 
 ## 16.12.2026 – Kopfzeile und Jahrwahl bis Schritt 7
 Die Kopfzeile zeigt den Namen des Screens. Das Jahr wählt man vorerst in der Kopfzeile von «Jahr» und im Block «Lohnparameter»; beide sind noch an den Monat gekoppelt wie bisher. Die Trennung (eigenes Jahr im Screen «Jahr») folgt in Brief-Schritt 7.
+
+## 16.12.2026 – «CHF» nur in den Kacheln
+Beträge stehen im Format `5'294.05`. Nur die Kacheln zeigen ein kleines «CHF» davor; Listen und Tabellen zeigen keine Währung, weil ohnehin alles in CHF ist. Bewusste Abweichung von `docs/ui-standards.md`, die «CHF» überall verlangt (Empfehlung aus dem Audit vom 16.12.2026, mit allen Empfehlungen angenommen).
 
 ## 16.12.2026 – Sync-Symbol und Nur-Lesen
 Das Symbol ● in der Kopfzeile erscheint, wenn eine Änderung nach 3 Sekunden noch nicht beim Server angekommen ist oder ein Schreibversuch fehlschlug, und verschwindet nach der Bestätigung. Grund: Firestore meldet offline keinen Fehler, sondern wartet, darum reicht «Schreibversuch fehlgeschlagen» (Brief 3.0) nicht. Nur `permission-denied` schaltet auf Nur-Lesen; das meldet einmal eine Kurzmeldung statt des Banners.
