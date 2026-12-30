@@ -2,7 +2,7 @@
 
 Playbook: `docs/vorlagen/functional-audit-playbook.md` (v4.1), Pass 5. Branch `audit/func-2027-q1`. Grundlage: `docs/func-audit-claude.md` (FC-001 bis FC-081) und `docs/func-audit-gemini.md` (FG-001 bis FG-038, unverändert übernommen am 30.12.2026). Kein App-Code geändert. Alle Beträge und Stunden in diesem Bericht sind erfunden.
 
-Stand: **Pass 5A erledigt, Pass 5B läuft** (Block 5 von 6 geprüft).
+Stand: **Pass 5A erledigt, Pass 5B läuft** (alle 6 Blöcke geprüft).
 
 ## So liest du diesen Bericht
 
@@ -75,7 +75,7 @@ Regel: Zusammengeführt wird nur bei gleicher Datei **und** gleicher Ursache.
 | FM-27Q1-020 | FC-059 | P1 | Wording / destruktiv | Einstellungen › Sicherung zurückholen; `src/main.js` `zurueckholen` | Dialog nennt nicht, dass beide Handys überschrieben werden; normaler statt roter Knopf. | Umfang nennen, roter Knopf wie beim Import. | Klein | [VERIFIZIERT] |
 | FM-27Q1-021 | FC-072 / FG-032 | P2 (vorher P1) | Wording / Terminologie | Monat, Wochenzeile; `src/main.js` `updateMonat` (bekannt: C5, alt P1) | «1 prüfen» gegenüber «Ende fehlt» in der Zeile. Reine Wortwahl, darum P2. | «1 Fehler». | Klein | [VERIFIZIERT] |
 | FM-27Q1-022 | FC-075 / FG-022 | P1 | Semantik / Vorzeichen | Ganze App; `src/main.js` `chf` (bekannt: C8) | Negative Beträge mit Bindestrich statt «−» (Regel `CLAUDE.md`). | Wie `std()`: echtes Minus. | Klein | [VERIFIZIERT] |
-| FM-27Q1-023 | FG-014 | P1 | Sync | Einstellungen › Abmelden (`src/main.js` · `saveTag`/`push`/`stopSync`) | Abmelden innert 600 ms nach einer Eingabe setzt `DB = null`, laufender Timer wirft `TypeError` und Änderung geht verloren. | Laufende Schreib-Timer vor dem Abmelden sofort flushen oder sauber abbrechen/leeren. | Klein | offen (5B) |
+| FM-27Q1-023 | FG-014 | – (vorher P1) | Sync | Einstellungen › Abmelden (`src/main.js` · `saveTag`/`push`/`stopSync`) | Abmelden innert 600 ms nach einer Eingabe setzt `DB = null`, laufender Timer wirft `TypeError` und Änderung geht verloren. | Laufende Schreib-Timer vor dem Abmelden sofort flushen oder sauber abbrechen/leeren. | Klein | [ENTKRÄFTET] |
 | FM-27Q1-024 | FC-003 | P2 | Verdrahtung | Tagesauswahl; `src/main.js` Wischen (`touchend`) | Waagrechtes Wischen im offenen Fenster wechselt dahinter den Monat; die Stunden im Fenster ziehen nicht mehr nach. | Bei offenem Fenster kein Monatswechsel durch Wischen. | Klein | [VERIFIZIERT] |
 | FM-27Q1-025 | FC-004 | P2 | Verdrahtung / Sync | Einstellungen › Daten bei Nur-Lesen; `src/main.js` `applyReadOnly` | Import, «Jahr leeren» und «Parameter zurücksetzen» bleiben bedienbar und melden Erfolg, obwohl nichts beim Server ankommt. | Bei Nur-Lesen alle Knöpfe sperren, die Daten ändern. | Klein | [VERIFIZIERT] |
 | FM-27Q1-026 | FC-006 | P2 | Verdrahtung / Doppeltipp | Import-Dialog; `src/main.js` `renderParam` (`#imp`), `bestaetigen` | Ein Doppeltipp auf «Importieren» trifft wahrscheinlich gleich den roten Knopf der Bestätigung. | Bestätigungsknopf reagiert erst nach kurzer Sperrzeit oder steht an anderer Stelle. | Klein | [OFFEN – Gerätetest] |
@@ -128,16 +128,16 @@ Regel: Zusammengeführt wird nur bei gleicher Datei **und** gleicher Ursache.
 | FM-27Q1-073 | FC-034 | P3 | Zahlen / Invariante | Lohnparameter; `src/rechnen.js` `monatsDaten`, `jahreslohn` | «Lohnzahlungen 12» und 13. Monatslohn widersprechen sich ohne Folge bei Coop. | Feld klar benennen oder koppeln. | Klein | [VERIFIZIERT] |
 | FM-27Q1-074 | FC-035 | P3 | Zahlen / Regel | Monat mit «Unbezahlt»; `src/rechnen.js` `monatsDaten` | «Unbezahlt» senkt nur das Soll, der Lohn bleibt voll. | Mit Abrechnung klären (Challenge-Frage 4); erst mit Beleg ändern. | Klein | [OFFEN – Entscheid] |
 | FM-27Q1-075 | FC-036 | P3 | Zahlen / Kappung | Historische Monate, Hochrechnung; `src/rechnen.js` `monatsDaten` | Sozialabzüge = Rest, still auf 0 gedeckelt; mögliche PK darin. | Zeile «Übrige Abzüge», negativen Rest sichtbar machen. | Klein | [VERIFIZIERT] |
-| FM-27Q1-076 | FC-044 | P3 | Listen / Zähler | Monat, Wochenzeile; `src/main.js` `tagZustand` | Heute ohne Eintrag zählt schon am Morgen als «offen». | Entscheid (Challenge-Frage 5). | Klein | offen (5B) |
-| FM-27Q1-077 | FC-052 / FG-024 | P3 | Daten / Import | Start, Import; `src/main.js` `pruneAlt` (bekannt: D10) | Alte Tage vor `datenAb` kommen über Import oder Firestore zurück, ohne Folgen für Zahlen. | So lassen oder auch in Firebase bereinigen. | Klein | offen (5B) |
-| FM-27Q1-078 | FC-055 | P3 | Wording | Monat › Arbeitszeit; `src/main.js` `zeitKarte` | Herleitung Feiertage als nackte Zahl. | «2 × 7.40 h». | Klein | offen (5B) |
-| FM-27Q1-079 | FC-057 | P3 | Wording / Fehlertext | Anmeldung; `src/main.js` `initLogin` | «Für die erste Anmeldung braucht es Internet», gilt für jede. | «Für die Anmeldung braucht es Internet.» | Klein | offen (5B) |
-| FM-27Q1-080 | FC-062 | P3 | Wording / Plural | Import-Dialog; `src/main.js` `#imp` | «1 Tageseinträge». | «1 Tageseintrag». | Klein | offen (5B) |
-| FM-27Q1-081 | FC-067 | P3 | Wording / Lokalisierung | `index.html` | `lang="de"` statt de-CH. | `lang="de-CH"`. | Klein | offen (5B) |
-| FM-27Q1-082 | FC-076 / FG-037 | P3 | Wording / Satzzeichen | Meldungen; `src/main.js` (bekannt: C9) | «—» und «–» gemischt. | Punkt statt Strich. | Klein | offen (5B) |
-| FM-27Q1-083 | FC-077 / FG-034 | P3 | Wording / Fehlertext | Import-Meldung; `src/main.js` `#imp` (bekannt: C10) | «kein gültiges JSON». | «Der Text ist keine Pesito-Sicherung.» | Klein | offen (5B) |
-| FM-27Q1-084 | FC-081 / FG-038 | P3 | Wording / Format | Prozente; `src/main.js` `pct` (bekannt: C14) | «80.00%» ohne Abstand. | Entscheid (Challenge-Frage 5). | Klein | offen (5B) |
-| FM-27Q1-085 | FG-021 | P3 | Zahlen | Rechenkern (`src/rechnen.js` · `splitStunden`) | Pause 0.50 h wird pauschal auch bei kurzen Schichten voll abgezogen (bekannt: D15). | Anhand eines echten Coop-Monatsjournals mit kurzer Schicht prüfen, erst dann ändern. | Klein | offen (5B) |
+| FM-27Q1-076 | FC-044 | P3 | Listen / Zähler | Monat, Wochenzeile; `src/main.js` `tagZustand` | Heute ohne Eintrag zählt schon am Morgen als «offen». | Entscheid (Challenge-Frage 5). | Klein | [OFFEN – Entscheid] |
+| FM-27Q1-077 | FC-052 / FG-024 | P3 | Daten / Import | Start, Import; `src/main.js` `pruneAlt` (bekannt: D10) | Alte Tage vor `datenAb` kommen über Import oder Firestore zurück, ohne Folgen für Zahlen. | So lassen oder auch in Firebase bereinigen. | Klein | [VERIFIZIERT] |
+| FM-27Q1-078 | FC-055 | P3 | Wording | Monat › Arbeitszeit; `src/main.js` `zeitKarte` | Herleitung Feiertage als nackte Zahl. | «2 × 7.40 h». | Klein | [VERIFIZIERT] |
+| FM-27Q1-079 | FC-057 | P3 | Wording / Fehlertext | Anmeldung; `src/main.js` `initLogin` | «Für die erste Anmeldung braucht es Internet», gilt für jede. | «Für die Anmeldung braucht es Internet.» | Klein | [VERIFIZIERT] |
+| FM-27Q1-080 | FC-062 | P3 | Wording / Plural | Import-Dialog; `src/main.js` `#imp` | «1 Tageseinträge». | «1 Tageseintrag». | Klein | [VERIFIZIERT] |
+| FM-27Q1-081 | FC-067 | P3 | Wording / Lokalisierung | `index.html` | `lang="de"` statt de-CH. | `lang="de-CH"`. | Klein | [VERIFIZIERT] |
+| FM-27Q1-082 | FC-076 / FG-037 | P3 | Wording / Satzzeichen | Meldungen; `src/main.js` (bekannt: C9) | «—» und «–» gemischt. | Punkt statt Strich. | Klein | [VERIFIZIERT] |
+| FM-27Q1-083 | FC-077 / FG-034 | P3 | Wording / Fehlertext | Import-Meldung; `src/main.js` `#imp` (bekannt: C10) | «kein gültiges JSON». | «Der Text ist keine Pesito-Sicherung.» | Klein | [VERIFIZIERT] |
+| FM-27Q1-084 | FC-081 / FG-038 | P3 | Wording / Format | Prozente; `src/main.js` `pct` (bekannt: C14) | «80.00%» ohne Abstand. | Entscheid (Challenge-Frage 5). | Klein | [OFFEN – Entscheid] |
+| FM-27Q1-085 | FG-021 | – (vorher P3) | Zahlen | Rechenkern (`src/rechnen.js` · `splitStunden`) | Pause 0.50 h wird pauschal auch bei kurzen Schichten voll abgezogen (bekannt: D15). | Anhand eines echten Coop-Monatsjournals mit kurzer Schicht prüfen, erst dann ändern. | Klein | [ENTKRÄFTET] |
 
 ## 5A.4 Gemeinsamer Klartext-Formel-Spiegel
 
@@ -311,3 +311,33 @@ Jeder Fund wurde im Code nachgelesen, Doppeltreffer genauso skeptisch wie Einzel
 | FM-27Q1-073 | [VERIFIZIERT] | P3 | `src/rechnen.js:147` `jahreslohn = monatslohn * lohnzahlungen`; der 13. Monatslohn wird getrennt gerechnet (`src/rechnen.js:286`) | «Lohnzahlungen 12» und ein 13. Monatslohn widersprechen sich im Wort. Bei Coop ohne Folge, solange das Feld 12 bleibt. |
 | FM-27Q1-074 | [OFFEN – Entscheid] | P3 | `src/rechnen.js:257` «Unbezahlt» zählt nur als `unbezahltWT` (senkt das Soll); der Lohn bleibt voll | Ob Coop für einen unbezahlten Tag Lohn abzieht, ist Challenge-Frage 4. Rechenregel nur mit Beleg ändern. |
 | FM-27Q1-075 | [VERIFIZIERT] | P3 | `src/rechnen.js:326` historischer Monat: `soz: Math.max(0, hist.b - hist.q - hist.n)` | Ein Tippfehler im Netto (zu hoch) ergibt still Sozialabzüge 0. Betrifft nur die historischen Monate. |
+
+### Block 6: FM-27Q1-076 bis FM-27Q1-085
+
+| Master-ID | Status | Prio | Nachweis | Testfall / Begründung |
+|---|---|---|---|---|
+| FM-27Q1-076 | [OFFEN – Entscheid] | P3 | `src/main.js:288` `t.d <= heuteD` zählt heute ohne Eintrag schon ab Mitternacht als «offen» | Am Morgen vor der Schicht zeigt die Woche «1 offen». Ob das gewollt ist (Erinnerung) oder erst ab morgen zählen soll, ist Challenge-Frage 5b. |
+| FM-27Q1-077 | [VERIFIZIERT] | P3 | `src/main.js:1324` `pruneAlt` löscht Tage vor `datenAb` nur in `E`; der Empfang von `monate/` (`src/main.js:1364-1373`) bringt sie zurück | Ohne Folge für Zahlen (die Monate davor sind «leer»). So lassen ist vertretbar. |
+| FM-27Q1-078 | [VERIFIZIERT] | P3 | `src/main.js:458` `row('Feiertage', std(Z.feiertagStd), String(Z.ftRed))` | Die Herleitung zeigt eine nackte Zahl, z. B. «2», ohne «× 7.40 h». |
+| FM-27Q1-079 | [VERIFIZIERT] | P3 | `src/main.js:1418` «Für die erste Anmeldung braucht es Internet.» | Gilt für jede Anmeldung, nicht nur die erste. |
+| FM-27Q1-080 | [VERIFIZIERT] | P3 | `src/main.js:907` `${alt} Tageseinträge` und `${neu} Tageseinträge` ohne Einzahl | «1 Tageseinträge». |
+| FM-27Q1-081 | [VERIFIZIERT] | P3 | `index.html:2` `<html lang="de">` | Die App ist de-CH; Vorlesefunktion und Silbentrennung wählen sonst Deutschland. |
+| FM-27Q1-082 | [VERIFIZIERT] | P3 | `src/main.js:919` und `src/main.js:941` «—»; `src/main.js:1200` «–» | Zwei Striche in gleichartigen Meldungen. |
+| FM-27Q1-083 | [VERIFIZIERT] | P3 | `src/main.js:900` «Import fehlgeschlagen: kein gültiges JSON.» | Fachwort in einer Meldung für Laien. |
+| FM-27Q1-084 | [OFFEN – Entscheid] | P3 | `src/main.js:66` `pct` hängt «%» ohne Abstand an | Weder `CLAUDE.md` noch `docs/ui-standards.md` legen fest, ob «80.00%» oder «80.00 %». Challenge-Frage 5c. |
+| FM-27Q1-085 | [ENTKRÄFTET] | – | `src/rechnen.js:194` Pause zuerst von Normal-, dann Abend-, dann Nachtstunden, nie negativ; Steckbrief in `docs/func-audit-claude.md` (Invarianten): «Pause pauschal 0.50 h pro Schicht, auch bei kurzen Schichten», von Yannic am 30.12.2026 bestätigt | Der Code entspricht dem bestätigten Soll. Kein Fehler. Zeigt ein Monatsjournal je eine kurze Schicht mit anderer Pause, wird der Punkt neu eröffnet (bleibt als Prüfpunkt im Backlog). |
+
+### Zählung nach Pass 5B (Skript)
+```text
+Master-Funde im Backlog: 85
+In Pass 5B geprüft: 85 | doppelt: keine
+Ohne Status: keine
+  [VERIFIZIERT]: 70
+  [ENTKRÄFTET]: 2
+  [OFFEN – Gerätetest]: 4
+  [OFFEN – Entscheid]: 9
+Prio nach Prüfung (ohne entkräftet): P0 = 2, P1 = 15, P2 = 49, P3 = 17
+davon verifiziert: P0 = 2, P1 = 15, P2 = 41, P3 = 12
+```
+
+Ergebnis: Alle 85 Master-Funde haben genau einen Status. 2 Funde sind entkräftet und stehen unten unter «Explizit entkräftet».
